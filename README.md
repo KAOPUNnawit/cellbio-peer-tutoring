@@ -2,15 +2,15 @@
 
 Question-first peer-tutoring material for **3050108 Cell Biology & Medical Biochemistry — Part I: Cell Biology** (Year 1, MDCU): all 18 Part I lecture handouts (13 topic sections) plus Case Discussions 1–3.2 (TTX & Cholera/CFTR, Ehlers-Danlos Type III collagen, and α-Thalassemia multiplex gap-PCR).
 
-Companion deck for Part II: **[metabolism-peer-tutoring](https://punnawit9285.github.io/metabolism-peer-tutoring/)**
+Companion deck for Part II: **[metabolism-peer-tutoring](https://kaopunnawit.github.io/metabolism-peer-tutoring/)**
 
 ## Open it
 
 | | Link |
 |---|---|
-| **Student deck** (shown in the video) | https://punnawit9285.github.io/cellbio-peer-tutoring/student.html |
-| **Tutor deck** (second screen: answers, Thai notes, script) | https://punnawit9285.github.io/cellbio-peer-tutoring/tutor.html |
-| **Student handout PDF** | https://punnawit9285.github.io/cellbio-peer-tutoring/student.pdf?v=f5d71156 |
+| **Student deck** (shown in the video) | https://kaopunnawit.github.io/cellbio-peer-tutoring/student.html |
+| **Tutor deck** (second screen: answers, Thai notes, script) | https://kaopunnawit.github.io/cellbio-peer-tutoring/tutor.html |
+| **Student handout PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/student.pdf?v=1e00b891 |
 
 Open the student and tutor decks in the same browser and tick *Follow student* in the tutor deck: it jumps to whatever card the student deck shows.
 
@@ -57,7 +57,7 @@ node build.js all      # student.html, index.html, tutor.html, dist/deck.html, d
 tools/pdf.sh           # student.pdf (two headless-Chrome passes for real TOC & cross-reference page numbers)
 ```
 
-Engine adapted from [rs-peer-tutoring](https://github.com/Punnawit9285/rs-peer-tutoring) and [cvs-peer-tutoring](https://github.com/Punnawit9285/cvs-peer-tutoring).
+Engine adapted from [rs-peer-tutoring](https://github.com/KAOPUNnawit/rs-peer-tutoring) and [cvs-peer-tutoring](https://github.com/KAOPUNnawit/cvs-peer-tutoring).
 
 ## Use
 
