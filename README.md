@@ -61,4 +61,4 @@ Engine adapted from [rs-peer-tutoring](https://github.com/KAOPUNnawit/rs-peer-tu
 
 ## Use
 
-Educational, non-profit peer-tutoring use inside MDCU only. Source lecture PDFs and past-paper PDFs are not committed to this repository.
+Educational, non-profit peer-tutoring use inside MDCU only. Lecture slide handouts are included in `handouts/`; past-paper PDFs are not committed to this repository.
