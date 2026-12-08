@@ -54,6 +54,14 @@ Object.keys(ctx.TUTOR_SCRIPT.sec||{}).forEach(sid=>{const sc=ctx.TUTOR_SCRIPT.se
 Object.keys(ctx.TUTOR_SCRIPT.sec||{}).forEach(id=>{if(!secIds.has(id))errs.push('script section without section: '+id)});
 (ctx.TUTOR_SCRIPT.plan||[]).forEach(p=>p[1].forEach(id=>{if(!secIds.has(id))errs.push('plan names unknown section '+id)}));
 const planned=new Set([].concat(...(ctx.TUTOR_SCRIPT.plan||[]).map(p=>p[1])));secIds.forEach(id=>{if(!planned.has(id))errs.push('section not in video plan '+id)});
+/* one fact per line: ' · ' between separate facts reads as one fact. Write 'Head:\n- a\n- b' (sub-points) or separate lines.
+   Source tags (src) list years and slides, so they keep the dot. */
+const DOT=/\s(·|&#183;|&middot;)\s/;
+const walk=(v,where)=>{if(typeof v==='string'){if(DOT.test(v))errs.push('" · " joins separate facts in '+where+': put each on its own line ("Head:\\n- a\\n- b") :: '+plain(v).slice(0,90));}
+ else if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(k!=='src'&&k!=='id')walk(v[k],where+'.'+k)});};
+S.forEach(s=>{['title','short','blurb'].forEach(k=>walk(s[k],s.id+'.'+k));s.items.forEach(it=>walk(it,it.id))});
+['THAI_Q','THAI_CONCEPT','THAI_EXPLAIN','THAI_SEC','TUTOR_NOTES','TUTOR_SCRIPT'].forEach(k=>walk(ctx[k],k));
+fs.readFileSync('src/flows.js','utf8').split('\n').forEach((l,i)=>{const t=l.replace(/\/\*.*?\*\//g,'').replace(/src: '(?:[^'\\]|\\.)*'/g,'');if(DOT.test(t))errs.push('" · " joins separate facts in src/flows.js:'+(i+1)+': one fact per line or per label :: '+t.trim().slice(0,90))});
 const unused=fs.readdirSync('img').filter(f=>/\.(jpg|png)$/.test(f)&&!imgs.has(f));
 const Q=tot.q+tot.tf+tot.open;
 console.log('TOTAL concepts',tot.c,'· questions',Q,'('+tot.q+' MCQ, '+tot.tf+' T/F, '+tot.open+' open) · core',tot.core,'· blanks',tot.blanks,'· figures',tot.figs);

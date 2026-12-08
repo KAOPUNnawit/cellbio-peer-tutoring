@@ -30,6 +30,13 @@ window.CVS = {
     ac81: 'ACetaldehyde81 Part I (AC81)',
     ac7579: 'AC75–79 Cell Biology recall (MDCU 75–79)'
   },
+  /* One fact per line: a text line may carry sub-points written 'Head:\n- point\n- point'.
+     It renders as the head followed by a nested list. Never join separate facts with ' · ' (node check.js rejects it). */
+  sub: function (h) {
+    var p = String(h).split('\n- ');
+    return p.length < 2 ? p[0] : p[0] + '<ul class="sub">' + p.slice(1).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  },
+  li: function (h) { return '<li>' + window.CVS.sub(h) + '</li>'; },
   cloze: function (h) { return String(h).replace(/\{\{([\s\S]*?)\}\}/g, '<span class="cz">$1</span>'); },
   fig: function (name, cap, pdf, page, cls) {
     var d = this.dims[name];

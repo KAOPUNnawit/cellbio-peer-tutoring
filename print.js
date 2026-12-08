@@ -90,7 +90,7 @@ function tutorNotesHtml(id) {
   const n = TUTOR_NOTES[id];
   if (!n) return '';
   return '<div class="tnotes"><div class="tn-head">โน้ตผู้สอน · นอกเหนือจากสไลด์</div>' +
-    (n.b && n.b.length ? '<ul>' + n.b.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') +
+    (n.b && n.b.length ? '<ul>' + n.b.map(x => CVS.li(x)).join('') + '</ul>' : '') +
     (n.d && n.d.length ? '<pre class="tdiag">' + n.d.map(escHtml).join('\n') + '</pre>' : '') + '</div>';
 }
 
@@ -160,7 +160,7 @@ function qBlock(it, sid) {
     const say = sayLine(sid, it.id);
     b += '<div class="tqa"><div class="tqans">' + ansLine(it) + '</div>' +
       (it.t === 'open' && it.ans ? '<p class="model">' + it.ans + '</p>' : '') +
-      (tb && tb.length ? '<ul>' + tb.map(x => '<li>' + x + '</li>').join('') + '</ul>' : (it.ex ? '<p>' + it.ex + '</p>' : '')) +
+      (tb && tb.length ? '<ul>' + tb.map(x => CVS.li(x)).join('') + '</ul>' : (it.ex ? '<p>' + it.ex + '</p>' : '')) +
       (it.flag ? '<div class="flag"><b>Recall note:</b> ' + it.flag + '</div>' : '') +
       sayBox(say) + '</div>';
   }
@@ -174,13 +174,13 @@ units.forEach(u => {
     h += '<section class="tsecpage" data-sec="' + s.id + '"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span>' + (sc.part ? '<span class="chip core">' + sc.part + ' · ' + sc.time + '</span>' : '') + '</div>' +
       '<h2>' + s.title + '</h2><p class="lede">' + (ts.big || s.blurb) + '</p>' +
       sayBox(sc.open, 'เปิด Section · SAY') +
-      (ts.traps && ts.traps.length ? '<div class="ttraps"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(t => '<li>' + t + '</li>').join('') + '</ul></div>' : '') +
-      (sc.u && sc.u.length ? '<div class="tu80"><div class="tp-head">Understand it: the 80%</div><ol>' + sc.u.map(x => '<li>' + x + '</li>').join('') + '</ol></div>' : '') +
+      (ts.traps && ts.traps.length ? '<div class="ttraps"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(t => CVS.li(t)).join('') + '</ul></div>' : '') +
+      (sc.u && sc.u.length ? '<div class="tu80"><div class="tp-head">Understand it: the 80%</div><ol>' + sc.u.map(x => CVS.li(x)).join('') + '</ol></div>' : '') +
       '</section>';
   }
   const kp = THAI_CONCEPT[it.id] || [];
   const tutorHead = TUTOR
-    ? (kp.length ? '<div class="tpoints"><div class="tp-head">สรุปประเด็นสำคัญ (Key Points)</div><ul>' + kp.map(b => '<li>' + b + '</li>').join('') + '</ul></div>' : '') + sayBox(sayLine(s.id, it.id))
+    ? (kp.length ? '<div class="tpoints"><div class="tp-head">สรุปประเด็นสำคัญ (Key Points)</div><ul>' + kp.map(b => CVS.li(b)).join('') + '</ul></div>' : '') + sayBox(sayLine(s.id, it.id))
     : '';
   const tutorFoot = TUTOR ? tutorNotesHtml(it.id) : '';
   const footLine = TUTOR
@@ -214,7 +214,7 @@ if (!TUTOR) {
       const tb = THAI_Q[it.id];
       h += '<div class="ak"><div class="akq"><b>' + it.id + '</b>' + ansLine(it) + '</div>' +
         (it.t === 'open' && it.ans ? '<p class="model">' + it.ans + '</p>' : '') +
-        (tb && tb.length ? '<ul>' + tb.map(x => '<li>' + x + '</li>').join('') + '</ul>' : (it.ex ? '<p>' + it.ex + '</p>' : '')) +
+        (tb && tb.length ? '<ul>' + tb.map(x => CVS.li(x)).join('') + '</ul>' : (it.ex ? '<p>' + it.ex + '</p>' : '')) +
         (it.flag ? '<div class="flag"><b>Recall note:</b> ' + it.flag + '</div>' : '') + '</div>';
     });
     h += '</div></section>';
@@ -239,7 +239,7 @@ S.forEach(s => {
     const tx = window.THAI_EXPLAIN[it.id] || [];
     const kp = THAI_CONCEPT[it.id] || [];
     h += '<div class="xc"><div class="xch"><b>' + it.id + '</b>' + it.title + ' <span class="muted">· p. ' + pg('k-' + it.id) + '</span></div>' +
-      (kp.length ? '<ul class="xkp">' + kp.map(b => '<li>' + b + '</li>').join('') + '</ul>' : '') + (tx.length ? '<ul class="xtx">' + tx.map(p => '<li>' + p + '</li>').join('') + '</ul>' : '') + '</div>';
+      (kp.length ? '<ul class="xkp">' + kp.map(b => CVS.li(b)).join('') + '</ul>' : '') + (tx.length ? '<ul class="xtx">' + tx.map(p => CVS.li(p)).join('') + '</ul>' : '') + '</div>';
   });
   h += '</div></section>';
 });

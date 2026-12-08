@@ -10,8 +10,8 @@ Companion deck for Part II: **[metabolism-peer-tutoring](https://kaopunnawit.git
 |---|---|
 | **Student deck** (shown in the video) | https://kaopunnawit.github.io/cellbio-peer-tutoring/student.html |
 | **Tutor deck** (second screen: answers, Thai notes, script) | https://kaopunnawit.github.io/cellbio-peer-tutoring/tutor.html |
-| **AC-based learning PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf?v=56959aeb |
-| **Tutor PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-tutor.pdf?v=0e83b28f |
+| **AC-based learning PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf?v=e341635b |
+| **Tutor PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-tutor.pdf?v=ebde081a |
 
 Open the student and tutor decks in the same browser and tick *Follow student* in the tutor deck: it jumps to whatever card the student deck shows.
 

@@ -244,6 +244,12 @@ button, input { font: inherit; color: inherit; }
 .pos .pos-pdf:hover { text-decoration: underline; }
 .toc .tpg { font-family: var(--f-mono); font-size: .8em; color: var(--ink2); margin-left: 6px; white-space: nowrap; }
 
+/* Sub-points ('Head:\n- point' in the data): one fact per line under its head, never joined by ' · ' */
+li > ul.sub.sub, div > ul.sub.sub, td > ul.sub.sub { margin: 3px 0 0; padding-left: 1.15em; display: grid; gap: 2px; list-style: disc; }
+li > ul.sub.sub { list-style: circle; }
+div > ul.sub.sub:first-child, td > ul.sub.sub:first-child { margin-top: 0; }
+ul.sub.sub > li::marker { color: var(--ink2); }
+
 /* ---------- interactive flowcharts (src/flows.js): PFT on P-C4, acid-base on A-C5 ---------- */
 .flowx { border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); padding: 14px; display: grid; gap: 12px; min-width: 0; }
 .fx-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
@@ -513,6 +519,13 @@ window.CVS = {
     ac81: 'ACetaldehyde81 Part I (AC81)',
     ac7579: 'AC75–79 Cell Biology recall (MDCU 75–79)'
   },
+  /* One fact per line: a text line may carry sub-points written 'Head:\n- point\n- point'.
+     It renders as the head followed by a nested list. Never join separate facts with ' · ' (node check.js rejects it). */
+  sub: function (h) {
+    var p = String(h).split('\n- ');
+    return p.length < 2 ? p[0] : p[0] + '<ul class="sub">' + p.slice(1).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  },
+  li: function (h) { return '<li>' + window.CVS.sub(h) + '</li>'; },
   cloze: function (h) { return String(h).replace(/\{\{([\s\S]*?)\}\}/g, '<span class="cz">$1</span>'); },
   fig: function (name, cap, pdf, page, cls) {
     var d = this.dims[name];
@@ -2108,7 +2121,7 @@ CVS.after("E-C4", [
 
 CVS.after("O-C1", [
     { id: "O8", src: "AC78 · AC79", core: false,
-      q: "Which of the following individuals have X-inactivation? <span class=\"muted\">(1) 46,XY male · 2) 47,XXY male · 3) 47,XXX female · 4) 47,XX+21 female · 5) 45,X female)</span>",
+      q: "Which of the following individuals have X-inactivation?<br><span class=\"muted\">1) 46,XY male<br>2) 47,XXY male<br>3) 47,XXX female<br>4) 47,XX+21 female<br>5) 45,X female</span>",
       o: ["2 3 4", "2 3 5", "1 2 3", "2 3", "3 4"],
       a: 0,
       ex: "All X chromosomes beyond one are inactivated as Barr bodies (facultative heterochromatin): an XX female has one, Klinefelter 47,XXY shows a Barr body, Turner 45,X shows none and 49,XXXXY has three (Organelles slide p.13). So 47,XXY, 47,XXX and 47,XX+21 (two X) all have X-inactivation, while 46,XY and 45,X do not. AC79 asked the same item but without the karyotypes, so everyone got the point." },
@@ -2380,7 +2393,7 @@ CVS.after("G-C1", [
       a: 2,
       ex: "In the human genome map, about half is repeated sequence (LINEs, SINEs, retroviral-like elements, DNA transposons, simple sequence repeats, segmental duplications), and the unique-sequence half includes introns, protein-coding exons and other nonrepetitive DNA (GE I slide p.7, Fig. 4–63). Telomeres are tandem repeats." },
     { id: "G11", src: "AC78 · AC79", core: false,
-      q: "What is the correct sequence of the following parts of gene structure? <span class=\"muted\">(1. 3′ UTR · 2. Start codon · 3. Stop codon · 4. Promoter · 5. Exon · 6. Intron · 7. Enhancer)</span>",
+      q: "What is the correct sequence of the following parts of gene structure?<br><span class=\"muted\">1. 3′ UTR<br>2. Start codon<br>3. Stop codon<br>4. Promoter<br>5. Exon<br>6. Intron<br>7. Enhancer</span>",
       o: ["4 2 6 5 3 1 7", "4 2 5 6 1 3 7", "7 4 2 5 6 1 3", "7 4 2 5 6 3 1", "7 4 1 2 5 3 6"],
       a: 3,
       ex: "A protein-coding gene runs: enhancer → promoter → transcription start site → 5′ UTR → (start codon) exons and introns → stop codon → 3′ UTR → polyadenylation signal (GE I slide p.8). So 7 → 4 → 2 → 5 → 6 → 3 → 1." }
@@ -2699,7 +2712,7 @@ CVS.after("T-C4", [
       a: 0,
       ex: "E. coli plasmids (circular dsDNA) are the most frequently used vectors in recombinant DNA work (MT II slide p.9), and an 8 kb fragment fits a plasmid. YACs and BACs are reserved for large DNA fragments (MT II slide p.16)." },
     { id: "T23", src: "AC77", core: false,
-      q: "Put the procedure of producing recombinant genes in order. <span class=\"muted\">(I. Removing plasmid DNA from bacterial cell · II. Cleaving plasmid DNA using restriction enzyme · III. Transferring the recombinant DNA into bacteria · IV. Binding of target DNA to plasmid DNA by hydrogen bond · V. Forming phosphodiester bond using DNA ligase)</span>",
+      q: "Put the procedure of producing recombinant genes in order.<br><span class=\"muted\">I. Removing plasmid DNA from bacterial cell<br>II. Cleaving plasmid DNA using restriction enzyme<br>III. Transferring the recombinant DNA into bacteria<br>IV. Binding of target DNA to plasmid DNA by hydrogen bond<br>V. Forming phosphodiester bond using DNA ligase</span>",
       o: ["III, I, II, IV, V", "II, I, V, IV, III", "I, II, IV, V, III", "V, IV, II, III, I", "I, IV, V, II, III"],
       a: 2,
       ex: "Isolate the plasmid, cut it with a restriction enzyme, let the target fragment’s sticky ends base-pair with the vector, seal the backbone with DNA ligase, then transform the recombinant plasmid into bacteria and select (MT II slides p.7–9)." }
@@ -2712,11 +2725,13 @@ CVS.after("T-C4", [
      '## Heading'        small group label            '! text'   exam trap / past-paper note
      '| a | b |'         table row (first row = head)  '= text'   centered equation
      '@F1' '@F2'         inline figure placement      {{...}}    cloze blank (3–8 per card)
-     '@flow:name'        interactive SVG flowchart    '---'      full-width section below */
+     '@flow:name'        interactive SVG flowchart    '---'      full-width section below 
+     Sub-points: 'Head:\n- point\n- point' in any block or table cell puts each point on its own line under the head.
+     One fact per line: never join separate facts with ' · ' (node check.js rejects it). */
 (function () {
   var C = window.CVS, byId = {};
   C.sections.forEach(function (s) { s.items.forEach(function (it) { byId[it.id] = it; }); });
-  function inl(t) { return C.cloze(String(t)).replace(/(→|↔|⇄)/g, '<span class="lt-ar">$1</span>'); }
+  function inl(t) { return C.sub(C.cloze(String(t)).replace(/(→|↔|⇄)/g, '<span class="lt-ar">$1</span>')); }
   function render(blocks, F, X) {
     var out = [], main = out, below = null, ul = null, tb = null, used = {};
     function flush() {
@@ -2731,17 +2746,17 @@ CVS.after("T-C4", [
       b = b.replace(/<(?![A-Za-z\/!])/g, '&lt;');
       var k = b.slice(0, 2), t = b.slice(2);
       if (k === '- ') { if (tb) flush(); (ul = ul || []).push('<li>' + inl(t) + '</li>'); return; }
-      if (b[0] === '|') { if (ul) flush(); (tb = tb || []).push(b.replace(/^\|\s*|\s*\|\s*$/g, '').split(/\s*\|\s*/)); return; }
+      if (b[0] === '|') { if (ul) flush(); (tb = tb || []).push(b.replace(/^\| *| *\| *$/g, '').split(/ *\| */)); return; }
       flush();
       if (b === '---') { below = []; out = below; return; }
-      if (k === '> ') out.push('<p class="lt-chain">' + inl(t) + '</p>');
+      if (k === '> ') out.push('<div class="lt-chain">' + inl(t) + '</div>');
       else if (b.slice(0, 3) === '## ') out.push('<h4 class="lt-h">' + b.slice(3) + '</h4>');
-      else if (k === '! ') out.push('<p class="lt-trap">' + inl(t) + '</p>');
+      else if (k === '! ') out.push('<div class="lt-trap">' + inl(t) + '</div>');
       else if (k === '= ') out.push('<div class="eqn">' + inl(t) + '</div>');
       else if (/^@F\d+$/.test(b)) { var i = +b.slice(2) - 1; if (!F[i]) throw new Error('no figure ' + b); used[i] = 1; out.push(F[i]); }
       else if (/^@flow:\w+$/.test(b)) out.push('<div class="flowx" data-flow="' + b.slice(6) + '"></div>');
       else if (/^@X\d+$/.test(b)) { var j = +b.slice(2) - 1; if (!X[j]) throw new Error('no flow ' + b); out.push(X[j]); }
-      else out.push('<p class="lt-p">' + inl(b) + '</p>');
+      else out.push('<div class="lt-p">' + inl(b) + '</div>');
     });
     flush();
     var rest = F.filter(function (f, i) { return !used[i]; });
@@ -2765,7 +2780,7 @@ var S_ = CVS.short;
 S_('M-C1', [
   '| Feature | Prokaryote | Eukaryote |',
   '| DNA | {{circular}} naked (no {{histones}}) | linear chromatin |',
-  '| mRNA | {{polycistronic}} · no introns | monocistronic · 5\' cap + splicing |',
+  '| mRNA | \n- {{polycistronic}}\n- no introns | \n- monocistronic\n- 5\' cap + splicing |',
   '| Expression | {{coupled}} (same compartment) | nucleus then cytosol |',
   '! {{Polyribosomes}} (multiple ribosomes per mRNA) exist in BOTH prokaryotes &amp; eukaryotes'
 ]);
@@ -2794,7 +2809,8 @@ S_('E-C1', [
   '= pH = pKa + log([A⁻] / [HA])',
   '> pH = pKa → {{50:50}} equal [HA] and [A⁻] (peak buffering within {{pKa ± 1}})',
   '> Glycine (pKa₁ 2.34, pKa₂ 9.60) → {{zwitterion}} (NH₃⁺-CH₂-COO⁻) peaks near pI ≈ {{5.97}}',
-  '- Within a β-sheet: H-bonds · stacking sheets into β-amyloid fibrils: {{hydrophobic}} forces'
+  '- Within a β-sheet: H-bonds',
+  '- Stacking sheets into β-amyloid fibrils: {{hydrophobic}} forces'
 ]);
 S_('E-C2', [
   '> Enzyme → lowers {{activation energy}} (ΔG‡) → speeds rate with unchanged ΔG',
@@ -2804,10 +2820,11 @@ S_('E-C2', [
   '| 3 {{Hydrolase}} | cleavage with H₂O | arginase (Arg → urea + Orn) |'
 ]);
 S_('E-C3', [
-  '= v₀ = (Vmax [S]) / (Km + [S])   ·   kcat = Vmax / [E]total',
+  '= v₀ = (Vmax [S]) / (Km + [S])',
+  '= kcat = Vmax / [E]total',
   '- {{Km}} = [S] giving ½ Vmax → lower Km means {{higher affinity}}',
   '- {{Turnover number}} (sec⁻¹) = molecules converted per active site per second',
-  '- Bell-shaped pH curve: pepsin ~2 · salivary amylase ~7 · alkaline phosphatase ~9',
+  '- Bell-shaped pH curve:\n- pepsin ~2\n- salivary amylase ~7\n- alkaline phosphatase ~9',
   '---',
   '@flow:kinetics'
 ]);
@@ -2827,9 +2844,9 @@ S_('E-C5', [
 
 /* ---------- O · Organelle Structure & Functions ---------- */
 S_('O-C1', [
-  '- Double membrane: nucleus &amp; mitochondria · single: ER, Golgi, lysosome, peroxisome · none: nucleolus, ribosome',
+  '- Membranes:\n- double: nucleus &amp; mitochondria\n- single: ER, Golgi, lysosome, peroxisome\n- none: nucleolus, ribosome',
   '- {{Euchromatin}} (loose, active) vs {{heterochromatin}} (dense, silent; e.g., female inactive X {{Barr body}})',
-  '> {{Cholesterol}} buffers bilayer fluidity → low temp: fluidity {{↑}} · high temp: fluidity {{↓}}',
+  '> {{Cholesterol}} buffers bilayer fluidity →\n- low temp: fluidity {{↑}}\n- high temp: fluidity {{↓}}',
   '! Nucleus stores DNA &amp; transcribes mRNA; nucleolus assembles rRNA + ribosomal subunits'
 ]);
 S_('O-C2', [
@@ -2841,7 +2858,7 @@ S_('O-C2', [
 S_('O-C3', [
   '| Compartment | Primary Functions | Specialized Cell Example |',
   '| {{Rough ER}} | secretory &amp; membrane protein synthesis | antibody-secreting {{plasma cell}} |',
-  '| {{Smooth ER}} | lipid/steroid synthesis · detox · {{Ca²⁺}} depot | muscle {{sarcoplasmic reticulum}} |',
+  '| {{Smooth ER}} | \n- lipid/steroid synthesis\n- detox\n- {{Ca²⁺}} depot | muscle {{sarcoplasmic reticulum}} |',
   '| {{Golgi}} | glycosylation, sulfation, sorting &amp; packaging | amplified in plasma cells |'
 ]);
 S_('O-C4', [
@@ -2867,7 +2884,7 @@ S_('B-C1', [
 ]);
 S_('B-C2', [
   '- Passive (downhill, no ATP): simple diffusion (O₂, CO₂, steroids) &amp; {{facilitated}} (channels/carriers)',
-  '> {{Primary active}}: direct ATP hydrolysis → Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in) · gastric {{H⁺/K⁺-ATPase}}',
+  '> {{Primary active}}: direct ATP hydrolysis →\n- Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in)\n- gastric {{H⁺/K⁺-ATPase}}',
   '> {{Secondary active}}: rides Na⁺ gradient → {{symport}} (SGLT1) or {{antiport}} (NCX)',
   '! Omeprazole (PPI) blocks the gastric proton pump (direct ATP exchange of H⁺ out for K⁺ in)',
   '---',
@@ -2896,14 +2913,14 @@ S_('B-C5', [
 S_('K-C1', [
   '| Filament | Subunit | Diameter | Nucleotide | Motors &amp; Strength |',
   '| Microfilaments | {{G-actin}} | 7 nm | ATP | myosin (tension/crawling) |',
-  '| Microtubules | {{α/β-tubulin}} | 25 nm | {{GTP}} | {{kinesin}} (+) &amp; {{dynein}} (−) · compression |',
-  '| Intermediate | keratin, lamins | 10 nm | none | no motors · {{tensile}} rope strength |',
+  '| Microtubules | {{α/β-tubulin}} | 25 nm | {{GTP}} | \n- {{kinesin}} (+) &amp; {{dynein}} (−)\n- compression |',
+  '| Intermediate | keratin, lamins | 10 nm | none | \n- no motors\n- {{tensile}} rope strength |',
   '! ALL molecular motors hydrolyze {{ATP}} (never GTP) to walk along cytoskeletal tracks'
 ]);
 S_('K-C2', [
   '> Nucleated at centrosome ({{MTOC}}, − end) → grow outward (+ end) with {{dynamic instability}}',
   '- Motile cilia/flagella: {{9+2}} axoneme (axonemal {{dynein}} sliding) anchored by 9+0 basal body',
-  '- Drugs: colchicine/vincristine block assembly · {{Taxol}} stabilizes (blocks depolymerization)',
+  '- Drugs:\n- colchicine/vincristine block assembly\n- {{Taxol}} stabilizes (blocks depolymerization)',
   '! Abnormal neuronal MAP {{Tau}} causes microtubule collapse &amp; Alzheimer\'s dementia'
 ]);
 S_('K-C3', [
@@ -2940,7 +2957,7 @@ S_('S-C3', [
 ]);
 S_('S-C4', [
   '- Second messengers: cAMP, cGMP, Ca²⁺, and membrane {{phosphatidylinositol}} lipids (PIP₂ → IP₃ + DAG; PIP₃)',
-  '> Gq → PLCβ cleaves PIP₂ → {{IP₃}} releases ER Ca²⁺ · {{DAG}} + Ca²⁺ activate {{PKC}}',
+  '> Gq → PLCβ cleaves PIP₂ →\n- {{IP₃}} releases ER Ca²⁺\n- {{DAG}} + Ca²⁺ activate {{PKC}}',
   '> {{Cholera toxin}} → ADP-ribosylates Gsα → blocks GTP hydrolysis → constitutive cAMP ↑↑',
   '! PI\'s core role is cell signaling (not surfactant, fluidity, or energy storage)'
 ]);
@@ -2962,7 +2979,7 @@ S_('A-C3', [
   '> Endothelial {{selectins}} bind leukocyte sugars → {{loose capture}} &amp; rolling along vessel wall',
   '> Chemokines activate leukocyte {{integrins}} (LFA-1) → bind endothelial ICAM-1 → {{firm adhesion}}',
   '> Firmly arrested leukocyte squeezes between endothelial cells → {{diapedesis}} (extravasation)',
-  '! Exam trap: rolling = selectin · firm arrest (LAD-1: recurrent infections + ↑ WBC) = integrin'
+  '! Exam trap:\n- rolling = selectin\n- firm arrest (LAD-1: recurrent infections + ↑ WBC) = integrin'
 ]);
 S_('A-C4', [
   '- Basal lamina: {{laminin}} (defect → junctional EB) + non-fibrillar {{Type IV}} collagen',
@@ -2974,18 +2991,20 @@ S_('A-C5', [
   '> {{Ehlers-Danlos}} (Case 2): heterozygous mutation in one α1(III) allele of {{Type III collagen}}',
   '- This fibrillar subtype reinforces blood vessel walls &amp; skin → fragility, easy bruising, hyperelasticity',
   '> {{Homotrimer}} of 3 α1(III) chains → {{dominant-negative}} assembly (each chain ½ normal)',
-  '= Normal trimers = (½)³ = {{1/8 (12.5%)}}   ·   Defective trimers = {{7/8 (87.5%)}}'
+  '= Normal trimers = (½)³ = {{1/8 (12.5%)}}',
+  '= Defective trimers = {{7/8 (87.5%)}}'
 ]);
 
 /* ---------- G · Chromatin, DNA Replication & Repair ---------- */
 S_('G-C1', [
-  '- Human diploid somatic genome: 2n = {{46}} (22 autosome pairs + XX/XY) · Down syndrome (trisomy 21) = {{47}}',
+  '- Human diploid somatic genome: 2n = {{46}} (22 autosome pairs + XX/XY)',
+  '- Down syndrome (trisomy 21) = {{47}}',
   '- Nucleosome core: ~147 bp DNA wrapped around {{histone octamer}} (2 each of H2A, H2B, H3, H4) + H1 linker',
   '- {{Euchromatin}} (loose, transcriptionally active) vs {{heterochromatin}} (dense, blocks transcription factors)',
   '! ~1.5% of the human genome codes for proteins; most is non-coding/repetitive DNA'
 ]);
 S_('G-C2', [
-  '- Semi-conservative synthesis: helicase unwinds · primase lays RNA primer · topoisomerase relieves supercoils',
+  '- Semi-conservative synthesis:\n- helicase unwinds\n- primase lays RNA primer\n- topoisomerase relieves supercoils',
   '- Leading strand (continuous) vs lagging strand ({{Okazaki}} fragments sealed by {{DNA ligase}})',
   '> {{3\'→5\' exonuclease}} = {{proofreading}} (loss → ↑↑ mutation rate)',
   '> {{5\'→3\' exonuclease}} = removes {{RNA primers}} during lagging-strand maturation'
@@ -2993,7 +3012,8 @@ S_('G-C2', [
 S_('G-C3', [
   '> Lagging-strand terminal RNA primer removed → no upstream 3\'-OH → chromosome ends {{shorten}} each cycle',
   '- {{Telomerase}} (reverse transcriptase with internal RNA template) extends 3\' G-rich TTAGGG repeats',
-  '- Active in germ, stem &amp; cancer cells · inactive in adult somatic cells (e.g., {{fibroblasts}})',
+  '- Active in germ, stem &amp; cancer cells',
+  '- Inactive in adult somatic cells (e.g., {{fibroblasts}})',
   '> Inactive enzyme → progressive {{telomere attrition}} → permanent arrest ({{replicative senescence}})'
 ]);
 S_('G-C4', [
@@ -3007,7 +3027,7 @@ S_('G-C4', [
 S_('G-C5', [
   '> Ionizing radiation → {{double-strand breaks}} (DSBs) → repaired by two distinct pathways',
   '| Pathway | Cell-Cycle Phase | Template | Fidelity &amp; Key Proteins |',
-  '| {{HR}} | {{S &amp; G2}} | sister chromatid | exact · {{BRCA1/2}} (also meiosis diversity) |',
+  '| {{HR}} | {{S &amp; G2}} | sister chromatid | \n- exact\n- {{BRCA1/2}} (also meiosis diversity) |',
   '| {{NHEJ}} | mainly G1 | none | quick, {{error-prone}} (indels) |',
   '! Meiotic crossing over uses homologous recombination to boost genetic diversity'
 ]);
@@ -3017,7 +3037,7 @@ S_('R-C1', [
   '- Cis elements (DNA: promoter, enhancer, silencer) vs trans factors (proteins: RNA Pol, transcription factors)',
   '| Feature | Prokaryotes | Eukaryotes |',
   '| RNA Pol | 1 holoenzyme + {{sigma factor}} | Pol I (rRNA), {{Pol II}} (mRNA), Pol III (tRNA) |',
-  '| mRNA | polycistronic · {{coupled}} | monocistronic · {{CTD}} coordinates processing |'
+  '| mRNA | \n- polycistronic\n- {{coupled}} | \n- monocistronic\n- {{CTD}} coordinates processing |'
 ]);
 S_('R-C2', [
   '- {{5\' m⁷G cap}}: blocks 5\' exonucleases, aids export &amp; recruits 40S for {{translation initiation}}',
@@ -3027,7 +3047,8 @@ S_('R-C2', [
 ]);
 S_('R-C3', [
   '- Genetic code: triplet, degenerate ({{wobble}} at 3rd codon base), non-overlapping, unambiguous',
-  '- Prokaryotes: Shine-Dalgarno + {{fMet}} · Eukaryotes: 5\' cap scanning → {{Kozak}} sequence recognizes start {{AUG}}',
+  '- Prokaryotes: Shine-Dalgarno + {{fMet}}',
+  '- Eukaryotes: 5\' cap scanning → {{Kozak}} sequence recognizes start {{AUG}}',
   '> {{Aminoacyl-tRNA synthetase}} guarantees fidelity — ribosome only checks codon–anticodon pairing',
   '! Mischarged tRNA is NOT rejected by the ribosome → inserts the {{wrong amino acid}}'
 ]);
@@ -3039,15 +3060,16 @@ S_('R-C4', [
 ]);
 S_('R-C5', [
   '- Thalassemia = {{quantitative}} (↓ globin synthesis) vs {{hemoglobinopathy}} = {{qualitative}} (e.g., HbE)',
-  '- α-globin = {{4 copies}} on chr 16 (αα/αα) · β-globin = {{2 copies}} on chr 11',
-  '> Gap-PCR (2.5 min extension, max ~2.5 kb): normal αα = {{1,800 bp}} · −α³·⁷ = {{2,022 bp}} (~2 kb) · −α⁴·² = 1,628 bp (~1.7 kb)',
-  '! Gel Lanes: L1 = −α³·⁷/−α⁴·² · L2 = −α³·⁷/αα · L3 = normal · L4 (2 kb only) = husband {{−α³·⁷/−α³·⁷}}'
+  '- α-globin = {{4 copies}} on chr 16 (αα/αα)',
+  '- β-globin = {{2 copies}} on chr 11',
+  '> Gap-PCR (2.5 min extension, max ~2.5 kb):\n- normal αα = {{1,800 bp}}\n- −α³·⁷ = {{2,022 bp}} (~2 kb)\n- −α⁴·² = 1,628 bp (~1.7 kb)',
+  '! Gel Lanes:\n- L1 = −α³·⁷/−α⁴·²\n- L2 = −α³·⁷/αα\n- L3 = normal\n- L4 (2 kb only) = husband {{−α³·⁷/−α³·⁷}}'
 ]);
 
 /* ---------- C · Control of Gene Expression ---------- */
 S_('C-C1', [
   '> No lactose → active {{lac repressor}} binds operator → blocks transcription (negative control)',
-  '> Lactose present → allolactose removes repressor · low glucose → ↑ {{adenylate cyclase}} → ↑ cAMP → {{CAP-cAMP}} boosts Pol',
+  '> \n- Lactose present → allolactose removes repressor\n- Low glucose → ↑ {{adenylate cyclase}} → ↑ cAMP → {{CAP-cAMP}} boosts Pol',
   '> High glucose + lactose → ↓ cAMP → {{catabolite repression}} keeps lacZ (β-galactosidase) minimal',
   '! Broth A (Glu + Lac) vs Broth C (Lac only): repressor is OFF in BOTH; difference is low cAMP in A'
 ]);
@@ -3087,10 +3109,10 @@ S_('P-C3', [
   '| Vesicle Coat | Route | Key Cargo / Defect |',
   '| {{COPII}} | ER → cis-Golgi ({{anterograde}}) | defect traps {{procollagen}} inside ER |',
   '| {{COPI}} | Golgi → ER (retrograde) | retrieves KDEL-tagged ER residents |',
-  '| {{Clathrin}} | TGN → endosome/lysosome &amp; PM → endosome | M6P receptors · LDL uptake |'
+  '| {{Clathrin}} | TGN → endosome/lysosome &amp; PM → endosome | \n- M6P receptors\n- LDL uptake |'
 ]);
 S_('P-C4', [
-  '> LDL binds LDLR → {{clathrin-mediated}} endocytosis (CME) · {{PCSK9}} targets LDLR to lysosomes',
+  '> \n- LDL binds LDLR → {{clathrin-mediated}} endocytosis (CME)\n- {{PCSK9}} targets LDLR to lysosomes',
   '> Blocking this protease → spares LDLR → more LDLR recycles → ↑ LDL clearance via CME',
   '- Clathrin-independent uptake: {{FEME}} (fast endophilin) &amp; {{CLIC/GEEC}} (GPI-anchored cargo)',
   '> {{Retrograde}} pathway: PM → early endosome → Golgi → ER (hijacked by Shiga/cholera toxins)'
@@ -3104,7 +3126,8 @@ S_('P-C5', [
 
 /* ---------- Y · Cell Cycle, Checkpoints & Cell Death ---------- */
 S_('Y-C1', [
-  '- Interphase: G1 (growth) → S (DNA replication) → G2 (prep) · {{G0}} = quiescent exit (permanent in {{neurons}})',
+  '- Interphase: G1 (growth) → S (DNA replication) → G2 (prep)',
+  '- {{G0}} = quiescent exit (permanent in {{neurons}})',
   '> Chemotherapy hits actively cycling cells (marrow precursors), largely sparing non-dividing G0 nerve cells',
   '- Mitosis: Prophase → {{Prometaphase}} (envelope breaks, {{kinetochores}} attach) → Metaphase → Anaphase → Telophase',
   '! Metaphase aligns chromosomes at the equator; earlier migration occurs right after envelope breakdown'
@@ -3130,7 +3153,7 @@ S_('Y-C4', [
 ]);
 S_('Y-C5', [
   '| Feature | Apoptosis (programmed) | Necrosis (accidental) |',
-  '| Morphology &amp; Tissue | shrinkage · intact membrane · {{no inflammation}} | {{swelling}} · rupture · {{inflammation}} |',
+  '| Morphology &amp; Tissue | \n- shrinkage\n- intact membrane\n- {{no inflammation}} | \n- {{swelling}}\n- rupture\n- {{inflammation}} |',
   '> Extrinsic pathway: FasL → {{Fas}} + FADD + procaspase-8 = {{DISC}}',
   '> Intrinsic pathway: cyt c + Apaf-1 + procaspase-9 = {{apoptosome}} (note: struck out in MDCU82 TOC)'
 ]);
@@ -3143,15 +3166,16 @@ S_('T-C1', [
   '- Multiplex PCR: multiple primer pairs in one tube (e.g., α-thalassemia gap-PCR)'
 ]);
 S_('T-C2', [
-  '- Blots (SNoW DRoP): Southern = DNA · {{Northern}} = mRNA · Western = protein',
+  '- Blots (SNoW DRoP):\n- Southern = DNA\n- {{Northern}} = mRNA\n- Western = protein',
   '- Two-color {{microarray}}: Cy5 (red = tumor) vs Cy3 (green = normal) → red spot = {{↑ in tumor}}',
   '> {{Sanger}} sequencing: {{ddNTPs}} lack a {{3\'-OH}} → terminate elongation → read base by size',
-  '- NGS: Illumina (short, accurate) · {{PacBio}} ({{long + ultra-accurate}}) · Nanopore (ultra-long, homopolymer errors)'
+  '- NGS:\n- Illumina (short, accurate)\n- {{PacBio}} ({{long + ultra-accurate}})\n- Nanopore (ultra-long, homopolymer errors)'
 ]);
 S_('T-C3', [
-  '- Chromatography: size-exclusion (large elutes first) · affinity (ligand) · {{ion exchange}} (separates {{HbA1c}} vs HbA)',
+  '- Chromatography:\n- size-exclusion (large elutes first)\n- affinity (ligand)\n- {{ion exchange}} (separates {{HbA1c}} vs HbA)',
   '- {{Cation exchange}}: negatively charged beads bind {{positively charged}} proteins',
-  '- {{SDS-PAGE}} sorts denatured proteins purely by MW · IEF separates by isoelectric point (pI)',
+  '- {{SDS-PAGE}} sorts denatured proteins purely by MW',
+  '- IEF separates by isoelectric point (pI)',
   '- {{ELISA}} (96-well plate): rapid, quantitative, high-throughput screening (e.g., thousands of HIV samples)',
   '---',
   '@flow:moltech'
@@ -3181,34 +3205,41 @@ window.THAI_SEC = {
     big: "ปูพื้นฐานชีวโมเลกุลและโครงสร้างเซลล์: <b>Prokaryote vs Eukaryote → พันธะโควาเลนต์/ไม่โควาเลนต์ &amp; การพับตัวของโปรตีน → คาร์โบไฮเดรต (glycosidic) &amp; กรดนิวคลีอิก → หน้าที่ของไขมัน (myelin/insulation) vs โปรตีน</b>",
     traps: [
       "<b>Prokaryote</b> ไม่มี histone และไม่มีเยื่อหุ้มนิวเคลียส จึงเกิด <b>coupling transcription–translation</b> ได้ แต่ <b>Polyribosome</b> พบได้ทั้ง prokaryote และ eukaryote",
-      "โครงสร้างทุติยภูมิ (<b>α-helix, β-pleated sheet</b>) ยึดด้วย <b>hydrogen bond</b> ของ backbone · การกลายพันธุ์ Glu → Ala ทำลาย <b>ionic bond</b>",
-      "<b>Heparin</b> เป็น GAG (คาร์โบไฮเดรต) จึงมี <b>glycosidic bond</b> · ฉนวนไฟฟ้า/ความร้อน (myelin, ไขมัน) เป็นหน้าที่ของ <b>Lipid</b> ไม่ใช่ Protein"
+      "โครงสร้างทุติยภูมิ (<b>α-helix, β-pleated sheet</b>) ยึดด้วย <b>hydrogen bond</b> ของ backbone",
+      "การกลายพันธุ์ Glu → Ala ทำลาย <b>ionic bond</b>",
+      "<b>Heparin</b> เป็น GAG (คาร์โบไฮเดรต) จึงมี <b>glycosidic bond</b>",
+      "ฉนวนไฟฟ้า/ความร้อน (myelin, ไขมัน) เป็นหน้าที่ของ <b>Lipid</b> ไม่ใช่ Protein"
     ]
   },
   E: {
     big: "เคมีพื้นฐานและจลนศาสตร์เอนไซม์: <b>Henderson–Hasselbalch (Glycine zwitterion) &amp; β-amyloid stacking → Coenzyme (B1)/Apoenzyme &amp; EC classes → Michaelis–Menten (Km, kcat) → Reversible inhibitors &amp; Isozymes/Zymogens</b>",
     traps: [
-      "<b>Glycine</b> (pKa₁ 2.34, pKa₂ 9.60): ที่ <b>pH = 2.34</b> จะได้ [NH₃⁺-CH₂-COOH] = [NH₃⁺-CH₂-COO⁻] เท่ากัน · ช่วง pI ≈ 5.97 (เช่น 5.86) เด่นที่ zwitterion",
+      "<b>Glycine</b> (pKa₁ 2.34, pKa₂ 9.60):\n- ที่ <b>pH = 2.34</b> จะได้ [NH₃⁺-CH₂-COOH] = [NH₃⁺-CH₂-COO⁻] เท่ากัน\n- ช่วง pI ≈ 5.97 (เช่น 5.86) เด่นที่ zwitterion",
       "การซ้อนชั้นของ β-sheet เป็น <b>β-amyloid fibril</b> ใช้ <b>hydrophobic interaction</b> (ไม่ใช่ H-bond ซึ่งยึดภายในแผ่นเดียวกัน)",
-      "<b>kcat = Vmax / [E]total</b>: จากตาราง Vmax ≈ 3,000 mM/s → [E]=3 ได้ <b>1,000 s⁻¹</b> (AC81) · [E]=5 ได้ <b>600 s⁻¹</b> (AC82)",
-      "<b>Arginase</b> ใช้ H₂O ตัดพันธะ = <b>Hydrolase</b> · <b>Glutathione + NADPH</b> = <b>Oxidoreductase</b> · <b>Uncompetitive</b> จับ ES เท่านั้น (ทั้ง Vmax และ Km ลด)"
+      "<b>kcat = Vmax / [E]total</b>: จากตาราง Vmax ≈ 3,000 mM/s →\n- [E]=3 ได้ <b>1,000 s⁻¹</b> (AC81)\n- [E]=5 ได้ <b>600 s⁻¹</b> (AC82)",
+      "<b>Arginase</b> ใช้ H₂O ตัดพันธะ = <b>Hydrolase</b>",
+      "<b>Glutathione + NADPH</b> = <b>Oxidoreductase</b>",
+      "<b>Uncompetitive</b> จับ ES เท่านั้น (ทั้ง Vmax และ Km ลด)"
     ]
   },
   O: {
     big: "โครงสร้างและหน้าที่ของออร์แกเนลล์: <b>เยื่อหุ้ม 2 ชั้น/1 ชั้น/ไร้เยื่อหุ้ม → Mitochondria (ATP &amp; Cyt c apoptosis) → RER/SER(SR)/Golgi → Lysosome (M6P, I-cell, Gaucher) → Peroxisome (VLCFA, Catalase)</b>",
     traps: [
-      "<b>Cholesterol</b> ปรับความไหลลื่นสองทาง: อุณหภูมิต่ำ → เพิ่มความไหลลื่น · อุณหภูมิสูง → ลดความไหลลื่น",
-      "<b>SER</b> ในกล้ามเนื้อคือ <b>sarcoplasmic reticulum</b> เก็บ Ca²⁺ · <b>Plasma cell</b> หลั่งแอนติบอดีมากต้องขยายทั้ง <b>RER และ Golgi</b>",
+      "<b>Cholesterol</b> ปรับความไหลลื่นสองทาง:\n- อุณหภูมิต่ำ → เพิ่มความไหลลื่น\n- อุณหภูมิสูง → ลดความไหลลื่น",
+      "<b>SER</b> ในกล้ามเนื้อคือ <b>sarcoplasmic reticulum</b> เก็บ Ca²⁺",
+      "<b>Plasma cell</b> หลั่งแอนติบอดีมากต้องขยายทั้ง <b>RER และ Golgi</b>",
       "ป้าย <b>Mannose 6-phosphate (M6P)</b> ถูกเติมที่ <b>cis-Golgi</b> เพื่อส่งเอนไซม์ไป lysosome (เสีย = I-cell disease)"
     ]
   },
   B: {
     big: "เยื่อหุ้มเซลล์ การลำเลียง และ Case 1: <b>Phospholipid asymmetry (Flippase/Scramblase, PS Eat-Me) → Passive vs Active transport (Omeprazole) → ลำไส้ SGLT1/GLUT2 &amp; ORS → TTX, Cholera toxin &amp; CFTR</b>",
     traps: [
-      "<b>Flippase</b> ดึง <b>Phosphatidylserine (PS)</b> ให้อยู่ด้านใน · เซลล์ตาย (apoptosis) Scramblase พลิก PS ออกด้านนอกเป็นสัญญาณ <b>Eat Me</b> (จับ Annexin V / Tim4)",
+      "<b>Flippase</b> ดึง <b>Phosphatidylserine (PS)</b> ให้อยู่ด้านใน",
+      "เซลล์ตาย (apoptosis) Scramblase พลิก PS ออกด้านนอกเป็นสัญญาณ <b>Eat Me</b> (จับ Annexin V / Tim4)",
       "<b>Omeprazole</b> ยับยั้ง H⁺/K⁺-ATPase = <b>Primary active transport (antiport)</b>",
-      "<b>ORS</b>: เข้าด้าน apical ผ่าน <b>SGLT1</b> (secondary active symport) · ออกด้าน basolateral เข้าเลือดผ่าน <b>GLUT2</b> (facilitated diffusion uniport)",
-      "<b>TTX</b> ปิด voltage-gated Na⁺ channel (facilitated diffusion) · <b>Cholera</b> เปิด <b>CFTR Cl⁻ uniport</b> (คนเป็น CF จึงไม่ท้องเสียจากอหิวาต์)"
+      "<b>ORS</b>:\n- เข้าด้าน apical ผ่าน <b>SGLT1</b> (secondary active symport)\n- ออกด้าน basolateral เข้าเลือดผ่าน <b>GLUT2</b> (facilitated diffusion uniport)",
+      "<b>TTX</b> ปิด voltage-gated Na⁺ channel (facilitated diffusion)",
+      "<b>Cholera</b> เปิด <b>CFTR Cl⁻ uniport</b> (คนเป็น CF จึงไม่ท้องเสียจากอหิวาต์)"
     ]
   },
   K: {
@@ -3216,74 +3247,100 @@ window.THAI_SEC = {
     traps: [
       "<b>Motor proteins</b> ทุกชนิด (myosin, kinesin, dynein) ใช้พลังงานจาก <b>ATP</b> (ไม่ใช่ GTP) ขนถุง vesicle ไปตามเส้นใย",
       "<b>Phalloidin</b> จับเฉพาะ F-actin → <b>ไม่ติดสี Cilia</b> (เพราะ Cilia เป็น 9+2 microtubule)",
-      "<b>Leading edge</b> ของ cell crawling ใช้ <b>Arp2/3</b> แตกแขนง actin ดันเป็น <b>lamellipodia</b> · <b>Skin blistering (EBS)</b> เสียที่ <b>keratin</b> · <b>Laminopathy</b> ไม่กระทบ vesicle transport ในไซโทพลาซึม"
+      "<b>Leading edge</b> ของ cell crawling ใช้ <b>Arp2/3</b> แตกแขนง actin ดันเป็น <b>lamellipodia</b>",
+      "<b>Skin blistering (EBS)</b> เสียที่ <b>keratin</b>",
+      "<b>Laminopathy</b> ไม่กระทบ vesicle transport ในไซโทพลาซึม"
     ]
   },
   S: {
     big: "พื้นฐานการสื่อสารของเซลล์: <b>รูปแบบการส่งสัญญาณ &amp; Hydrophilic vs Hydrophobic → GPCR (ทำหน้าที่เป็น GEF) &amp; cAMP–PKA → RTK (Dimerization &amp; Autophosphorylation) &amp; Ras → Phosphatidylinositol &amp; Cholera</b>",
     traps: [
       "สารสื่อสัญญาณส่วนใหญ่เป็น <b>hydrophilic</b> จับรีเซพเตอร์บนผิวเซลล์ (<b>ไม่</b>เข้าสู่นิวเคลียสโดยตรงแบบ steroid)",
-      "<b>GPCR</b> ทำหน้าที่เป็น <b>GEF</b> (แลก GDP → GTP บน Gα) <b>ไม่ใช่ GAP</b>! · <b>cAMP</b> กระตุ้น <b>PKA</b>",
-      "<b>RTK</b> จับ ligand แล้วเกิด <b>dimerization + autophosphorylation</b> · <b>Phosphatidylinositol (PI)</b> ทำหน้าที่หลักใน <b>cell signaling</b> (PIP₂ → IP₃/DAG)"
+      "<b>GPCR</b> ทำหน้าที่เป็น <b>GEF</b> (แลก GDP → GTP บน Gα) <b>ไม่ใช่ GAP</b>!",
+      "<b>cAMP</b> กระตุ้น <b>PKA</b>",
+      "<b>RTK</b> จับ ligand แล้วเกิด <b>dimerization + autophosphorylation</b>",
+      "<b>Phosphatidylinositol (PI)</b> ทำหน้าที่หลักใน <b>cell signaling</b> (PIP₂ → IP₃/DAG)"
     ]
   },
   A: {
     big: "การยึดเกาะของเซลล์ เมทริกซ์นอกเซลล์ และ Case 2: <b>Adherens (E-cadherin) &amp; Desmosome (Pemphigus) → Tight (Claudin) &amp; Gap (Connexin) → Leukocyte rolling (Selectin) vs Firm adhesion (Integrin) → Collagen/GAGs &amp; Ehlers-Danlos</b>",
     traps: [
-      "<b>Pemphigus vulgaris</b> = autoantibody ต่อ <b>cadherin (desmoglein) บน desmosome</b> · มะเร็งกระเพาะอาหารลุกลาม = เสีย <b>E-cadherin–catenin–actin</b>",
-      "<b>Leukocyte extravasation</b>: กลิ้งหลวม ๆ (rolling) = <b>Selectin</b> · จับแน่น (<b>firm adhesion</b> / LAD-1) = <b>Integrin</b> (ระวังร่าง AC82 จดสับสนเป็น selectin)",
+      "<b>Pemphigus vulgaris</b> = autoantibody ต่อ <b>cadherin (desmoglein) บน desmosome</b>",
+      "มะเร็งกระเพาะอาหารลุกลาม = เสีย <b>E-cadherin–catenin–actin</b>",
+      "<b>Leukocyte extravasation</b>:\n- กลิ้งหลวม ๆ (rolling) = <b>Selectin</b>\n- จับแน่น (<b>firm adhesion</b> / LAD-1) = <b>Integrin</b> (ระวังร่าง AC82 จดสับสนเป็น selectin)",
       "<b>Case 2 Ehlers-Danlos</b>: Type III collagen เป็น <b>homotrimer</b> 3 สาย α1(III) → กลายพันธุ์ 1 อัลลีลทำให้ปกติแค่ (½)³ = <b>1/8 (12.5%)</b> และเสียถึง 7/8 (dominant-negative)"
     ]
   },
   G: {
     big: "โครมาติน การจำลอง DNA และซ่อมแซม DNA (GE I–II): <b>โครโมโซม (Down 47) &amp; Heterochromatin → Replisome (3'→5' proofreading, Ligase) → Telomerase → Single-strand repair (BER/NER/MMR) → DSB repair (HR ใน S/G2 vs NHEJ ใน G1)</b>",
     traps: [
-      "<b>3'→5' exonuclease</b> = proofreading (เสีย → mutation พุ่ง) · <b>5'→3' exonuclease</b> = ลบ RNA primer · ยาทำให้ได้ DNA fragment = ยับยั้ง <b>DNA ligase</b>",
-      "<b>G→A transition</b> = <b>Deamination</b> (C→U) · <b>เบสหลุดหาย (AP site)</b> = <b>Depurination</b> (ซ่อมด้วย BER ทั้งคู่)",
-      "รังสีไอออไนซ์ทำให้ขาด 2 สาย (DSB) ซ่อมใน <b>S/G2 phase</b> ใช้ <b>Homologous Recombination (HR)</b> เพราะมี sister chromatid · Meiosis ใช้ HR เพิ่มความหลากหลาย"
+      "<b>3'→5' exonuclease</b> = proofreading (เสีย → mutation พุ่ง)",
+      "<b>5'→3' exonuclease</b> = ลบ RNA primer",
+      "ยาทำให้ได้ DNA fragment = ยับยั้ง <b>DNA ligase</b>",
+      "ซ่อมด้วย BER ทั้งคู่:\n- <b>G→A transition</b> = <b>Deamination</b> (C→U)\n- <b>เบสหลุดหาย (AP site)</b> = <b>Depurination</b>",
+      "รังสีไอออไนซ์ทำให้ขาด 2 สาย (DSB) ซ่อมใน <b>S/G2 phase</b> ใช้ <b>Homologous Recombination (HR)</b> เพราะมี sister chromatid",
+      "Meiosis ใช้ HR เพิ่มความหลากหลาย"
     ]
   },
   R: {
     big: "การถอดรหัส การตัดต่อ RNA การแปลรหัส และ Case 3.2 (GE III–IV): <b>Prok vs Euk transcription → 5' Cap / AAUAAA Poly-A / HbE Cryptic Splicing → Kozak / tRNA Charging → Peptidyl Transferase &amp; Proteasome → α-Thalassemia Gap-PCR</b>",
     traps: [
-      "<b>AAUAAA</b> พัง → เติม <b>poly-A tail</b> ไม่ได้ · <b>5' cap</b> พัง → เสีย initiation of translation · <b>HbE</b> เกิด cryptic 5' donor ใน Exon 1 → <b>Exon 1 สั้นลง</b>",
-      "<b>Kozak sequence</b> พัง → อ่าน <b>start codon (AUG)</b> ผิด · ถ้า tRNA ติดกรดอะมิโนผิด ไรโบโซมไม่ตรวจ → <b>ใส่กรดอะมิโนผิดตัวต่อทันที</b>",
-      "<b>Peptidyl transferase</b> (large subunit) ย้ายสายโพลีเพปไทด์จาก P → A · <b>Proteasome inhibitor</b> (Multiple myeloma) ทำให้ <b>polyubiquitinated protein</b> คั่ง",
-      "<b>Case 3.2 Gap-PCR (2.5 นาที, ขยาย ≤2.5 kb)</b>: ปกติ = 1,800 bp · −α³·⁷ = ~2,000 bp · −α⁴·² = ~1,700 bp → Lane 4 (2,000 bp เดี่ยว) คือสามี <b>−α³·⁷/−α³·⁷</b>"
+      "<b>AAUAAA</b> พัง → เติม <b>poly-A tail</b> ไม่ได้",
+      "<b>5' cap</b> พัง → เสีย initiation of translation",
+      "<b>HbE</b> เกิด cryptic 5' donor ใน Exon 1 → <b>Exon 1 สั้นลง</b>",
+      "<b>Kozak sequence</b> พัง → อ่าน <b>start codon (AUG)</b> ผิด",
+      "ถ้า tRNA ติดกรดอะมิโนผิด ไรโบโซมไม่ตรวจ → <b>ใส่กรดอะมิโนผิดตัวต่อทันที</b>",
+      "<b>Peptidyl transferase</b> (large subunit) ย้ายสายโพลีเพปไทด์จาก P → A",
+      "<b>Proteasome inhibitor</b> (Multiple myeloma) ทำให้ <b>polyubiquitinated protein</b> คั่ง",
+      "<b>Case 3.2 Gap-PCR (2.5 นาที, ขยาย ≤2.5 kb)</b>:\n- ปกติ = 1,800 bp\n- −α³·⁷ = ~2,000 bp\n- −α⁴·² = ~1,700 bp\n- → Lane 4 (2,000 bp เดี่ยว) คือสามี <b>−α³·⁷/−α³·⁷</b>"
     ]
   },
   C: {
     big: "การควบคุมการแสดงออกของยีน (GE V): <b>lac Operon (Repressor &amp; Catabolite repression) → Epigenetics (CpG Methylation vs Histone Acetylation) → Alternative Splicing &amp; mRNA Decay → การคุมเหล็ก (IRE-BP: Ferritin vs TfR)</b>",
     traps: [
       "<b>Broth A (Lac + Glu) vs Broth C (Lac อย่างเดียว)</b>: ทั้งคู่มี lactose จึงปลด repressor แล้วเหมือนกัน จุดต่างคือน้ำตาลกลูโคสใน A กด <b>adenylate cyclase</b> → cAMP ต่ำ (catabolite repression)",
-      "<b>DNA methylation ที่ CpG island</b> = ปิดยีน (epigenetic silencing ในมะเร็งตับ) · <b>Histone acetylation</b> = เปิดโครมาตินเพิ่ม transcription",
+      "<b>DNA methylation ที่ CpG island</b> = ปิดยีน (epigenetic silencing ในมะเร็งตับ)",
+      "<b>Histone acetylation</b> = เปิดโครมาตินเพิ่ม transcription",
       "ภาวะ<b>เหล็กต่ำ (Low iron)</b>: IRE-BP จับ <b>5' end ของ Ferritin mRNA</b> เพื่อหยุดแปลรหัส (ลดการเก็บเหล็ก) และจับ 3' end ของ <b>Transferrin Receptor (TfR)</b> เพื่อกันสลาย"
     ]
   },
   P: {
     big: "การคัดแยกโปรตีนและการลำเลียงผ่านถุงเวสิเคิล: <b>Apicoplast (Fosmidomycin) &amp; Gated Transport (Nucleus + Peroxisome/PEX) → Transmembrane (TOM/TIM, SRP/Sec61) → COPII/COPI/Clathrin → PCSK9 &amp; Retrograde → SNAREs &amp; α1-ATD</b>",
     traps: [
-      "สไลด์จัดทั้ง <b>Nucleus และ Peroxisome</b> ไว้ใน <b>Gated transport</b> → โรค <b>PEX / VLCFA คั่ง</b> จึงตอบ <b>Gated transport</b>! · ยา <b>Fosmidomycin</b> โจมตี <b>Apicoplast</b> ของมาลาเรีย",
-      "<b>TOM</b> บน outer membrane ของ mitochondria จับสัญญาณที่มี <b>Arg/Lys</b> บวกสูง · <b>COPII</b> พังทำให้ <b>procollagen ค้างใน ER</b>",
-      "<b>PCSK9 inhibitor</b> กัน LDLR ถูกทำลาย → เพิ่ม <b>Clathrin-mediated endocytosis</b> · การขนจาก <b>PM → Golgi</b> คือ <b>Retrograde transport</b>"
+      "สไลด์จัดทั้ง <b>Nucleus และ Peroxisome</b> ไว้ใน <b>Gated transport</b> → โรค <b>PEX / VLCFA คั่ง</b> จึงตอบ <b>Gated transport</b>!",
+      "ยา <b>Fosmidomycin</b> โจมตี <b>Apicoplast</b> ของมาลาเรีย",
+      "<b>TOM</b> บน outer membrane ของ mitochondria จับสัญญาณที่มี <b>Arg/Lys</b> บวกสูง",
+      "<b>COPII</b> พังทำให้ <b>procollagen ค้างใน ER</b>",
+      "<b>PCSK9 inhibitor</b> กัน LDLR ถูกทำลาย → เพิ่ม <b>Clathrin-mediated endocytosis</b>",
+      "การขนจาก <b>PM → Golgi</b> คือ <b>Retrograde transport</b>"
     ]
   },
   Y: {
     big: "วัฏจักรเซลล์ จุดตรวจ มะเร็ง และการตายของเซลล์: <b>G0 (Neuron vs Marrow) &amp; Mitosis → Checkpoints (Palbociclib Cdk4/6, Rb–E2F, p53–p21) → Oncogene vs Tumor Suppressor &amp; Taxol → Meiosis Nondisjunction → Apoptosis (DISC) vs Necrosis</b>",
     traps: [
-      "คีโมเว้น <b>Neuron</b> เพราะพักถาวรที่ <b>G0</b> · <b>Prometaphase</b> = เยื่อหุ้มนิวเคลียสแตกและจับ kinetochore แล้วแต่ยังไม่เรียงกลางเซลล์",
-      "<b>Palbociclib</b> ยับยั้ง Cdk4/6 → หยุดที่ <b>G1/S</b> (<b>ไม่ใช่ G2/M</b>) · ถ้ายับยั้งไม่ให้ Rb หลุดจาก E2F → เซลล์เข้า S phase ไม่ได้ · <b>Taxol</b> ล็อก microtubule → ค้างที่ <b>Anaphase</b>",
-      "Mitosis กับ Meiosis เหมือนกันที่ <b>จำนวน Checkpoints (3 จุด)</b> · <b>Meiosis I nondisjunction</b> ของ chr 21 → ได้ 2 เซลล์ไม่มีเลย (0) และ 2 เซลล์มี 2 แท่ง (n+1)",
-      "<b>DISC</b> (extrinsic apoptosis) ประกอบด้วย <b>Fas</b> + FADD + procaspase-8 · ตับพังจากพาราฯ เซลล์บวมแตก + อักเสบ = <b>Necrosis</b> (หมายเหตุ: PS82 ขีดฆ่าบท Cell Death)"
+      "คีโมเว้น <b>Neuron</b> เพราะพักถาวรที่ <b>G0</b>",
+      "<b>Prometaphase</b> = เยื่อหุ้มนิวเคลียสแตกและจับ kinetochore แล้วแต่ยังไม่เรียงกลางเซลล์",
+      "<b>Palbociclib</b> ยับยั้ง Cdk4/6 → หยุดที่ <b>G1/S</b> (<b>ไม่ใช่ G2/M</b>)",
+      "ถ้ายับยั้งไม่ให้ Rb หลุดจาก E2F → เซลล์เข้า S phase ไม่ได้",
+      "<b>Taxol</b> ล็อก microtubule → ค้างที่ <b>Anaphase</b>",
+      "Mitosis กับ Meiosis เหมือนกันที่ <b>จำนวน Checkpoints (3 จุด)</b>",
+      "<b>Meiosis I nondisjunction</b> ของ chr 21 → ได้ 2 เซลล์ไม่มีเลย (0) และ 2 เซลล์มี 2 แท่ง (n+1)",
+      "<b>DISC</b> (extrinsic apoptosis) ประกอบด้วย <b>Fas</b> + FADD + procaspase-8",
+      "ตับพังจากพาราฯ เซลล์บวมแตก + อักเสบ = <b>Necrosis</b> (หมายเหตุ: PS82 ขีดฆ่าบท Cell Death)"
     ]
   },
   T: {
     big: "เทคโนโลยีอณูชีววิทยา I &amp; II: <b>RT-qPCR &amp; PCR-RFLP → Blots (SNoW DRoP), Microarray (Cy5/Cy3), Sanger (ddNTP) &amp; PacBio NGS → Ion Exchange (HbA1c) &amp; ELISA → Cloning → CRISPR/Cas9 &amp; Casgevy</b>",
     traps: [
-      "วัดการแสดงออกแค่ <b>3 ยีน</b> = <b>Real-time RT-PCR</b> · แยก mutant vs normal allele = <b>PCR-RFLP</b> · Microarray สีแดง (Cy5 tumor) = แสดงออกสูงในมะเร็ง",
-      "<b>Sanger</b> หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b> · <b>PacBio</b> เด่นทั้งอ่านยาวและแม่นยำสูงสุด",
-      "แยก <b>HbA1c</b> ตามประจุ = <b>Ion exchange</b> (เม็ดประจุลบจับโปรตีนบวก = <b>Cation exchange</b>) · ตรวจ HIV พันตัวอย่างเร็ว ๆ = <b>ELISA</b>",
-      "โคลนยีน DNA เข้าแบคทีเรีย<b>ไม่ต้องใช้ Reverse transcription</b> · <b>Cas9</b> เป็นกรรไกรตัด DNA และทำหน้าที่เป็น <b>adaptive immune system</b> ในแบคทีเรีย (ระวังจุดขัดแย้งเฉลย AC81 T12)"
+      "วัดการแสดงออกแค่ <b>3 ยีน</b> = <b>Real-time RT-PCR</b>",
+      "แยก mutant vs normal allele = <b>PCR-RFLP</b>",
+      "Microarray สีแดง (Cy5 tumor) = แสดงออกสูงในมะเร็ง",
+      "<b>Sanger</b> หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b>",
+      "<b>PacBio</b> เด่นทั้งอ่านยาวและแม่นยำสูงสุด",
+      "แยก <b>HbA1c</b> ตามประจุ = <b>Ion exchange</b> (เม็ดประจุลบจับโปรตีนบวก = <b>Cation exchange</b>)",
+      "ตรวจ HIV พันตัวอย่างเร็ว ๆ = <b>ELISA</b>",
+      "โคลนยีน DNA เข้าแบคทีเรีย<b>ไม่ต้องใช้ Reverse transcription</b>",
+      "<b>Cas9</b> เป็นกรรไกรตัด DNA และทำหน้าที่เป็น <b>adaptive immune system</b> ในแบคทีเรีย (ระวังจุดขัดแย้งเฉลย AC81 T12)"
     ]
   }
 };
@@ -3366,25 +3423,25 @@ window.THAI_Q = {
   E1: ["Zwitterion (NH₃⁺-CH₂-COO⁻) จะเด่นในช่วงระหว่าง pKa₁ (2.34) ถึง pKa₂ (9.60) โดยมีจุดสูงสุดใกล้ pI = (2.34+9.60)/2 = <b>5.97</b>", "ตัวเลือกที่ใกล้จุด pI ที่สุดคือ <b>pH 5.86</b>"],
   E2: ["ตามสมการ Henderson–Hasselbalch เมื่อ <b>pH = pKa₁ (2.34)</b> ความเข้มข้นของกรดและคู่เบสจะเท่ากัน 50:50", "ดังนั้นจึงพบ <b>NH₃⁺-CH₂-COOH เท่ากับ NH₃⁺-CH₂-COO⁻</b> (ข้อ 5)"],
   E3: ["ภายในแผ่น β-sheet ใช้ H-bond แต่การ<b>ซ้อนทับกันระหว่างหลายแผ่น β-sheet</b> เป็นเส้นใย β-amyloid อาศัย <b>Hydrophobic interaction</b>", "เฉลยทางการ PS82 ยืนยันข้อ C (Hydrophobic interaction)"],
-  E4: ["วิตามิน B1 (เปลี่ยนเป็น TPP) เป็นโมเลกุลอินทรีย์ที่ช่วยเร่งปฏิกิริยา = <b>Coenzyme</b>", "Apoenzyme คือโปรตีนที่ยังไม่มี cofactor · Prosthetic group คือตัวที่ยึดแน่น/โควาเลนต์ (เช่น heme)"],
+  E4: ["วิตามิน B1 (เปลี่ยนเป็น TPP) เป็นโมเลกุลอินทรีย์ที่ช่วยเร่งปฏิกิริยา = <b>Coenzyme</b>", "Apoenzyme คือโปรตีนที่ยังไม่มี cofactor", "Prosthetic group คือตัวที่ยึดแน่น/โควาเลนต์ (เช่น heme)"],
   E5: ["เอนไซม์ส่วนโปรตีนที่ยังไม่ได้จับ cofactor/coenzyme (ยังทำงานไม่ได้) เรียกว่า <b>Apoenzyme</b>", "เมื่อจับครบแล้วจึงกลายเป็น <b>Holoenzyme</b>"],
   E6: ["Arginase ใช้น้ำ (<b>H₂O</b>) เข้าตัดพันธะ C–N ใน arginine ได้ urea + ornithine", "เอนไซม์ที่ตัดพันธะโดยใช้น้ำจัดอยู่ในกลุ่ม EC 3: <b>Hydrolase</b>"],
   E7: ["ปฏิกิริยาที่มีการรับ-ส่งอิเล็กตรอน/ไฮไดรด์ร่วมกับ <b>NADPH + H⁺</b> (เช่น glutathione reductase) คือกลุ่ม EC 1: <b>Oxidoreductase</b>"],
   E8: ["ดูจากตาราง: ที่ [S] อิ่มตัว (1,000 mM) ได้ Vmax ≈ <b>3,000 mM/sec</b> (และที่ [S] = 10 mM ได้ 1,500 = ½ Vmax)", "คำนวณ turnover number: <b>kcat = Vmax / [E]total = 3,000 / 3 = 1,000 sec⁻¹</b>"],
   E9: ["ตารางเดิมแต่เปลี่ยนความเข้มข้นเอนไซม์เป็น [E]total = <b>5 mM</b> (Vmax = 3,000 mM/sec)", "<b>kcat = 3,000 / 5 = 600 sec⁻¹</b>"],
-  E10: ["<b>Uncompetitive inhibitor</b> จับเฉพาะ <b>ES complex</b> → เพิ่ม [S] ก็แก้ไม่ได้ (Vmax ↓) และดึงสมดุลไปทาง ES/ESI (Km ↓ ด้วย)", "Competitive เพิ่ม Km (Vmax คงที่) · Pure noncompetitive ลด Vmax (Km คงที่)"],
-  E11: ["Isozyme มีลำดับกรดอะมิโน/จลนศาสตร์ต่างกันแต่เร่งปฏิกิริยาเดียวกัน · Zymogen ต้องถูกตัดสายโปรตีน (proteolysis) แบบผันกลับไม่ได้จึงทำงาน"],
+  E10: ["<b>Uncompetitive inhibitor</b> จับเฉพาะ <b>ES complex</b> → เพิ่ม [S] ก็แก้ไม่ได้ (Vmax ↓) และดึงสมดุลไปทาง ES/ESI (Km ↓ ด้วย)", "Competitive เพิ่ม Km (Vmax คงที่)", "Pure noncompetitive ลด Vmax (Km คงที่)"],
+  E11: ["Isozyme มีลำดับกรดอะมิโน/จลนศาสตร์ต่างกันแต่เร่งปฏิกิริยาเดียวกัน", "Zymogen ต้องถูกตัดสายโปรตีน (proteolysis) แบบผันกลับไม่ได้จึงทำงาน"],
 
-  O1: ["<b>Cholesterol</b> ทำหน้าที่เป็น fluidity buffer สองทาง: อากาศเย็นแทรกกันหางไขมันจับแข็ง (เพิ่มความไหลลื่น) · อากาศร้อนวงแหวนแข็งช่วยยึดหางไม่ให้แกว่งเกินไป (ลดความไหลลื่น)"],
+  O1: ["<b>Cholesterol</b> ทำหน้าที่เป็น fluidity buffer สองทาง:\n- อากาศเย็นแทรกกันหางไขมันจับแข็ง (เพิ่มความไหลลื่น)\n- อากาศร้อนวงแหวนแข็งช่วยยึดหางไม่ให้แกว่งเกินไป (ลดความไหลลื่น)"],
   O2: ["ตำแหน่ง <b>B</b> ในรูปคือ <b>Mitochondria</b> (เยื่อหุ้ม 2 ชั้น มี cristae) ซึ่งเป็นแหล่งผลิต ATP หลัก ~90% ของเซลล์"],
   O3: ["ตำแหน่ง <b>D</b> ในรูปคือ <b>Smooth ER (SER)</b> ซึ่งในเซลล์กล้ามเนื้อพัฒนาเป็น <b>Sarcoplasmic Reticulum (SR)</b> เพื่อเก็บและปล่อย Ca²⁺"],
   O4: ["Plasma cell ที่สร้างและหลั่ง antibody จำนวนมหาศาลต้องพัฒนาทั้ง <b>RER</b> (สังเคราะห์) และ <b>Golgi apparatus</b> (ดัดแปลงและแพ็กส่งออก)", "ในตัวเลือกทั้ง 5 ไม่มี RER จึงตอบ <b>Golgi</b>"],
   O5: ["เอนไซม์ของ lysosome สังเคราะห์ที่ RER แล้วถูกเติมป้าย <b>Mannose 6-phosphate (M6P)</b> ที่ <b>cis-Golgi</b> เพื่อส่งต่อเข้า lysosome", "หากเติม M6P ไม่ได้จะเกิดโรค I-cell disease"],
   O6: ["ตับม้ามโต + pancytopenia + macrophage ลายกระดาษยับ ('crinkled tissue paper') เป็นลักษณะจำเพาะของโรค <b>Gaucher disease</b> จากการขาด <b>glucocerebrosidase</b>"],
-  O7: ["ถูกต้อง: Nucleolus, ribosome, proteasome และ centrosome ไม่มีเยื่อหุ้ม · Peroxisome มีเยื่อหุ้ม 1 ชั้นและมี catalase สลาย H₂O₂"],
+  O7: ["ถูกต้อง:\n- Nucleolus, ribosome, proteasome และ centrosome ไม่มีเยื่อหุ้ม\n- Peroxisome มีเยื่อหุ้ม 1 ชั้นและมี catalase สลาย H₂O₂"],
 
   B1: ["เซลล์ปกติเก็บ <b>Phosphatidylserine (PS)</b> ไว้ที่ชั้นใน แต่เมื่อเกิด apoptosis จะพลิก PS ออกชั้นนอกเป็นสัญญาณ <b>Eat Me</b> ให้ macrophage (Tim4) หรือ Annexin V มาจับ"],
-  B2: ["<b>Flippase</b> ใช้ ATP ดึง PS และ PE จากชั้นนอกกลับเข้าสู่<b>ชั้นใน (inner leaflet)</b>", "Floppase ดัน PC/SM ออกชั้นนอก · Scramblase สลับสองทางโดยอาศัย Ca²⁺ ไม่ใช้ ATP"],
+  B2: ["<b>Flippase</b> ใช้ ATP ดึง PS และ PE จากชั้นนอกกลับเข้าสู่<b>ชั้นใน (inner leaflet)</b>", "Floppase ดัน PC/SM ออกชั้นนอก", "Scramblase สลับสองทางโดยอาศัย Ca²⁺ ไม่ใช้ ATP"],
   B3: ["Omeprazole ยับยั้ง <b>H⁺/K⁺-ATPase</b> ที่ parietal cell ของกระเพาะอาหาร ซึ่งสลาย ATP โดยตรง (<b>Primary active</b>) เพื่อปั๊ม H⁺ ออกแลก K⁺ เข้า (<b>antiport</b>)"],
   B4: ["กลูโคสเข้าเซลล์ลำไส้ผ่าน SGLT1 (apical) แต่ตอน<b>ส่งออกจากเซลล์ลำไส้เข้าสู่กระแสเลือด (basolateral)</b> ใช้ <b>GLUT2</b>"],
   B5: ["เมื่อกลูโคสในเซลล์ลำไส้เข้มข้นสูง การออกทางด้าน basolateral ตามความต่างความเข้มข้นจึงไม่ต้องใช้ ATP = <b>Facilitated diffusion (uniport) via GLUT-2</b>"],
@@ -3415,15 +3472,15 @@ window.THAI_Q = {
   A4: ["Claudin เป็นโปรตีนหลักของ Tight junction → หากเสียจะทำให้กั้นทาง <b>paracellular</b> ไม่ได้ (เช่น ลำไส้รั่ว IBD หรือ BBB รั่ว)"],
   A5: ["<b>Selectin</b> บนผนังหลอดเลือดจับน้ำตาลบนเม็ดเลือดขาวแบบหลวม ๆ ทำให้เม็ดเลือดขาว<b>กลิ้ง (rolling)</b> ไปตามผนังหลอดเลือดก่อนจับแน่น"],
   A6: ["<b>Firm adhesion</b> ของเม็ดเลือดขาว (และโรค LAD-1 ที่ติดเชื้อบ่อย + WBC สูงในเลือด) เกิดจากความบกพร่องของ <b>Integrin (LFA-1)</b> (สไลด์หน้า 18)", "หมายเหตุ: ร่าง AC82 จดสับสนเป็น selectin ซึ่งจริง ๆ selectin ทำแค่ rolling"],
-  A7: ["ถูกต้อง: Basal lamina มี Laminin + Collagen IV · Marfan เสีย Fibrillin-1 · GAGs ประจุลบอุ้มน้ำรับแรงกด"],
+  A7: ["ถูกต้อง:\n- Basal lamina มี Laminin + Collagen IV\n- Marfan เสีย Fibrillin-1\n- GAGs ประจุลบอุ้มน้ำรับแรงกด"],
   A8: ["(1) <b>Ehlers-Danlos syndrome</b>: Type III collagen เสียทำให้ผนังหลอดเลือดเปราะช้ำง่ายและผิวหนัง/ข้อต่อยืดหยุ่นเกิน", "(2) Type III collagen เป็น <b>homotrimer</b> (α1(III) 3 สาย) จึงเกิดผล dominant-negative → เกลียวปกติมีแค่ (½)³ = <b>1/8 (12.5%)</b> เสียถึง 7/8"],
 
-  G1: ["เซลล์ร่างกายมนุษย์ปกติมี 46 แท่ง (2n) · Down syndrome มีโครโมโซมคู่ที่ 21 เกินมา 1 แท่ง (trisomy 21) รวมเป็น <b>47 แท่ง</b>"],
+  G1: ["เซลล์ร่างกายมนุษย์ปกติมี 46 แท่ง (2n)", "Down syndrome มีโครโมโซมคู่ที่ 21 เกินมา 1 แท่ง (trisomy 21) รวมเป็น <b>47 แท่ง</b>"],
   G2: ["โครมาตินที่ขดตัวแน่นจน transcription factor เข้าจับไม่ได้และไม่เกิดการถอดรหัสคือ <b>Heterochromatin</b> (ตรงข้ามกับ Euchromatin ที่คลายตัว)"],
   G3: ["<b>3'→5' exonuclease</b> ทำหน้าที่ <b>proofreading</b> ตัดเบสที่ใส่ผิดออกทันที หากเสียจะทำให้อัตราการกลายพันธุ์พุ่งสูงขึ้น", "ส่วนการลบ RNA primer (ข้อ E) เป็นหน้าที่ของ 5'→3' exonuclease"],
   G4: ["หาก DNA replication เดินได้แต่สุดท้ายเหลือเป็นท่อน ๆ (Okazaki fragments ไม่ต่อกัน) แปลว่ายาไปยับยั้ง <b>DNA ligase</b>"],
   G5: ["เซลล์ร่างกายอย่าง fibroblast แทบไม่มีการทำงานของ <b>Telomerase</b> → เทโลเมียร์หดสั้นลงทุกรอบการแบ่งตัวจนเข้าสู่ภาวะหยุดแบ่งตัวถาวร (<b>telomere attrition / senescence</b>)"],
-  G6: ["<b>Deamination</b> เปลี่ยน C → U (รอบถัดไปจับคู่กับ A → C:G เปลี่ยนเป็น T:A หรืออ่านสายคู่เป็น <b>G→A</b>)", "UV = pyrimidine dimer · รังสีไอออไนซ์ = SSB/DSB · Depurination = AP site"],
+  G6: ["<b>Deamination</b> เปลี่ยน C → U (รอบถัดไปจับคู่กับ A → C:G เปลี่ยนเป็น T:A หรืออ่านสายคู่เป็น <b>G→A</b>)", "<b>ความเสียหายแบบอื่น</b>:\n- UV = pyrimidine dimer\n- รังสีไอออไนซ์ = SSB/DSB\n- Depurination = AP site"],
   G7: ["การที่เบสหลุดหายออกจากโครงน้ำตาล-ฟอสเฟตทิ้งช่องว่าง (AP site) คือ <b>Depurination / depyrimidination</b> (ซ่อมด้วย BER)"],
   G8: ["ใน Meiosis I, Homologous recombination (crossing over) แลกเปลี่ยนชิ้นส่วนระหว่าง homologous chromosomes เพื่อ<b>เพิ่มความหลากหลายทางพันธุกรรม</b>"],
   G9: ["รังสีไอออไนซ์ทำให้ DNA ขาด 2 สาย (DSB) และการซ่อมเกิดใน <b>S และ G2 phase</b> ซึ่งมี sister chromatid เป็นแม่แบบ → ใช้ <b>Homologous Recombination (HR)</b>"],
@@ -3434,10 +3491,10 @@ window.THAI_Q = {
   R4: ["ตามสไลด์ GE III หน้า 18 (HbE β-thalassemia) การกลายพันธุ์ใน Exon 1 ไปสร้าง cryptic <b>5' splice donor</b> ทำให้ตัดปลาย Exon 1 ทิ้ง → <b>Exon 1 สั้นลง</b>", "หมายเหตุ: ร่าง AC82 จำสลับคำว่า donor เป็น acceptor"],
   R5: ["<b>Kozak sequence</b> ล้อมรอบ AUG ช่วยให้ไรโบโซม 40S จดจำ <b>start codon</b> ได้แม่นยำ (ส่วน 5' cap เป็นตัวดึง 40S เข้ามาจับ)"],
   R6: ["ความถูกต้องของกรดอะมิโนคุมที่ขั้น <b>aminoacyl-tRNA synthetase</b> เท่านั้น ไรโบโซมตรวจแค่คู่ codon–anticodon → จึง<b>แปลรหัสต่อโดยใส่กรดอะมิโนผิดตัว</b>"],
-  R7: ["การเลื่อน peptidyl-tRNA จาก <b>A site → P site (translocation)</b> เกิดขึ้นเหมือนกันทั้งใน prokaryote และ eukaryote", "fMet/Shine-Dalgarno เป็นของ prokaryote · 5' cap/nuclear export เป็นของ eukaryote"],
+  R7: ["การเลื่อน peptidyl-tRNA จาก <b>A site → P site (translocation)</b> เกิดขึ้นเหมือนกันทั้งใน prokaryote และ eukaryote", "fMet/Shine-Dalgarno เป็นของ prokaryote", "5' cap/nuclear export เป็นของ eukaryote"],
   R8: ["การย้ายสายโพลีเพปไทด์จาก P site ไปต่อบนกรดอะมิโนที่ A site (สร้างพันธะเพปไทด์) เร่งโดย <b>Peptidyl transferase</b> บน <b>large ribosomal subunit</b>"],
   R9: ["Proteasome ทำลายโปรตีนที่ถูกติดป้าย polyubiquitin → ยายับยั้ง proteasome ใน multiple myeloma จึงทำให้ <b>polyubiquitinated proteins คั่ง</b> จนเซลล์มะเร็งตาย"],
-  R10: ["(1) Thalassemia = ปริมาณน้อย (quantitative), HbE = โครงสร้างเปลี่ยน (qualitative) · α-globin 4 ยีนบน chr 16, β-globin 2 ยีนบน chr 11", "(2) Gap-PCR 2.5 นาทีขยายได้ ≤2.5 kb: ปกติ = 1,800 bp · −α³·⁷ = ~2,000 bp · −α⁴·² = ~1,700 bp → L1 = −α³·⁷/−α⁴·², L2 = −α³·⁷/αα, L3 = ปกติ, <b>L4 (2,000 bp เดี่ยว) = สามี (−α³·⁷/−α³·⁷)</b>"],
+  R10: ["(1)\n- Thalassemia = ปริมาณน้อย (quantitative), HbE = โครงสร้างเปลี่ยน (qualitative)\n- α-globin 4 ยีนบน chr 16, β-globin 2 ยีนบน chr 11", "(2) Gap-PCR 2.5 นาทีขยายได้ ≤2.5 kb:\n- ปกติ = 1,800 bp\n- −α³·⁷ = ~2,000 bp\n- −α⁴·² = ~1,700 bp\n- → L1 = −α³·⁷/−α⁴·², L2 = −α³·⁷/αα, L3 = ปกติ, <b>L4 (2,000 bp เดี่ยว) = สามี (−α³·⁷/−α³·⁷)</b>"],
 
   C1: ["ทั้ง Broth A และ C มี lactose เหมือนกัน (repressor หลุดออกทั้งคู่) จุดต่างคือ Broth A มี <b>glucose สูง</b> ซึ่งไปยับยั้ง <b>adenylate cyclase</b> → cAMP ต่ำ (catabolite repression) จึงไม่สร้าง β-galactosidase"],
   C2: ["ยีนต้านมะเร็งไม่มีการกลายพันธุ์แต่ transcription ลดลงมาก เกิดจากกลไก epigenetic คือ <b>DNA methylation ที่ CpG islands</b> บริเวณ promoter"],
@@ -3452,7 +3509,7 @@ window.THAI_Q = {
   P4: ["<b>COPII</b> ทำหน้าที่หุ้ม vesicle ขนส่งโปรตีนจาก <b>ER → cis-Golgi</b> หากเสียจะทำให้ procollagen ออกจาก ER ไม่ได้และค้างสะสมใน ER"],
   P5: ["ยาต้าน PCSK9 ป้องกันไม่ให้ LDLR ถูกย่อยใน lysosome → LDLR กลับขึ้นผิวเซลล์มากขึ้น → เพิ่มการนำเข้า LDL ผ่าน <b>Clathrin-mediated endocytosis (CME)</b>"],
   P6: ["การลำเลียงสารย้อนทางจาก <b>plasma membrane → endosome → Golgi</b> (และกลับ ER) เรียกว่า <b>Retrograde transport</b>"],
-  P7: ["ถูกต้อง: Botulinum toxin ตัด SNAREs ยับยั้ง vesicle fusion · α1-antitrypsin Z พับผิดรูปสะสมใน ER ตับ (ตับแข็ง) และขาดตัวกันเอนไซม์ที่ปอด (ถุงลมโป่งพอง)"],
+  P7: ["ถูกต้อง:\n- Botulinum toxin ตัด SNAREs ยับยั้ง vesicle fusion\n- α1-antitrypsin Z พับผิดรูปสะสมใน ER ตับ (ตับแข็ง) และขาดตัวกันเอนไซม์ที่ปอด (ถุงลมโป่งพอง)"],
 
   Y1: ["<b>Neuron</b> ออกจากวัฏจักรเซลล์ไปพักถาวรที่ระยะ <b>G0</b> (ไม่แบ่งตัว) ส่วนเซลล์ต้นกำเนิดไขกระดูกแบ่งตัวตลอดเวลา คีโมจึงทำลายไขกระดูกมากกว่า"],
   Y2: ["เยื่อหุ้มนิวเคลียสแตกออกแล้ว, spindle จับกับ kinetochore แล้ว แต่โครโมโซมยังไม่เรียงแนวกลางเซลล์ คือระยะ <b>Prometaphase</b>"],
@@ -3462,22 +3519,22 @@ window.THAI_Q = {
   Y6: ["<b>Taxol</b> ล็อก microtubule ไม่ให้สลายตัว (depolymerize) → ดึงแยก sister chromatid ออกจากกันไม่ได้ จึงกระทบระยะ <b>Anaphase</b> มากที่สุด"],
   Y7: ["ทั้ง Mitosis และ Meiosis ใช้จุดตรวจ <b>3 Checkpoints เหมือนกัน</b> (G1/S, G2/M, M/spindle) ส่วนจำนวนลูก, crossing over และ ploidy ต่างกัน"],
   Y8: ["หาก chr 21 ไม่แยกใน <b>Meiosis I</b> จะได้เซลล์สืบพันธุ์ผิดปกติ 100%: <b>2 เซลล์ไม่มี chr 21 เลย (0)</b> และ <b>2 เซลล์มี chr 21 สองแท่ง (n+1)</b>"],
-  Y9: ["<b>DISC</b> (extrinsic apoptosis) ประกอบด้วย death receptor <b>Fas</b> + FADD + procaspase-8 · ส่วน Apaf-1, procaspase-9, cyt c เป็นของ intrinsic apoptosome"],
+  Y9: ["<b>DISC</b> (extrinsic apoptosis) ประกอบด้วย death receptor <b>Fas</b> + FADD + procaspase-8", "ส่วน Apaf-1, procaspase-9, cyt c เป็นของ intrinsic apoptosome"],
   Y10: ["ตับพังจากพาราฯ มีเซลล์บวม, เยื่อหุ้มเซลล์แตก และเกิดการอักเสบรอบ ๆ เป็นลักษณะจำเพาะของ <b>Necrosis</b>"],
 
   T1: ["ต้องการวัดระดับ mRNA ของยีนเป้าหมายแค่ <b>3 ยีน</b> ให้ประหยัดและแม่นยำที่สุดต้องใช้ <b>Real-time RT-PCR (RT-qPCR)</b> (Microarray เปลืองเกินไปสำหรับ 3 ยีน)"],
   T2: ["<b>PCR-RFLP</b> เพิ่มปริมาณบริเวณที่มีการกลายพันธุ์แล้วตัดด้วยเอนไซม์ตัดจำเพาะ เพื่อแยกรูปแบบแถบของ mutant allele กับ normal allele"],
-  T3: ["ใน DNA microarray: Cy5 (สีแดง) = มะเร็ง · Cy3 (สีเขียว) = ปกติ → จุดที่ขึ้น<b>สีแดง</b>แปลว่ายีนนั้น<b>แสดงออกในมะเร็ง (adenocarcinoma) มากกว่าปกติ</b>"],
-  T4: ["จำสูตร SNoW DRoP: Southern = DNA · <b>Northern = RNA (mRNA)</b> · Western = Protein"],
+  T3: ["ใน DNA microarray:\n- Cy5 (สีแดง) = มะเร็ง\n- Cy3 (สีเขียว) = ปกติ\n- → จุดที่ขึ้น<b>สีแดง</b>แปลว่ายีนนั้น<b>แสดงออกในมะเร็ง (adenocarcinoma) มากกว่าปกติ</b>"],
+  T4: ["จำสูตร SNoW DRoP:\n- Southern = DNA\n- <b>Northern = RNA (mRNA)</b>\n- Western = Protein"],
   T5: ["Sanger sequencing ใช้ <b>ddNTP ที่ไม่มีหมู่ 3'-OH</b> เมื่อแทรกเข้าไปแล้ว DNA polymerase ไม่สามารถสร้างพันธะ phosphodiester ต่อสายได้จึงหยุดทันที"],
-  T6: ["สไลด์ MT I หน้า 28 ระบุชัดเจนว่า <b>PacBio</b> ให้ทั้ง<b>สายอ่านยาว (long reads) และความแม่นยำสูงมาก</b> (Illumina สั้น · Nanopore มีข้อผิดพลาด homopolymer · Sanger ไม่ใช่ NGS)"],
+  T6: ["สไลด์ MT I หน้า 28 ระบุชัดเจนว่า <b>PacBio</b> ให้ทั้ง<b>สายอ่านยาว (long reads) และความแม่นยำสูงมาก</b>", "<b>ตัวเลือกอื่น</b>:\n- Illumina สั้น\n- Nanopore มีข้อผิดพลาด homopolymer\n- Sanger ไม่ใช่ NGS"],
   T7: ["HbA1c กับ Hb ปกติมีน้ำหนักใกล้เคียงกันมากแต่<b>ประจุผิวต่างกัน</b> จึงแยกได้ดีที่สุดด้วย <b>Ion exchange chromatography</b> (ตารางเฉลย PS82 ยืนยันข้อ C)"],
   T8: ["การเรียกชื่อ Ion exchange ตั้งตามประจุของ<b>โปรตีนที่ถูกจับ</b>: เม็ดเรซินประจุลบจับโปรตีนประจุบวก (cation) = <b>Cation exchange chromatography</b>"],
   T9: ["ตรวจและวัดปริมาณแอนติเจน/แอนติบอดี HIV จากตัวอย่าง<b>หลายพันรายภายในไม่กี่ชั่วโมง</b>ต้องใช้ <b>ELISA</b> (ถาด 96 หลุมความไวสูงและทำพร้อมกันได้จำนวนมาก)"],
   T10: ["การโคลนยีนที่เป็น DNA เข้าแบคทีเรียใช้ RE ตัด → ligase ต่อ → transformation → คัดด้วยยาปฏิชีวนะ โดย<b>ไม่จำเป็นต้องทำ Reverse transcription (C)</b> (ใช้เฉพาะตอนเริ่มจาก RNA/mRNA)"],
   T11: ["ในระบบ CRISPR/Cas9 ตัวนำทางคือ gRNA (ชิด PAM) ส่วนเอนไซม์ที่ทำหน้าที่<b>ตัดสาย DNA เป้าหมายโดยตรงคือ Cas9</b>"],
   T12: ["เฉลย PS82 เลือก A (<b>adaptive immune system ในแบคทีเรีย</b>) — จำหลักการให้แม่นว่า CRISPR/Cas9 เป็นภูมิคุ้มกันจำเพาะในแบคทีเรียที่ตัด <b>DNA</b> ไวรัส (Cas13 ต่างหากที่ตัด RNA)"],
-  T13: ["ถูกต้อง: Casgevy แก้ไข HSC ของผู้ป่วยโรค Sickle cell นอกร่างกายเพื่อปิดตัวกด BCL11A ให้กลับมาสร้าง HbF · SHERLOCK ใช้ Cas13 ตัดตัวรายงาน RNA"]
+  T13: ["ถูกต้อง:\n- Casgevy แก้ไข HSC ของผู้ป่วยโรค Sickle cell นอกร่างกายเพื่อปิดตัวกด BCL11A ให้กลับมาสร้าง HbF\n- SHERLOCK ใช้ Cas13 ตัดตัวรายงาน RNA"]
 };
 
 /* AC75–79 past-paper items (data/past75.js) */
@@ -3607,7 +3664,7 @@ window.THAI_EXPLAIN = {
     "<b>Prokaryote</b>: DNA วงกลมเปลือย (ไม่มี histone), mRNA แบบ polycistronic, ไม่มีเยื่อหุ้มนิวเคลียส → เกิด coupled transcription–translation",
     "<b>Eukaryote</b>: DNA เส้นตรงพันรอบ histone เป็นโครมาติน, mRNA monocistronic ต้องใส่ 5' cap, ตัด intron และเติม poly-A ก่อนส่งออกไซโทพลาซึม",
     "<b>จุดร่วมสำคัญ</b>: <b>Polyribosome</b> (ไรโบโซมหลายตัวเกาะแปล mRNA เส้นเดียวกัน) พบได้ทั้งสองกลุ่ม",
-    "<b>แนวข้อสอบ</b>: แยกให้ขาดว่า histone/splicing/5' cap เป็นของ eukaryote · coupling/polycistronic เป็นของ prokaryote"
+    "<b>แนวข้อสอบ</b>: แยกให้ขาดว่า\n- histone/splicing/5' cap เป็นของ eukaryote\n- coupling/polycistronic เป็นของ prokaryote"
   ],
   "M-C2": [
     "<b>พันธะโควาเลนต์</b>: peptide (โปรตีน), disulfide (Cys–Cys), glycosidic (น้ำตาล), ester (ไขมัน), phosphodiester (DNA/RNA)",
@@ -3629,27 +3686,27 @@ window.THAI_EXPLAIN = {
   ],
 
   "E-C1": [
-    "<b>Henderson–Hasselbalch</b>: pH = pKa + log([A⁻]/[HA]) · ที่ <b>pH = pKa</b> จะได้รูปกรดและคู่เบสเท่ากัน 50:50 (บัฟเฟอร์ดีสุดที่ pKa ± 1)",
-    "<b>Glycine</b> (pKa₁ = 2.34, pKa₂ = 9.60): ที่ pH = 2.34 ได้ NH₃⁺-CH₂-COOH เท่ากับ zwitterion · ช่วงระหว่าง 2.34–9.60 (pI ≈ 5.97) เด่นที่ zwitterion",
+    "<b>Henderson–Hasselbalch</b>:\n- pH = pKa + log([A⁻]/[HA])\n- ที่ <b>pH = pKa</b> จะได้รูปกรดและคู่เบสเท่ากัน 50:50 (บัฟเฟอร์ดีสุดที่ pKa ± 1)",
+    "<b>Glycine</b> (pKa₁ = 2.34, pKa₂ = 9.60):\n- ที่ pH = 2.34 ได้ NH₃⁺-CH₂-COOH เท่ากับ zwitterion\n- ช่วงระหว่าง 2.34–9.60 (pI ≈ 5.97) เด่นที่ zwitterion",
     "<b>β-Amyloid fibrils</b>: สายโปรตีนภายในแผ่น β-sheet ยึดด้วย H-bond แต่การ<b>ซ้อนหลายแผ่นทับกัน</b>เป็นไฟบริลใช้ <b>hydrophobic interaction</b>",
     "<b>แนวข้อสอบ</b>: เช็กคำในโจทย์ให้ดีว่า 'ในแผ่น β-sheet' (H-bond) หรือ 'ซ้อนทับระหว่างแผ่นเป็น amyloid' (hydrophobic)"
   ],
   "E-C2": [
     "<b>กลไกเร่งปฏิกิริยา</b>: เอนไซม์ลดเฉพาะพลังงานก่อกัมมันต์ (<b>ΔG‡</b>) โดยไม่เปลี่ยนแปลง ΔG หรือจุดสมดุลของปฏิกิริยา",
-    "<b>Apoenzyme + Cofactor = Holoenzyme</b>: Cofactor อินทรีย์จากวิตามิน (เช่น B1 → TPP) เรียก <b>Coenzyme</b> · ที่จับแน่น/โควาเลนต์เรียก Prosthetic group",
+    "<b>Apoenzyme + Cofactor = Holoenzyme</b>:\n- Cofactor อินทรีย์จากวิตามิน (เช่น B1 → TPP) เรียก <b>Coenzyme</b>\n- ที่จับแน่น/โควาเลนต์เรียก Prosthetic group",
     "<b>EC 1 Oxidoreductase</b>: ถ่ายโอนอิเล็กตรอน/ไฮไดรด์ร่วมกับ NAD(P)H หรือ FAD (เช่น glutathione reductase)",
     "<b>EC 3 Hydrolase</b>: ตัดพันธะโดยใช้น้ำ H₂O (เช่น <b>Arginase</b> ตัด arginine + H₂O → urea + ornithine)"
   ],
   "E-C3": [
-    "<b>Michaelis–Menten</b>: v₀ = Vmax[S]/(Km + [S]) · <b>Km</b> คือ [S] ที่ให้ความเร็วครึ่งหนึ่งของ Vmax (Km ต่ำ = จับ substrate แน่น/affinity สูง)",
+    "<b>Michaelis–Menten</b>:\n- v₀ = Vmax[S]/(Km + [S])\n- <b>Km</b> คือ [S] ที่ให้ความเร็วครึ่งหนึ่งของ Vmax (Km ต่ำ = จับ substrate แน่น/affinity สูง)",
     "<b>Turnover number (kcat)</b>: สูตร <b>kcat = Vmax / [E]total</b> (หน่วย sec⁻¹) แสดงจำนวนโมเลกุลที่เปลี่ยนต่อ 1 active site ใน 1 วินาที",
-    "<b>โจทย์คำนวณ AC81/AC82</b>: อ่าน Vmax ≈ 3,000 mM/s จากจุดอิ่มตัว → [E]=3 ได้ 1,000 s⁻¹ · [E]=5 ได้ 600 s⁻¹",
+    "<b>โจทย์คำนวณ AC81/AC82</b>: อ่าน Vmax ≈ 3,000 mM/s จากจุดอิ่มตัว →\n- [E]=3 ได้ 1,000 s⁻¹\n- [E]=5 ได้ 600 s⁻¹",
     "<b>pH optimum</b>: กราฟรูประฆังคว่ำเฉพาะตัว (pepsin ~2 ในกระเพาะ, amylase ~7 ในปาก, alkaline phosphatase ~9)"
   ],
   "E-C4": [
-    "<b>Competitive</b>: แย่งจับที่ active site (จับ E อิสระ) → <b>Km ↑, Vmax คงที่</b> · เติม [S] สูง ๆ ไล่ออกได้",
-    "<b>Noncompetitive</b>: จับที่จุด allosteric (จับทั้ง E และ ES) → <b>Vmax ↓, Km คงที่</b> · เติม [S] แก้ไม่ได้",
-    "<b>Uncompetitive</b>: จับเฉพาะ <b>ES complex</b> → <b>ทั้ง Vmax ↓ และ Km ↓</b> · เติม [S] แก้ไม่ได้",
+    "<b>Competitive</b>:\n- แย่งจับที่ active site (จับ E อิสระ) → <b>Km ↑, Vmax คงที่</b>\n- เติม [S] สูง ๆ ไล่ออกได้",
+    "<b>Noncompetitive</b>:\n- จับที่จุด allosteric (จับทั้ง E และ ES) → <b>Vmax ↓, Km คงที่</b>\n- เติม [S] แก้ไม่ได้",
+    "<b>Uncompetitive</b>:\n- จับเฉพาะ <b>ES complex</b> → <b>ทั้ง Vmax ↓ และ Km ↓</b>\n- เติม [S] แก้ไม่ได้",
     "<b>Irreversible</b>: จับโควาเลนต์ทำลาย active site ถาวร (เช่น aspirin, ยาฆ่าแมลง organophosphate)"
   ],
   "E-C5": [
@@ -3660,13 +3717,13 @@ window.THAI_EXPLAIN = {
   ],
 
   "O-C1": [
-    "<b>จัดกลุ่มเยื่อหุ้ม</b>: 2 ชั้น = Nucleus, Mitochondria · 1 ชั้น = ER, Golgi, Lysosome, Peroxisome · ไม่มีเยื่อหุ้ม = Nucleolus, Ribosome, Proteasome, Centrosome",
+    "<b>จัดกลุ่มเยื่อหุ้ม</b>:\n- 2 ชั้น = Nucleus, Mitochondria\n- 1 ชั้น = ER, Golgi, Lysosome, Peroxisome\n- ไม่มีเยื่อหุ้ม = Nucleolus, Ribosome, Proteasome, Centrosome",
     "<b>โครมาติน</b>: Euchromatin (คลายตัว, แสดงออกสูง) vs Heterochromatin (ขดแน่น, เงียบ เช่น Barr body ของโครโมโซม X หญิง)",
-    "<b>Cholesterol</b>: รักษาสมดุลความไหลลื่นของเยื่อหุ้มเซลล์ — เย็นจัดช่วยเพิ่มความไหลลื่น · ร้อนจัดช่วยลดความไหลลื่น",
+    "<b>Cholesterol</b>: รักษาสมดุลความไหลลื่นของเยื่อหุ้มเซลล์:\n- เย็นจัดช่วยเพิ่มความไหลลื่น\n- ร้อนจัดช่วยลดความไหลลื่น",
     "<b>Nucleolus</b>: ไม่มีเยื่อหุ้ม ทำหน้าที่สังเคราะห์ rRNA และประกอบหน่วยย่อยของ ribosome"
   ],
   "O-C2": [
-    "<b>โครงสร้าง</b>: เยื่อหุ้มชั้นนอกมี porin · ชั้นในพับเป็น cristae อุดมด้วย cardiolipin และสาย ETC · matrix มี TCA และ mtDNA วงกลม",
+    "<b>โครงสร้าง</b>:\n- เยื่อหุ้มชั้นนอกมี porin\n- ชั้นในพับเป็น cristae อุดมด้วย cardiolipin และสาย ETC\n- matrix มี TCA และ mtDNA วงกลม",
     "<b>พลังงาน</b>: ผลิต ATP ~90% ของเซลล์ผ่าน oxidative phosphorylation (ออกสอบชี้รูปใน AC81 O2)",
     "<b>Intrinsic Apoptosis</b>: ความเครียดเปิดช่อง BAX/BAK บนชั้นนอก → ปล่อย <b>cytochrome c</b> ออกสู่ cytosol → จับ Apaf-1 + procaspase-9 เป็น <b>apoptosome</b>",
     "<b>กำเนิด</b>: สืบทอดทางมารดา (maternal DNA) และมีไรโบโซมแบบ 70S คล้ายแบคทีเรีย"
@@ -3692,14 +3749,15 @@ window.THAI_EXPLAIN = {
 
   "B-C1": [
     "<b>Fluid Mosaic Model</b>: เยื่อหุ้มไขมัน 2 ชั้นที่ไม่สมมาตรระหว่างชั้นนอก (PC, SM, glycolipid) กับชั้นใน (PE, <b>PS</b>, PI)",
-    "<b>Flippase</b> (ใช้ ATP): ดึง PS/PE เข้า<b>ชั้นใน</b> · <b>Floppase</b> (ใช้ ATP): ดัน PC/SM ออกชั้นนอก",
+    "<b>Flippase</b> (ใช้ ATP): ดึง PS/PE เข้า<b>ชั้นใน</b>",
+    "<b>Floppase</b> (ใช้ ATP): ดัน PC/SM ออกชั้นนอก",
     "<b>Scramblase</b> (ใช้ Ca²⁺, ไม่ใช้ ATP): สลับสองทางในภาวะ apoptosis → โชว์ <b>PS</b> ด้านนอกเป็นสัญญาณ <b>Eat Me</b> (จับ Annexin V / Tim4)",
     "<b>Cholesterol</b>: แทรกคั่นหางฟอสโฟลิพิดป้องกันการแข็งตัวในอุณหภูมิต่ำและป้องกันการเหลวเกินไปในอุณหภูมิสูง"
   ],
   "B-C2": [
     "<b>Passive (ตาม gradient, ไม่ใช้ ATP)</b>: Simple diffusion (O₂, CO₂, สเตียรอยด์) และ Facilitated diffusion (ช่องไอออน/ตัวพา)",
     "<b>Primary active</b>: สลาย ATP โดยตรง เช่น Na⁺/K⁺-ATPase (3 Na⁺ ออก / 2 K⁺ เข้า) และ <b>H⁺/K⁺-ATPase</b> ในกระเพาะอาหาร",
-    "<b>Secondary active</b>: อาศัยพลังงานจาก gradient ของ Na⁺ ลากสารอื่นสวนทางความเข้มข้น (symport เช่น SGLT1 · antiport เช่น NCX)",
+    "<b>Secondary active</b>: อาศัยพลังงานจาก gradient ของ Na⁺ ลากสารอื่นสวนทางความเข้มข้น\n- symport เช่น SGLT1\n- antiport เช่น NCX",
     "<b>จุดออกสอบ</b>: ยา PPI อย่าง <b>Omeprazole</b> ยับยั้ง H⁺/K⁺-ATPase = <b>Primary active transport (antiport)</b>"
   ],
   "B-C3": [
@@ -3709,7 +3767,7 @@ window.THAI_EXPLAIN = {
     "<b>ORS</b>: ผสมเกลือ NaCl และกลูโคสในสัดส่วนสมดุลเพื่อใช้ SGLT1 ดึงน้ำกลับเข้าร่างกายได้แม้ในโรคท้องร่วงรุนแรง"
   ],
   "B-C4": [
-    "<b>Receptor-mediated endocytosis</b>: LDL จับ LDLR เข้าเซลล์ผ่าน clathrin · PCSK9 เร่งการทำลาย LDLR ใน lysosome",
+    "<b>Receptor-mediated endocytosis</b>:\n- LDL จับ LDLR เข้าเซลล์ผ่าน clathrin\n- PCSK9 เร่งการทำลาย LDLR ใน lysosome",
     "<b>Tetrodotoxin (TTX)</b>: อุดช่อง voltage-gated Na⁺ channel (facilitated diffusion) ทำให้เกิด depolarization ไม่ได้",
     "<b>Cholera toxin</b>: เปิด Gsα ค้าง → cAMP พุ่ง → PKA เปิดช่อง <b>CFTR Cl⁻ uniport</b> ดึงน้ำออกสู่ลำไส้",
     "<b>Cystic fibrosis</b>: ช่อง CFTR บกพร่อง (ΔF508) → หลั่ง Cl⁻ ไม่ได้ เสมหะในทางเดินหายใจข้นเหนียวติดเชื้อง่าย"
@@ -3717,20 +3775,20 @@ window.THAI_EXPLAIN = {
   "B-C5": [
     "<b>TTX (ปลาปักเป้า/แมงดาทะเล)</b>: ปิด Na⁺ channel → ชารอบปาก แขนขาอ่อนแรง และหยุดหายใจได้ (ความร้อนทำลายพิษไม่ได้)",
     "<b>Cholera toxin</b>: เปิด CFTR Cl⁻ uniport ด้าน apical → น้ำและ Na⁺ ตามออกทางออสโมซิสเกิดอุจจาระน้ำซาวข้าว",
-    "<b>ข้อควรระวัง ORS</b>: น้ำเปล่าไม่มี Na⁺/glucose จึงดูดซึมน้อย · น้ำตาลสูงเกิน/เกลือแร่นักกีฬาทำให้โพรงลำไส้ hyperosmotic ยิ่งท้องเสียหนักขึ้น",
+    "<b>ข้อควรระวัง ORS</b>:\n- น้ำเปล่าไม่มี Na⁺/glucose จึงดูดซึมน้อย\n- น้ำตาลสูงเกิน/เกลือแร่นักกีฬาทำให้โพรงลำไส้ hyperosmotic ยิ่งท้องเสียหนักขึ้น",
     "<b>ภูมิคุ้มกันในผู้ป่วย CF</b>: ช่อง CFTR พังจึงตอบสนองต่อ cAMP ไม่ได้ → ไม่เกิด secretory diarrhea จากอหิวาต์"
   ],
 
   "K-C1": [
-    "<b>3 เส้นใยหลัก</b>: Actin microfilament (7 nm, ATP, myosin) · Intermediate filament (10 nm, ไม่มีนิวคลีโอไทด์/ไม่มี motor) · Microtubule (25 nm, GTP, kinesin/dynein)",
-    "<b>แรงกล</b>: Microtubule ทนแรงกด (compression) · Actin และ Intermediate filament ทนแรงดึง (tension)",
-    "<b>Molecular motors</b>: ขนส่ง vesicle/ออร์แกเนลล์โดยสลาย <b>ATP เสมอ</b> (kinesin เดินไป + end · dynein เดินไป − end)",
+    "<b>3 เส้นใยหลัก</b>:\n- Actin microfilament (7 nm, ATP, myosin)\n- Intermediate filament (10 nm, ไม่มีนิวคลีโอไทด์/ไม่มี motor)\n- Microtubule (25 nm, GTP, kinesin/dynein)",
+    "<b>แรงกล</b>:\n- Microtubule ทนแรงกด (compression)\n- Actin และ Intermediate filament ทนแรงดึง (tension)",
+    "<b>Molecular motors</b>: ขนส่ง vesicle/ออร์แกเนลล์โดยสลาย <b>ATP เสมอ</b>\n- kinesin เดินไป + end\n- dynein เดินไป − end",
     "<b>จุดหลอก</b>: อย่าสับสนระหว่าง GTP ที่ใช้ต่อสาย tubulin กับ ATP ที่ใช้ขับเคลื่อน motor protein"
   ],
   "K-C2": [
     "<b>Microtubule</b>: งอกจาก centrosome (MTOC, − end) ออกสู่ขอบเซลล์ (+ end) มีสมบัติ dynamic instability",
-    "<b>Cilia &amp; Flagella</b>: โครงสร้าง <b>9+2</b> axoneme เคลื่อนไหวด้วยการเลื่อนของ axonemal dynein · โคนยึดด้วย basal body (9+0)",
-    "<b>ยาออกฤทธิ์ต่อ MT</b>: Colchicine/Vincristine ห้ามการประกอบตัว · <b>Taxol</b> ล็อกไม่ให้สลายตัว (หยุดแบ่งเซลล์)",
+    "<b>Cilia &amp; Flagella</b>:\n- โครงสร้าง <b>9+2</b> axoneme เคลื่อนไหวด้วยการเลื่อนของ axonemal dynein\n- โคนยึดด้วย basal body (9+0)",
+    "<b>ยาออกฤทธิ์ต่อ MT</b>:\n- Colchicine/Vincristine ห้ามการประกอบตัว\n- <b>Taxol</b> ล็อกไม่ให้สลายตัว (หยุดแบ่งเซลล์)",
     "<b>Alzheimer's</b>: ความผิดปกติของโปรตีน <b>Tau</b> ทำให้ microtubule ในแอกซอนพังทลาย"
   ],
   "K-C3": [
@@ -3766,13 +3824,14 @@ window.THAI_EXPLAIN = {
   ],
   "S-C4": [
     "<b>Second messengers</b>: cAMP, cGMP, Ca²⁺ และกลุ่ม <b>Phosphatidylinositol (PI)</b> บนเยื่อหุ้มชั้นใน",
-    "<b>เส้นทาง Gq–PLC</b>: PLCβ ตัด PIP₂ ได้ <b>IP₃</b> (ปล่อย Ca²⁺ จาก ER) และ <b>DAG</b> (ร่วมกับ Ca²⁺ กระตุ้น <b>PKC</b>) · PI3K สร้าง PIP₃ ปลุก Akt",
+    "<b>เส้นทาง Gq–PLC</b>: PLCβ ตัด PIP₂ ได้ <b>IP₃</b> (ปล่อย Ca²⁺ จาก ER) และ <b>DAG</b> (ร่วมกับ Ca²⁺ กระตุ้น <b>PKC</b>)",
+    "PI3K สร้าง PIP₃ ปลุก Akt",
     "<b>Cholera toxin</b>: เติม ADP-ribose บน Gsα จนสลาย GTP ไม่ได้ → เปิด Adenylyl cyclase ค้าง → cAMP สูงไม่หยุด",
     "<b>แนวข้อสอบ</b>: หน้าที่หลักของ Phosphatidylinositol คือ <b>Cell signaling</b> (ไม่ใช่ surfactant หรือปรับความไหลลื่น)"
   ],
 
   "A-C1": [
-    "<b>Adherens junction</b>: เชื่อม <b>E-cadherin</b> ระหว่างเซลล์เข้ากับ <b>actin</b> ผ่าน α/β-catenin · สูญเสียในมะเร็งเยื่อบุ/กระเพาะอาหารทำให้แพร่กระจาย",
+    "<b>Adherens junction</b>:\n- เชื่อม <b>E-cadherin</b> ระหว่างเซลล์เข้ากับ <b>actin</b> ผ่าน α/β-catenin\n- สูญเสียในมะเร็งเยื่อบุ/กระเพาะอาหารทำให้แพร่กระจาย",
     "<b>Desmosome</b>: เชื่อม desmoglein/desmocollin (cadherin) เข้ากับ <b>keratin IF</b> ให้ความแข็งแรงเชิงกล",
     "<b>Pemphigus vulgaris</b>: โรคแพ้ภูมิตัวเองที่สร้างแอนติบอดีทำลาย <b>cadherin บน desmosome</b> เกิดตุ่มน้ำพองที่ผิวและช่องปาก",
     "<b>Hemidesmosome</b>: ใช้ α₆β₄ integrin ยึด keratin เข้ากับ basal lamina (แพ้ภูมิ = bullous pemphigoid)"
@@ -3787,13 +3846,13 @@ window.THAI_EXPLAIN = {
     "<b>ขั้น 1 Rolling</b>: <b>Selectin</b> บนผนังหลอดเลือดจับน้ำตาลบนผิวเม็ดเลือดขาวแบบหลวม ๆ ทำให้เม็ดเลือดขาวชะลอและกลิ้งไปตามผนัง",
     "<b>ขั้น 2 Activation</b>: Chemokine กระตุ้นให้ <b>Integrin (LFA-1)</b> บนเม็ดเลือดขาวเปลี่ยนเป็นรูปจับแน่น",
     "<b>ขั้น 3 Firm adhesion &amp; Diapedesis</b>: Integrin จับ ICAM-1 บนผนังหลอดเลือดอย่างแน่นหนาแล้วแทรกตัวออกสู่เนื้อเยื่อ",
-    "<b>จุดเน้น</b>: เสีย Rolling = Selectin · เสีย <b>Firm adhesion</b> (ติดเชื้อซ้ำ + WBC สูงในเลือด / LAD-1) = <b>Integrin</b>"
+    "<b>จุดเน้น</b>:\n- เสีย Rolling = Selectin\n- เสีย <b>Firm adhesion</b> (ติดเชื้อซ้ำ + WBC สูงในเลือด / LAD-1) = <b>Integrin</b>"
   ],
   "A-C4": [
     "<b>Basal lamina</b>: ประกอบด้วย <b>Laminin</b> (เสีย → junctional EB) และ <b>Type IV collagen</b> (โครงตาข่ายไม่เป็นเส้นใย)",
     "<b>Fibrillar collagen</b>: เกลียวสามสาย (Gly-X-Y) ต้องใช้<b>วิตามิน C</b> เติมหมู่ OH บน Pro/Lys (ขาดวิตามิน C = เลือดออกตามไรฟัน)",
     "<b>Elastin &amp; Fibrillin-1</b>: ให้ความยืดหยุ่นของหลอดเลือด (กลายพันธุ์ Fibrillin-1 = Marfan syndrome)",
-    "<b>GAGs &amp; Proteoglycans</b>: ประจุลบสูงดูดน้ำรับแรงกดในกระดูกอ่อน (Hyaluronan ไม่ติดซัลเฟต · Heparin ลบสูงสุด)"
+    "<b>GAGs &amp; Proteoglycans</b>: ประจุลบสูงดูดน้ำรับแรงกดในกระดูกอ่อน\n- Hyaluronan ไม่ติดซัลเฟต\n- Heparin ลบสูงสุด"
   ],
   "A-C5": [
     "<b>Case 2 Diagnosis</b>: เด็กชายช้ำง่าย ผิวหนังและข้อต่อยืดหยุ่นเกิน เท้าแบน = <b>Ehlers-Danlos syndrome</b> จากการกลายพันธุ์ <b>Type III collagen</b>",
@@ -3803,14 +3862,14 @@ window.THAI_EXPLAIN = {
   ],
 
   "G-C1": [
-    "<b>จำนวนโครโมโซม</b>: เซลล์ร่างกายมนุษย์ปกติ 2n = <b>46 แท่ง</b> (22 คู่ออโตโซม + XX/XY) · Down syndrome (trisomy 21) = <b>47 แท่ง</b>",
+    "<b>จำนวนโครโมโซม</b>:\n- เซลล์ร่างกายมนุษย์ปกติ 2n = <b>46 แท่ง</b> (22 คู่ออโตโซม + XX/XY)\n- Down syndrome (trisomy 21) = <b>47 แท่ง</b>",
     "<b>Nucleosome</b>: DNA ~147 bp พันรอบแกน <b>histone octamer</b> (H2A, H2B, H3, H4 อย่างละ 2 ตัว) และมี H1 ล็อกช่วงต่อ",
-    "<b>Euchromatin vs Heterochromatin</b>: Euchromatin คลายตัวถอดรหัสได้ · <b>Heterochromatin</b> ขดแน่นจน transcription factor จับไม่ได้",
+    "<b>Euchromatin vs Heterochromatin</b>:\n- Euchromatin คลายตัวถอดรหัสได้\n- <b>Heterochromatin</b> ขดแน่นจน transcription factor จับไม่ได้",
     "<b>สัดส่วนจีโนม</b>: ยีนที่ถอดรหัสเป็นโปรตีนมีเพียง ~1.5% ของจีโนมมนุษย์ทั้งหมด"
   ],
   "G-C2": [
-    "<b>กลไกจำลอง DNA</b>: สังเคราะห์ทิศ 5'→3' แบบ semi-conservative · Helicase คลายเกลียว · Primase วาง RNA primer · Topoisomerase คลายปม",
-    "<b>Leading vs Lagging</b>: สายนำต่อยาวต่อเนื่อง · สายตามสร้างเป็นท่อน <b>Okazaki fragments</b> แล้วเชื่อมปิดรอยต่อด้วย <b>DNA ligase</b>",
+    "<b>กลไกจำลอง DNA</b>:\n- สังเคราะห์ทิศ 5'→3' แบบ semi-conservative\n- Helicase คลายเกลียว\n- Primase วาง RNA primer\n- Topoisomerase คลายปม",
+    "<b>Leading vs Lagging</b>:\n- สายนำต่อยาวต่อเนื่อง\n- สายตามสร้างเป็นท่อน <b>Okazaki fragments</b> แล้วเชื่อมปิดรอยต่อด้วย <b>DNA ligase</b>",
     "<b>3'→5' exonuclease</b>: ทำหน้าที่ <b>proofreading</b> ถอยหลังตัดเบสผิด (เสียแล้วอัตราการกลายพันธุ์พุ่งสูง)",
     "<b>5'→3' exonuclease</b>: ทำหน้าที่ลบ RNA primer ออกจากท่อน Okazaki เพื่อเติม DNA แทนที่"
   ],
@@ -3824,7 +3883,7 @@ window.THAI_EXPLAIN = {
     "<b>BER (Base Excision Repair)</b>: ซ่อมเบสเดี่ยวที่ไม่บิดเกลียว เช่น <b>Deamination</b> (C→U → G→A) และ <b>Depurination</b> (เบสหลุดเกิด AP site) ด้วย glycosylase",
     "<b>NER (Nucleotide Excision Repair)</b>: ตัดแถบโอลิโกนิวคลีโอไทด์ที่มีรอยพังขนาดใหญ่ เช่น <b>UV pyrimidine dimer</b> (เสีย = Xeroderma pigmentosum)",
     "<b>MMR (Mismatch Repair)</b>: เก็บกวาดเบสผิดคู่หลัง replication (เสีย = Lynch syndrome / HNPCC)",
-    "<b>จำเร็ว AC81/AC82</b>: G→A = Deamination · เบสหาย = Depurination · ทั้งคู่ซ่อมด้วย BER"
+    "<b>จำเร็ว AC81/AC82</b>:\n- G→A = Deamination\n- เบสหาย = Depurination\n- ทั้งคู่ซ่อมด้วย BER"
   ],
   "G-C5": [
     "<b>Double-strand break (DSB)</b>: เกิดจาก<b>รังสีไอออไนซ์</b> (X-ray, γ-ray) ตัดแกน DNA ขาดพร้อมกันทั้ง 2 สาย",
@@ -3834,9 +3893,9 @@ window.THAI_EXPLAIN = {
   ],
 
   "R-C1": [
-    "<b>Cis vs Trans</b>: Cis-acting คือลำดับ DNA บนสายเดียวกัน (promoter, enhancer) · Trans-acting คือโปรตีนที่เคลื่อนมาจับ (RNA Pol, TF)",
+    "<b>Cis vs Trans</b>:\n- Cis-acting คือลำดับ DNA บนสายเดียวกัน (promoter, enhancer)\n- Trans-acting คือโปรตีนที่เคลื่อนมาจับ (RNA Pol, TF)",
     "<b>Prokaryotes</b>: RNA Pol ชนิดเดียวใช้ <b>sigma factor</b> จับ promoter, สร้าง polycistronic mRNA และทำ coupled transcription–translation",
-    "<b>Eukaryotes</b>: แยก Pol I (rRNA), <b>Pol II (mRNA)</b>, Pol III (tRNA) · หาง <b>CTD</b> ของ Pol II ประสานการตัดแต่ง mRNA หลังถอดรหัส",
+    "<b>Eukaryotes</b>:\n- แยก Pol I (rRNA), <b>Pol II (mRNA)</b>, Pol III (tRNA)\n- หาง <b>CTD</b> ของ Pol II ประสานการตัดแต่ง mRNA หลังถอดรหัส",
     "<b>จุดออกสอบ AC81</b>: Post-transcriptional processing โดย RNA polymerase พบใน eukaryote แต่ไม่มีใน prokaryote"
   ],
   "R-C2": [
@@ -3847,25 +3906,25 @@ window.THAI_EXPLAIN = {
   ],
   "R-C3": [
     "<b>Genetic code</b>: อ่านทีละ 3 เบส ไม่ซ้อนทับ และมีรหัสซ้ำซ้อน (<b>wobble</b> ที่เบสตำแหน่งที่ 3 ของ codon)",
-    "<b>Initiation</b>: Prokaryote จับ Shine-Dalgarno + <b>fMet</b> · Eukaryote สแกนจาก 5' cap จนพบ AUG ใน <b>Kozak sequence</b>",
+    "<b>Initiation</b>:\n- Prokaryote จับ Shine-Dalgarno + <b>fMet</b>\n- Eukaryote สแกนจาก 5' cap จนพบ AUG ใน <b>Kozak sequence</b>",
     "<b>Charging fidelity</b>: เอนไซม์ <b>Aminoacyl-tRNA synthetase</b> เป็นด่านเดียวที่ตรวจว่าติดกรดอะมิโนตรงกับ tRNA หรือไม่",
     "<b>จุดออกสอบ</b>: หากติดกรดอะมิโนผิดบน tRNA ไรโบโซมจะไม่ปฏิเสธ แต่จะใส่กรดอะมิโนผิดตัวลงในสายโปรตีนทันที"
   ],
   "R-C4": [
     "<b>Elongation (เหมือนทั้ง Prok/Euk)</b>: รับ tRNA เข้า A site → <b>Peptidyl transferase</b> (large subunit) ย้ายสายโพลีเพปไทด์ P→A → <b>Translocation</b> เลื่อน A→P",
     "<b>Termination</b>: เมื่อถึง stop codon (UAA, UAG, UGA) Release factor เข้าจับปล่อยสายโปรตีน",
-    "<b>Protein Folding &amp; Degradation</b>: Chaperone (Hsp70/60) ช่วยพับ · โปรตีนพับเสียถูกติดป้าย <b>polyubiquitin</b> ส่งทำลายใน <b>26S proteasome</b>",
+    "<b>Protein Folding &amp; Degradation</b>:\n- Chaperone (Hsp70/60) ช่วยพับ\n- โปรตีนพับเสียถูกติดป้าย <b>polyubiquitin</b> ส่งทำลายใน <b>26S proteasome</b>",
     "<b>คลินิก AC81</b>: ยายับยั้ง proteasome ใน multiple myeloma ทำให้ polyubiquitinated proteins คั่งจนเซลล์มะเร็งตาย"
   ],
   "R-C5": [
-    "<b>แยกนิยาม</b>: <b>Thalassemia</b> = ลดปริมาณการสร้างสายโกลบิน (quantitative) · <b>Hemoglobinopathy</b> (เช่น HbE) = โครงสร้างกรดอะมิโนเปลี่ยน (qualitative)",
-    "<b>ตำแหน่งยีน</b>: α-globin มี <b>4 ยีน</b>บน chr 16 (αα/αα) · β-globin มี <b>2 ยีน</b>บน chr 11",
-    "<b>Multiplex Gap-PCR (ขยาย 2.5 นาที ≤ 2.5 kb)</b>: ปกติ (2F–3R) = <b>1,800 bp</b> · −α³·⁷ = <b>~2,000 bp</b> · −α⁴·² = <b>~1,700 bp</b>",
-    "<b>อ่านเจล Case 3.2</b>: L1 = −α³·⁷/−α⁴·² · L2 = −α³·⁷/αα · L3 = ปกติ · <b>L4 (2,000 bp เดี่ยว) = สามี (−α³·⁷/−α³·⁷)</b>"
+    "<b>แยกนิยาม</b>:\n- <b>Thalassemia</b> = ลดปริมาณการสร้างสายโกลบิน (quantitative)\n- <b>Hemoglobinopathy</b> (เช่น HbE) = โครงสร้างกรดอะมิโนเปลี่ยน (qualitative)",
+    "<b>ตำแหน่งยีน</b>:\n- α-globin มี <b>4 ยีน</b>บน chr 16 (αα/αα)\n- β-globin มี <b>2 ยีน</b>บน chr 11",
+    "<b>Multiplex Gap-PCR (ขยาย 2.5 นาที ≤ 2.5 kb)</b>:\n- ปกติ (2F–3R) = <b>1,800 bp</b>\n- −α³·⁷ = <b>~2,000 bp</b>\n- −α⁴·² = <b>~1,700 bp</b>",
+    "<b>อ่านเจล Case 3.2</b>:\n- L1 = −α³·⁷/−α⁴·²\n- L2 = −α³·⁷/αα\n- L3 = ปกติ\n- <b>L4 (2,000 bp เดี่ยว) = สามี (−α³·⁷/−α³·⁷)</b>"
   ],
 
   "C-C1": [
-    "<b>Negative control (Repressor)</b>: ไม่มี lactose → lac repressor เกาะ operator ปิดยีน · มี lactose → allolactose ดึง repressor ออก",
+    "<b>Negative control (Repressor)</b>:\n- ไม่มี lactose → lac repressor เกาะ operator ปิดยีน\n- มี lactose → allolactose ดึง repressor ออก",
     "<b>Positive control (CAP-cAMP)</b>: เมื่อกลูโคสต่ำ → <b>adenylate cyclase</b> ทำงาน → cAMP สูง → CAP-cAMP เร่ง RNA Pol เกาะ promoter",
     "<b>Catabolite repression</b>: เมื่อมีทั้ง glucose + lactose → กลูโคสกด adenylate cyclase → cAMP ต่ำ → ถอดรหัส lacZ น้อยมาก",
     "<b>โจทย์ AC82</b>: เทียบ Broth A (Glu+Lac) กับ C (Lac เดี่ยว) — repressor หลุดทั้งคู่ จุดต่างคือ <b>adenylate cyclase ลดลงใน Broth A</b>"
@@ -3885,7 +3944,7 @@ window.THAI_EXPLAIN = {
   "C-C4": [
     "<b>IRE-BP (Iron-responsive element binding protein)</b>: เซ็นเซอร์วัดระดับเหล็กในเซลล์ — เปิดทำงานจับ hairpin (IRE) เมื่อ<b>เหล็กต่ำ</b>",
     "<b>ภาวะเหล็กต่ำ (Low iron)</b>: IRE-BP จับ <b>5'-UTR ของ Ferritin mRNA</b> → <b>หยุดแปลรหัส</b> (ไม่เก็บเหล็ก) และจับ <b>3'-UTR ของ TfR mRNA</b> → <b>กันการย่อย</b> (ดูดเหล็กเข้าเพิ่ม)",
-    "<b>ภาวะเหล็กสูง (High iron)</b>: เหล็กจับ IRE-BP จนหลุดออก → Ferritin แปลรหัสเก็บเหล็ก · TfR mRNA ถูก endonuclease ย่อยทิ้ง",
+    "<b>ภาวะเหล็กสูง (High iron)</b>: เหล็กจับ IRE-BP จนหลุดออก →\n- Ferritin แปลรหัสเก็บเหล็ก\n- TfR mRNA ถูก endonuclease ย่อยทิ้ง",
     "<b>จุดหลอก AC81</b>: โจทย์ถามการคุม translation ตอนเหล็กต่ำ → ตอบ <b>5' end ของ ferritin mRNA</b> (และระวังช้อยส์ transferrin ที่ตัดคำว่า receptor ทิ้ง)"
   ],
 
@@ -3899,16 +3958,16 @@ window.THAI_EXPLAIN = {
     "<b>Mitochondria (Post-translational)</b>: สายโปรตีนคลายตัวที่มีลำดับนำทางอุดมด้วย <b>Arg/Lys</b> ประจุบวก → จับ <b>TOM</b> ชั้นนอก → ส่งต่อ <b>TIM23</b> ชั้นใน",
     "<b>ER (Co-translational)</b>: สายโปรตีนที่มี hydrophobic signal sequence → จับ <b>SRP</b> หยุดแปลชั่วคราว → เทียบท่าที่ <b>Sec61</b> บน RER",
     "<b>สัญญาณกักใน ER</b>: โปรตีนประจำถิ่นของ ER มีปลาย C เป็น <b>KDEL</b> เพื่อให้ COPI เก็บกลับจาก Golgi",
-    "<b>เปรียบเทียบ</b>: Gated ขนโปรตีนพับแล้ว · Transmembrane ร้อยสายโปรตีนที่คลายตัวผ่านช่อง translocon"
+    "<b>เปรียบเทียบ</b>:\n- Gated ขนโปรตีนพับแล้ว\n- Transmembrane ร้อยสายโปรตีนที่คลายตัวผ่านช่อง translocon"
   ],
   "P-C3": [
-    "<b>COPII (ER → cis-Golgi)</b>: ขนส่งขาออก (anterograde) · หากบกพร่องจะทำให้ <b>procollagen คั่งติดอยู่ใน ER</b> (AC81 P4)",
+    "<b>COPII (ER → cis-Golgi)</b>:\n- ขนส่งขาออก (anterograde)\n- หากบกพร่องจะทำให้ <b>procollagen คั่งติดอยู่ใน ER</b> (AC81 P4)",
     "<b>COPI (Golgi → ER)</b>: ขนส่งย้อนกลับ (retrograde) เพื่อดึงโปรตีน ER ที่มีป้าย KDEL คืน",
     "<b>Clathrin</b>: ขนส่งระหว่าง TGN → endosome/lysosome (รับป้าย M6P) และรับสารเข้าจาก plasma membrane (CME)",
     "<b>I-cell disease</b>: ไม่มีป้าย M6P ทำให้ clathrin vesicle ที่ TGN จับ acid hydrolases ส่งไป lysosome ไม่ได้"
   ],
   "P-C4": [
-    "<b>Clathrin-mediated endocytosis (CME)</b>: รับ LDL ที่จับกับ LDLR เข้าเซลล์ · โปรตีน <b>PCSK9</b> พา LDLR ไปทำลายใน lysosome",
+    "<b>Clathrin-mediated endocytosis (CME)</b>:\n- รับ LDL ที่จับกับ LDLR เข้าเซลล์\n- โปรตีน <b>PCSK9</b> พา LDLR ไปทำลายใน lysosome",
     "<b>PCSK9 inhibitor</b>: รักษา LDLR ให้หมุนเวียนกลับขึ้นผิวเซลล์ → เพิ่มการดูดจับ LDL ผ่าน <b>CME</b> ลดคอเลสเตอรอลในเลือด",
     "<b>Clathrin-independent</b>: <b>FEME</b> (endophilin เร็วมาก) และ <b>CLIC/GEEC</b> (ขนโปรตีนที่ยึดด้วย GPI)",
     "<b>Retrograde transport</b>: เส้นทางย้อนกลับ <b>PM → endosome → Golgi → ER</b> (ถูก Shiga toxin และ Cholera toxin ใช้แฝงตัวเข้าเซลล์)"
@@ -3921,7 +3980,7 @@ window.THAI_EXPLAIN = {
   ],
 
   "Y-C1": [
-    "<b>Interphase &amp; G0</b>: G1 (โต) → S (จำลอง DNA) → G2 (เตรียมแบ่ง) · <b>G0</b> คือระยะพักซึ่ง <b>Neuron</b> หยุดถาวรจึงไม่ค่อยถูกคีโมทำลาย",
+    "<b>Interphase &amp; G0</b>:\n- G1 (โต) → S (จำลอง DNA) → G2 (เตรียมแบ่ง)\n- <b>G0</b> คือระยะพักซึ่ง <b>Neuron</b> หยุดถาวรจึงไม่ค่อยถูกคีโมทำลาย",
     "<b>Prophase → Prometaphase</b>: โครโมโซมขดแน่น → เยื่อหุ้มนิวเคลียสแตกสลายและ spindle จับ <b>kinetochore</b> (ยังไม่เรียงกึ่งกลาง)",
     "<b>Metaphase → Anaphase → Telophase</b>: เรียงกลางเซลล์ → แยก sister chromatid → สร้างเยื่อหุ้มนิวเคลียสใหม่และแบ่งไซโทพลาซึม",
     "<b>จุดแยก AC82</b>: เห็น 'เยื่อหุ้มนิวเคลียสแตก + จับ kinetochore + ยังไม่เรียงกลาง' = <b>Prometaphase</b>"
@@ -3942,12 +4001,13 @@ window.THAI_EXPLAIN = {
     "<b>Mitosis</b>: แบ่ง 1 รอบได้ 2 เซลล์ลูกเหมือนกัน (2n), ไม่มีการแลกชิ้นส่วน (crossing over)",
     "<b>Meiosis</b>: แบ่ง 2 รอบได้ 4 เซลล์สืบพันธุ์ที่หลากหลาย (n), มี crossing over ใน Prophase I",
     "<b>จุดร่วม</b>: ทั้ง Mitosis และ Meiosis ใช้จุดตรวจ <b>3 Checkpoints เหมือนกัน</b> (AC81 Y7)",
-    "<b>Nondisjunction chr 21</b>: พลาดใน <b>Meiosis I</b> → ผิดปกติทั้ง 4 เซลล์ (2 เซลล์มี 2 แท่ง + 2 เซลล์มี 0 แท่ง) · พลาดใน Meiosis II → ปกติ 2, เกิน 1, ขาด 1"
+    "<b>Nondisjunction chr 21</b>:\n- พลาดใน <b>Meiosis I</b> → ผิดปกติทั้ง 4 เซลล์ (2 เซลล์มี 2 แท่ง + 2 เซลล์มี 0 แท่ง)\n- พลาดใน Meiosis II → ปกติ 2, เกิน 1, ขาด 1"
   ],
   "Y-C5": [
     "<b>Apoptosis</b>: ตายอย่างมีแบบแผน — เซลล์หดตัว, เยื่อหุ้มไม่แตก, เกิด apoptotic bodies และ<b>ไม่มีการอักเสบ</b>",
     "<b>Necrosis</b>: ตายจากพิษ/ขาดเลือดเฉียบพลัน (เช่น พาราฯ เกินขนาด) — <b>เซลล์บวม, เยื่อหุ้มแตก, กระตุ้นการอักเสบ</b>",
-    "<b>Extrinsic (DISC)</b>: FasL จับ <b>Fas</b> + FADD + procaspase-8 · <b>Intrinsic (Apoptosome)</b>: Cyt c + Apaf-1 + procaspase-9",
+    "<b>Extrinsic (DISC)</b>: FasL จับ <b>Fas</b> + FADD + procaspase-8",
+    "<b>Intrinsic (Apoptosome)</b>: Cyt c + Apaf-1 + procaspase-9",
     "<b>หมายเหตุหลักสูตร</b>: สารบัญเฉลย PS82 รุ่น 82 ขีดฆ่าบท Cell Death แต่เก็บไว้ทบทวนให้ครบตาม AC81"
   ],
 
@@ -3958,15 +4018,15 @@ window.THAI_EXPLAIN = {
     "<b>Multiplex PCR</b>: ใส่ primer หลายคู่ในหลอดเดียว (เช่น gap-PCR ตรวจ α-thalassemia ใน Case 3.2)"
   ],
   "T-C2": [
-    "<b>Blotting (SNoW DRoP)</b>: Southern = DNA · <b>Northern = RNA (mRNA)</b> · Western = Protein",
+    "<b>Blotting (SNoW DRoP)</b>:\n- Southern = DNA\n- <b>Northern = RNA (mRNA)</b>\n- Western = Protein",
     "<b>DNA Microarray</b>: วัดการแสดงออกนับพันยีนพร้อมกัน — Cy5 (<b>แดง</b> = มะเร็ง) vs Cy3 (เขียว = ปกติ) → จุดแดง = สูงในมะเร็ง",
     "<b>Sanger Sequencing</b>: ใช้ <b>ddNTP ที่ไม่มีหมู่ 3'-OH</b> หยุดการต่อสาย DNA แล้วแยกขนาดอ่านลำดับเบสทีละตัว",
-    "<b>NGS</b>: Illumina (สั้น, แม่น) · <b>PacBio (ยาว + แม่นยำสูงสุด)</b> · Oxford Nanopore (ยาวมากแต่พลาดตรง homopolymer)"
+    "<b>NGS</b>:\n- Illumina (สั้น, แม่น)\n- <b>PacBio (ยาว + แม่นยำสูงสุด)</b>\n- Oxford Nanopore (ยาวมากแต่พลาดตรง homopolymer)"
   ],
   "T-C3": [
-    "<b>Chromatography</b>: Size-exclusion (ตัวใหญ่ออกก่อน) · Affinity (จับจำเพาะ) · <b>Ion exchange</b> (แยกตามประจุ เช่น <b>HbA1c vs HbA</b>)",
+    "<b>Chromatography</b>:\n- Size-exclusion (ตัวใหญ่ออกก่อน)\n- Affinity (จับจำเพาะ)\n- <b>Ion exchange</b> (แยกตามประจุ เช่น <b>HbA1c vs HbA</b>)",
     "<b>Cation vs Anion exchange</b>: ตั้งชื่อตามประจุโปรตีนที่จับ — เม็ดประจุลบจับโปรตีนประจุบวก = <b>Cation exchange</b>",
-    "<b>SDS-PAGE &amp; IEF</b>: SDS เคลือบประจุลบจึงแยกโปรตีนตาม<b>น้ำหนักโมเลกุล</b>เท่านั้น · IEF แยกตามค่า pI",
+    "<b>SDS-PAGE &amp; IEF</b>:\n- SDS เคลือบประจุลบจึงแยกโปรตีนตาม<b>น้ำหนักโมเลกุล</b>เท่านั้น\n- IEF แยกตามค่า pI",
     "<b>ELISA</b>: ถาด 96 หลุมคัดกรองและวัดปริมาณแอนติเจน/แอนติบอดีได้หลายพันตัวอย่างในไม่กี่ชั่วโมง (เช่น HIV screening)"
   ],
   "T-C4": [
@@ -3978,7 +4038,7 @@ window.THAI_EXPLAIN = {
   "T-C5": [
     "<b>บทบาทธรรมชาติในแบคทีเรีย</b>: ระบบ <b>adaptive immune system</b> ที่เก็บชิ้นส่วน DNA ไวรัสเป็น spacer เพื่อทำลายไวรัสเมื่อบุกซ้ำ",
     "<b>กลไกตัดต่อ</b>: <b>gRNA</b> พาเอนไซม์ไปจับเป้าที่ติดลำดับ <b>PAM (5'-NGG-3')</b> → <b>Cas9</b> ตัด DNA ขาด 2 สาย (DSB)",
-    "<b>การซ่อมหลังตัด</b>: NHEJ สร้าง indel เพื่อปิดยีน (knockout) · HDR ใช้แม่แบบเพื่อแก้/แทรกยีนแม่นยำ (knock-in)",
+    "<b>การซ่อมหลังตัด</b>:\n- NHEJ สร้าง indel เพื่อปิดยีน (knockout)\n- HDR ใช้แม่แบบเพื่อแก้/แทรกยีนแม่นยำ (knock-in)",
     "<b>จุดระวังเฉลย AC81</b>: PS82 ตอบ A (adaptive immune) แต่จำให้ถูกทางชีววิทยาว่า Cas9 ตัด <b>DNA</b> (Cas13 ตัด RNA)"
   ],
   "T-C6": [
@@ -4016,21 +4076,21 @@ window.TUTOR_NOTES = {
     "pH < 2.34 : NH3+-CH2-COOH (+1)  |  pH = 2.34 : 50:50 (+1 & 0)  |  pH ~5.97 : Zwitterion (0)"
   ] },
   "E-C2": { b: [
-    "สอนเทคนิคดูรูปปฏิกิริยา AC81 E6 (Arginase): เห็น H₂O เข้าไปตัดพันธะ → Hydrolase ทันที · เห็น NADPH/NADH → Oxidoreductase ทันที",
-    "แยก 4 คำที่หน้าตาคล้ายกัน: Apoenzyme (ยังไม่จับ cofactor) · Holoenzyme (จับครบ) · Proenzyme/Zymogen (รอตัดสาย) · Isozyme (คนละสูตรแต่ทำงานเดียวกัน)"
+    "สอนเทคนิคดูรูปปฏิกิริยา AC81 E6 (Arginase):\n- เห็น H₂O เข้าไปตัดพันธะ → Hydrolase ทันที\n- เห็น NADPH/NADH → Oxidoreductase ทันที",
+    "แยก 4 คำที่หน้าตาคล้ายกัน:\n- Apoenzyme (ยังไม่จับ cofactor)\n- Holoenzyme (จับครบ)\n- Proenzyme/Zymogen (รอตัดสาย)\n- Isozyme (คนละสูตรแต่ทำงานเดียวกัน)"
   ] },
   "E-C3": { b: [
     "เปิด Flowchart <b>kinetics</b> ให้ดูทั้ง AC81 ([E]=3 → 1,000 s⁻¹) และ AC82 ([E]=5 → 600 s⁻¹) น้องจะเห็นว่าข้อสอบเปลี่ยนแค่เลข [E]total แต่อย่าหลงเอา 2,970 มาหารแล้วหาช้อยส์ไม่เจอ — ใช้ Vmax = 3,000 จาก 2 × 1,500"
   ] },
   "E-C4": { b: [
-    "จำตาราง 3 แถวแบบสั้นที่สุด: Comp = Km ↑ · Noncomp = Vmax ↓ · Uncomp = <b>ทั้งคู่ ↓</b> (จับ ES ตัวเดียว)"
+    "จำตาราง 3 แถวแบบสั้นที่สุด:\n- Comp = Km ↑\n- Noncomp = Vmax ↓\n- Uncomp = <b>ทั้งคู่ ↓</b> (จับ ES ตัวเดียว)"
   ] },
   "E-C5": { b: [
     "ชี้ให้เห็นว่าความต่าง Km ของ Hexokinase (ต่ำ) กับ Glucokinase (สูง) จะถูกใช้ต่อใน Part II Metabolism บทคาร์โบไฮเดรตด้วย"
   ] },
 
   "O-C1": { b: [
-    "อธิบาย Cholesterol ด้วยคำว่า 'ตัวกันหนาวและกันร้อน': เย็นจัดแทรกไม่ให้ไขมันแข็งตัว · ร้อนจัดรั้งไม่ให้ไขมันเหลวเกินไป"
+    "อธิบาย Cholesterol ด้วยคำว่า 'ตัวกันหนาวและกันร้อน':\n- เย็นจัดแทรกไม่ให้ไขมันแข็งตัว\n- ร้อนจัดรั้งไม่ให้ไขมันเหลวเกินไป"
   ] },
   "O-C2": { b: [
     "เตือนว่าไมโทคอนเดรียไม่ได้มีแค่สร้าง ATP แต่เป็นศูนย์บัญชาการ <b>Intrinsic apoptosis</b> ด้วย (ปล่อย cytochrome c ไปสร้าง apoptosome)"
@@ -4047,7 +4107,8 @@ window.TUTOR_NOTES = {
   ] },
 
   "B-C1": { b: [
-    "ช่วยน้องจำ Flippase vs Floppase: Fl<b>i</b>ppase = <b>I</b>nward (เอา PS เข้าข้างใน) · Fl<b>o</b>ppase = <b>O</b>utward · Scramblase = ปนกันสองทางตอนเซลล์ตาย"
+    "ช่วยน้องจำ Flippase vs Floppase:\n- Fl<b>i</b>ppase = <b>I</b>nward (เอา PS เข้าข้างใน)\n- Fl<b>o</b>ppase = <b>O</b>utward",
+    "Scramblase = ปนกันสองทางตอนเซลล์ตาย"
   ] },
   "B-C2": { b: [
     "กดเดิน Flowchart <b>transport</b> ให้ครบ 4 เคส (Omeprazole, ORS/GLUT2, TTX, Cholera) น้องจะเห็นภาพรวมบท Membrane Pt.2 และ Case 1 ในแผ่นเดียว"
@@ -4093,7 +4154,7 @@ window.TUTOR_NOTES = {
   ] },
 
   "A-C1": { b: [
-    "จำคู่โรคให้แม่น: <b>Pemphigus vulgaris</b> = Desmosome (Desmoglein/Cadherin) · <b>Gastrocarcinoma metastasis</b> = Adherens junction (E-cadherin–catenin–actin)"
+    "จำคู่โรคให้แม่น:\n- <b>Pemphigus vulgaris</b> = Desmosome (Desmoglein/Cadherin)\n- <b>Gastrocarcinoma metastasis</b> = Adherens junction (E-cadherin–catenin–actin)"
   ] },
   "A-C2": { b: [
     "เล่าจุดระวังของ AC81 A3: หลายคนเห็นคำว่า 'Paracellular junction' ในช้อยส์ A แล้วรีบกา แต่เฉลย PS82 ตอบ B (Cell-cell adhesion) เพราะ Tight junction คุม paracellular permeability ไม่ได้เรียกว่า 'paracellular junction'"
@@ -4104,7 +4165,7 @@ window.TUTOR_NOTES = {
     "Selectin (weak rolling) --> Chemokine --> Integrin LFA-1 + ICAM-1 (FIRM adhesion) --> Diapedesis"
   ] },
   "A-C4": { b: [
-    "ชี้จุดเด่นแต่ละตัวใน ECM: Basal lamina = Laminin + Type IV · Scurvy = ขาด Vit C → คอลลาเจนไม่เสถียร · Marfan = Fibrillin-1"
+    "ชี้จุดเด่นแต่ละตัวใน ECM:\n- Basal lamina = Laminin + Type IV\n- Scurvy = ขาด Vit C → คอลลาเจนไม่เสถียร\n- Marfan = Fibrillin-1"
   ] },
   "A-C5": { b: [
     "อธิบายเลข <b>1/8</b> ใน Case 2 บนกระดาน: เหมือนโยนเหรียญ 3 เหรียญ (สาย α1(III) 3 สาย) ให้ขึ้นหัว (ปกติ) พร้อมกันทั้ง 3 เหรียญ = ½ × ½ × ½ = 1/8!"
@@ -4114,10 +4175,11 @@ window.TUTOR_NOTES = {
     "ทวนเลขโครโมโซม Down = 47 และคู่คำตรงข้าม Euchromatin (เปิด) vs Heterochromatin (แน่น, ปิดยีน)"
   ] },
   "G-C2": { b: [
-    "แยกทิศ exonuclease ให้ขาด: <b>3'→5' = ถอยหลังแก้คำผิด (proofreading)</b> · <b>5'→3' = เดินหน้าลบ RNA primer</b> · เหลือเป็น fragment = ขาด <b>DNA ligase</b>"
+    "แยกทิศ exonuclease ให้ขาด:\n- <b>3'→5' = ถอยหลังแก้คำผิด (proofreading)</b>\n- <b>5'→3' = เดินหน้าลบ RNA primer</b>",
+    "เหลือเป็น fragment = ขาด <b>DNA ligase</b>"
   ] },
   "G-C3": { b: [
-    "เชื่อมโยง Telomerase กับ 2 ฝั่ง: ปิดในเซลล์ปกติ (fibroblast แก่และหยุดแบ่งตัว) · เปิดใหม่ในเซลล์มะเร็ง (แบ่งตัวเป็นอมตะ)"
+    "เชื่อมโยง Telomerase กับ 2 ฝั่ง:\n- ปิดในเซลล์ปกติ (fibroblast แก่และหยุดแบ่งตัว)\n- เปิดใหม่ในเซลล์มะเร็ง (แบ่งตัวเป็นอมตะ)"
   ] },
   "G-C4": { b: [
     "เปิด Flowchart <b>repair</b> ไล่เคส AC81 G6 (G→A deamination → BER), AC82 G7 (เบสหาย depurination → BER), UV dimer (NER) และ AC82 G9 (รังสีไอออไนซ์ใน S/G2 → HR)"
@@ -4139,7 +4201,7 @@ window.TUTOR_NOTES = {
     "แอบชี้จุดพิมพ์ผิดในเฉลย PS82 ข้อ R9: คำอธิบายพิมพ์คำว่า Ubiquinone (CoQ) แทนที่จะเป็น <b>Ubiquitin</b> แต่ตัวเลือก A (polyubiquitinated proteins) ถูกต้องแน่นอน"
   ] },
   "R-C5": { b: [
-    "สอนสูตรคิดเลข Case 3.2 Gap-PCR ภายใน 15 วินาที: extension 2.5 นาที → ขยายได้แค่ ≤2.5 kb! ปกติ 1,800 bp · ลบ 3.7 kb จาก 5,722 → ~2,000 bp · ลบ 4.2 kb จาก 5,828 → ~1,700 bp → ดู Lane 4 แถบเดี่ยว 2,000 bp = สามี (−α³·⁷/−α³·⁷)"
+    "สอนสูตรคิดเลข Case 3.2 Gap-PCR ภายใน 15 วินาที: extension 2.5 นาที → ขยายได้แค่ ≤2.5 kb!\n- ปกติ 1,800 bp\n- ลบ 3.7 kb จาก 5,722 → ~2,000 bp\n- ลบ 4.2 kb จาก 5,828 → ~1,700 bp\n- → ดู Lane 4 แถบเดี่ยว 2,000 bp = สามี (−α³·⁷/−α³·⁷)"
   ], d: [
     "Lane 1: 2000 + 1700 (-a3.7/-a4.2) | Lane 2: 2000 + 1800 (-a3.7/aa)",
     "Lane 3: 1800 only   (aa/aa)       | Lane 4: 2000 only   (-a3.7/-a3.7 = Husband!)"
@@ -4149,7 +4211,7 @@ window.TUTOR_NOTES = {
     "AC82 C1 เป็นข้อที่สวยมาก: น้องมักรีบไปตอบเรื่อง lac repressor แต่ทั้ง Broth A และ C มี lactose ทั้งคู่! ตัวที่ต่างจริง ๆ คือ <b>glucose ใน Broth A ที่กด adenylate cyclase</b>"
   ] },
   "C-C2": { b: [
-    "จำง่าย ๆ 2 คู่ตรงข้าม: <b>Methylation = Mute (ปิดยีน)</b> · <b>Acetylation = Activate (เปิดยีน)</b>"
+    "จำง่าย ๆ 2 คู่ตรงข้าม:\n- <b>Methylation = Mute (ปิดยีน)</b>\n- <b>Acetylation = Activate (เปิดยีน)</b>"
   ] },
   "C-C3": { b: [
     "ชี้ให้น้องเห็นภาพสไลด์ tropomyosin (c-splice) ว่า alternative splicing คือเหตุผลที่มนุษย์มียีนแค่ ~20,000 ยีนแต่สร้างโปรตีนได้นับแสนชนิด"
@@ -4168,13 +4230,13 @@ window.TUTOR_NOTES = {
     "กดเดิน Flowchart <b>sorting</b> ครบ 5 เคส (PEX, TOM, COPII, PCSK9/CME, Retrograde) จะกวาดคะแนนบทนี้ได้เกือบเต็ม"
   ] },
   "P-C3": { b: [
-    "จำทิศ COP แบบคำพ้อง: <b>COPII = Two = To Golgi (ER → Golgi)</b> · <b>COPI = One = Back to square one (Golgi → ER)</b>"
+    "จำทิศ COP แบบคำพ้อง:\n- <b>COPII = Two = To Golgi (ER → Golgi)</b>\n- <b>COPI = One = Back to square one (Golgi → ER)</b>"
   ] },
   "P-C4": { b: [
     "เชื่อม PCSK9 กับบท Lipid Part II: ยาต้าน PCSK9 (เช่น evolocumab) ช่วยรักษา LDLR ให้ดูด LDL กลับเข้าตับผ่าน Clathrin-mediated endocytosis"
   ] },
   "P-C5": { b: [
-    "α1-antitrypsin deficiency (Z variant) เกิดโรค 2 อวัยวะจากกลไกคนละแบบ: ตับแข็งจากโปรตีนคั่งใน ER (toxic gain) · ถุงลมโป่งพองจากขาดตัวกัน elastase ในปอด (loss of function)"
+    "α1-antitrypsin deficiency (Z variant) เกิดโรค 2 อวัยวะจากกลไกคนละแบบ:\n- ตับแข็งจากโปรตีนคั่งใน ER (toxic gain)\n- ถุงลมโป่งพองจากขาดตัวกัน elastase ในปอด (loss of function)"
   ] },
 
   "Y-C1": { b: [
@@ -4187,17 +4249,19 @@ window.TUTOR_NOTES = {
     "จำยา Taxol ง่าย ๆ: Taxol = 'ติดกาว' microtubule → พอถึง Anaphase ที่ต้องหดสายดึงโครมาทิดแยกกันเลยหดไม่ได้!"
   ] },
   "Y-C4": { b: [
-    "ย้ำความต่าง Nondisjunction: พลาด <b>Meiosis I</b> = พังหมด 100% (2 ตัวเกิน + 2 ตัวขาด) · พลาด <b>Meiosis II</b> = รอดครึ่งหนึ่ง (ปกติ 2, เกิน 1, ขาด 1)"
+    "ย้ำความต่าง Nondisjunction:\n- พลาด <b>Meiosis I</b> = พังหมด 100% (2 ตัวเกิน + 2 ตัวขาด)\n- พลาด <b>Meiosis II</b> = รอดครึ่งหนึ่ง (ปกติ 2, เกิน 1, ขาด 1)"
   ] },
   "Y-C5": { b: [
     "แจ้งน้องว่าสารบัญเฉลย PS82 รุ่น 82 ขีดฆ่าบท Cell Death ออก แต่ทวน DISC (Fas) กับ Necrosis ไว้แค่ 2 นาทีเผื่อโผล่เชื่อมกับบท Organelles"
   ] },
 
   "T-C1": { b: [
-    "สอนวิธีเลือกเทคนิคตามจำนวนยีน: 1–10 ยีน (เช่น 3 ยีนใน AC81 T1) → <b>Real-time RT-PCR</b> · นับพันยีนพร้อมกัน → <b>Microarray</b>"
+    "สอนวิธีเลือกเทคนิคตามจำนวนยีน:\n- 1–10 ยีน (เช่น 3 ยีนใน AC81 T1) → <b>Real-time RT-PCR</b>\n- นับพันยีนพร้อมกัน → <b>Microarray</b>"
   ] },
   "T-C2": { b: [
-    "จำสี Microarray: <b>Red (Cy5) = มะเร็ง · Green (Cy3) = ปกติ</b> · ส่วน Sanger หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b> · PacBio เด่นทั้งยาวและแม่น"
+    "จำสี Microarray:\n- <b>Red (Cy5) = มะเร็ง</b>\n- <b>Green (Cy3) = ปกติ</b>",
+    "ส่วน Sanger หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b>",
+    "PacBio เด่นทั้งยาวและแม่น"
   ] },
   "T-C3": { b: [
     "กดเดิน Flowchart <b>moltech</b> ไล่ทวน 5 เคสออกสอบบ่อย และเตือนจุดพิมพ์ผิดในเฉลย PS82 ข้อ T7 (บรรทัดบนพิมพ์ข้อ B แต่ตารางและเนื้อหาคือ <b>C: Ion exchange</b>)",
@@ -4543,8 +4607,8 @@ window.TUTOR_SCRIPT = {
   }
 };
 
-/* Generated by tools/pdf-pages.js from cell-biology-part1-ac-based-learning.pdf (114 pages). */
-window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":114,"sec":{"M":2,"E":7,"O":15,"B":22,"K":30,"S":36,"A":41,"G":47,"R":54,"C":60,"P":66,"Y":73,"T":79},"card":{"M-C1":2,"M-C2":3,"M-C3":5,"M-C4":6,"E-C1":7,"E-C2":8,"E-C3":10,"E-C4":12,"E-C5":14,"O-C1":15,"O-C2":17,"O-C3":19,"O-C4":20,"O-C5":21,"B-C1":22,"B-C2":24,"B-C3":26,"B-C4":27,"B-C5":29,"K-C1":30,"K-C2":32,"K-C3":33,"K-C4":34,"S-C1":36,"S-C2":38,"S-C3":39,"S-C4":40,"A-C1":41,"A-C2":43,"A-C3":44,"A-C4":45,"A-C5":46,"G-C1":47,"G-C2":48,"G-C3":50,"G-C4":51,"G-C5":53,"R-C1":54,"R-C2":55,"R-C3":57,"R-C4":58,"R-C5":59,"C-C1":60,"C-C2":62,"C-C3":63,"C-C4":64,"P-C1":66,"P-C2":68,"P-C3":70,"P-C4":71,"P-C5":72,"Y-C1":73,"Y-C2":74,"Y-C3":76,"Y-C4":77,"Y-C5":78,"T-C1":79,"T-C2":81,"T-C3":83,"T-C4":85,"T-C5":86,"T-C6":87,"M1":2,"M2":2,"M3":2,"M9":2,"M10":2,"M4":4,"M5":4,"M11":4,"M12":4,"M13":4,"M14":4,"M15":4,"M6":5,"M16":5,"M17":5,"M18":5,"M7":6,"M8":6,"M19":6,"M20":6,"E1":7,"E2":7,"E3":7,"E12":7,"E13":7,"E4":9,"E5":9,"E6":9,"E7":9,"E14":9,"E15":9,"E16":9,"E17":9,"E8":11,"E9":11,"E18":11,"E19":11,"E10":13,"E20":13,"E21":13,"E22":13,"E11":14,"O1":16,"O8":16,"O9":16,"O2":18,"O10":18,"O3":19,"O4":19,"O11":19,"O5":20,"O6":20,"O12":20,"O7":21,"B1":23,"B2":23,"B10":23,"B11":23,"B12":23,"B13":23,"B14":23,"B15":23,"B3":25,"B16":25,"B17":25,"B18":25,"B19":25,"B4":26,"B5":26,"B20":26,"B21":26,"B6":28,"B22":28,"B23":28,"B7":29,"B8":29,"B9":29,"K1":31,"K2":31,"K8":31,"K9":31,"K10":31,"K3":32,"K11":32,"K12":32,"K13":32,"K14":32,"K4":33,"K5":33,"K6":35,"K7":35,"K15":35,"K16":35,"K17":35,"K18":35,"K19":35,"S1":37,"S2":37,"S8":37,"S9":37,"S3":38,"S4":38,"S10":38,"S5":39,"S11":39,"S12":39,"S13":39,"S6":40,"S7":40,"S14":40,"S15":40,"S16":40,"A1":42,"A2":42,"A3":43,"A4":43,"A5":44,"A6":44,"A7":45,"A9":45,"A10":45,"A11":45,"A8":46,"G1":47,"G2":47,"G10":47,"G11":47,"G3":49,"G4":49,"G12":49,"G13":49,"G5":50,"G6":52,"G7":52,"G14":52,"G15":52,"G8":53,"G9":53,"G16":53,"G17":53,"R1":54,"R11":54,"R12":54,"R2":56,"R3":56,"R4":56,"R13":56,"R14":56,"R15":56,"R5":57,"R6":57,"R7":57,"R16":57,"R17":57,"R8":58,"R9":58,"R18":58,"R19":58,"R10":59,"C1":61,"C7":61,"C2":62,"C3":62,"C8":62,"C9":62,"C10":62,"C4":63,"C5":63,"C11":63,"C6":65,"C12":65,"C13":65,"P1":67,"P2":67,"P8":67,"P9":67,"P10":67,"P3":69,"P11":69,"P12":69,"P13":69,"P4":70,"P14":70,"P5":71,"P6":71,"P7":72,"P15":72,"Y1":73,"Y2":73,"Y11":73,"Y12":73,"Y3":75,"Y4":75,"Y13":75,"Y14":75,"Y15":75,"Y16":75,"Y5":76,"Y6":76,"Y17":76,"Y18":76,"Y7":77,"Y8":77,"Y19":77,"Y9":78,"Y10":78,"T1":80,"T2":80,"T14":80,"T3":82,"T4":82,"T5":82,"T6":82,"T15":82,"T16":82,"T7":84,"T8":84,"T9":84,"T17":84,"T18":84,"T19":84,"T20":84,"T21":84,"T10":85,"T22":85,"T23":85,"T11":86,"T12":86,"T13":87}};
+/* Generated by tools/pdf-pages.js from cell-biology-part1-ac-based-learning.pdf (115 pages). */
+window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":115,"sec":{"M":2,"E":7,"O":15,"B":22,"K":30,"S":36,"A":41,"G":47,"R":54,"C":60,"P":66,"Y":73,"T":79},"card":{"M-C1":2,"M-C2":3,"M-C3":5,"M-C4":6,"E-C1":7,"E-C2":8,"E-C3":10,"E-C4":12,"E-C5":14,"O-C1":15,"O-C2":17,"O-C3":19,"O-C4":20,"O-C5":21,"B-C1":22,"B-C2":24,"B-C3":26,"B-C4":27,"B-C5":29,"K-C1":30,"K-C2":32,"K-C3":33,"K-C4":34,"S-C1":36,"S-C2":38,"S-C3":39,"S-C4":40,"A-C1":41,"A-C2":43,"A-C3":44,"A-C4":45,"A-C5":46,"G-C1":47,"G-C2":48,"G-C3":50,"G-C4":51,"G-C5":53,"R-C1":54,"R-C2":55,"R-C3":57,"R-C4":58,"R-C5":59,"C-C1":60,"C-C2":62,"C-C3":63,"C-C4":64,"P-C1":66,"P-C2":68,"P-C3":70,"P-C4":71,"P-C5":72,"Y-C1":73,"Y-C2":74,"Y-C3":76,"Y-C4":77,"Y-C5":78,"T-C1":79,"T-C2":81,"T-C3":83,"T-C4":85,"T-C5":86,"T-C6":87,"M1":2,"M2":2,"M3":2,"M9":2,"M10":2,"M4":4,"M5":4,"M11":4,"M12":4,"M13":4,"M14":4,"M15":4,"M6":5,"M16":5,"M17":5,"M18":5,"M7":6,"M8":6,"M19":6,"M20":6,"E1":7,"E2":7,"E3":7,"E12":7,"E13":7,"E4":9,"E5":9,"E6":9,"E7":9,"E14":9,"E15":9,"E16":9,"E17":9,"E8":11,"E9":11,"E18":11,"E19":11,"E10":13,"E20":13,"E21":13,"E22":13,"E11":14,"O1":16,"O8":16,"O9":16,"O2":18,"O10":18,"O3":19,"O4":19,"O11":19,"O5":20,"O6":20,"O12":20,"O7":21,"B1":23,"B2":23,"B10":23,"B11":23,"B12":23,"B13":23,"B14":23,"B15":23,"B3":25,"B16":25,"B17":25,"B18":25,"B19":25,"B4":26,"B5":26,"B20":26,"B21":26,"B6":28,"B22":28,"B23":28,"B7":29,"B8":29,"B9":29,"K1":31,"K2":31,"K8":31,"K9":31,"K10":31,"K3":32,"K11":32,"K12":32,"K13":32,"K14":32,"K4":33,"K5":33,"K6":35,"K7":35,"K15":35,"K16":35,"K17":35,"K18":35,"K19":35,"S1":37,"S2":37,"S8":37,"S9":37,"S3":38,"S4":38,"S10":38,"S5":39,"S11":39,"S12":39,"S13":39,"S6":40,"S7":40,"S14":40,"S15":40,"S16":40,"A1":42,"A2":42,"A3":43,"A4":43,"A5":44,"A6":44,"A7":45,"A9":45,"A10":45,"A11":45,"A8":46,"G1":47,"G2":47,"G10":47,"G11":47,"G3":49,"G4":49,"G12":49,"G13":49,"G5":50,"G6":52,"G7":52,"G14":52,"G15":52,"G8":53,"G9":53,"G16":53,"G17":53,"R1":54,"R11":54,"R12":54,"R2":56,"R3":56,"R4":56,"R13":56,"R14":56,"R15":56,"R5":57,"R6":57,"R7":57,"R16":57,"R17":57,"R8":58,"R9":58,"R18":58,"R19":58,"R10":59,"C1":61,"C7":61,"C2":62,"C3":62,"C8":62,"C9":62,"C10":62,"C4":63,"C5":63,"C11":63,"C6":65,"C12":65,"C13":65,"P1":67,"P2":67,"P8":67,"P9":67,"P10":67,"P3":69,"P11":69,"P12":69,"P13":69,"P4":70,"P14":70,"P5":71,"P6":71,"P7":72,"P15":72,"Y1":73,"Y2":73,"Y11":73,"Y12":73,"Y3":75,"Y4":75,"Y13":75,"Y14":75,"Y15":75,"Y16":75,"Y5":76,"Y6":76,"Y17":76,"Y18":76,"Y7":77,"Y8":77,"Y19":77,"Y9":78,"Y10":78,"T1":80,"T2":80,"T14":80,"T3":82,"T4":82,"T5":82,"T6":82,"T15":82,"T16":82,"T7":84,"T8":84,"T9":84,"T17":84,"T18":84,"T19":84,"T20":84,"T21":84,"T10":85,"T22":85,"T23":85,"T11":86,"T12":86,"T13":87}};
 
 /* Interactive Cell Biology flowcharts on concept cards.
    Placed via @flow:kinetics (E-C3), @flow:transport (B-C2), @flow:repair (G-C4), @flow:sorting (P-C2), @flow:moltech (T-C3).
@@ -4554,7 +4618,7 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
   var F = window.FLOWS = {};
   var ST = {}, DEFS = {}, ROUTES = {};
   function r1(x) { return Math.round(x * 10) / 10; }
-  function ul(a) { return '<ul>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function ul(a) { return '<ul>' + a.map(function (x) { return CVS.li(x); }).join('') + '</ul>'; }
 
   /* ---------- SVG drawing ---------- */
   function wrapText(x, y, lines, cls, lh) {
@@ -4647,8 +4711,8 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
   }
   var KIN_TXT = {
     k1: { h: '① Read Vmax &amp; [E]total', b: ['Look at saturating [S] (e.g., 1,000 mM → 2,970 ≈ 3,000 mM/sec)', 'Double-check: at [S] = Km (10 mM), v₀ = 1,500 = ½ Vmax → Vmax = 3,000'], th: 'หา Vmax จากจุดอิ่มตัว (หรือ 2 × ค่าที่ [S] = Km) แล้วหารด้วย [E]total' },
-    k2: { h: '② Turnover number (kcat)', b: ['Formula: <b>kcat = Vmax / [E]total</b> (units: sec⁻¹)', 'AC81 E8: 3,000 / 3 = 1,000 sec⁻¹ · AC82 E9: 3,000 / 5 = 600 sec⁻¹'], th: 'สูตรออกสอบซ้ำทุกปี: kcat = Vmax ÷ [E]total (หน่วย sec⁻¹)' },
-    k3: { h: '② Substrate affinity (Km)', b: ['Km = substrate concentration giving ½ Vmax (units: mM)', 'Lower Km = higher affinity for substrate'], th: 'Km ต่ำ = จับ substrate แน่น (affinity สูง) · เช่น Hexokinase vs Glucokinase' },
+    k2: { h: '② Turnover number (kcat)', b: ['Formula: <b>kcat = Vmax / [E]total</b> (units: sec⁻¹)', 'AC81 E8: 3,000 / 3 = 1,000 sec⁻¹', 'AC82 E9: 3,000 / 5 = 600 sec⁻¹'], th: 'สูตรออกสอบซ้ำทุกปี: kcat = Vmax ÷ [E]total (หน่วย sec⁻¹)' },
+    k3: { h: '② Substrate affinity (Km)', b: ['Km = substrate concentration giving ½ Vmax (units: mM)', 'Lower Km = higher affinity for substrate'], th: 'Km ต่ำ = จับ substrate แน่น (affinity สูง)\n- เช่น Hexokinase vs Glucokinase' },
     fast: { h: 'High catalytic turnover', b: ['Fast conversion once enzyme–substrate complex forms'], th: 'เร่งปฏิกิริยาต่อ 1 active site ได้เร็วมาก' },
     slow: { h: 'Moderate catalytic turnover', b: ['Lower kcat per active site; physiological rate still depends on [E]total and Km'], th: 'อัตราต่อ 1 active site ต่ำกว่า แต่ต้องดูคู่กับ Km' },
     hi_aff: { h: 'High substrate affinity (low Km)', b: ['Reaches ½ Vmax even at very low [S] (e.g., hexokinase in muscle/brain)'], th: 'ทำงานได้เต็มที่แม้น้ำตาลต่ำ (Hexokinase)' },
@@ -4675,8 +4739,8 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
         { id: 'pas', k: 'q', x: 80, y: 120, w: 320, h: 60, t: ['② Passive (no ATP): needs protein?'], s: ['simple bilayer vs channel/carrier'] },
         { id: 'act', k: 'q', x: 560, y: 120, w: 320, h: 60, t: ['② Active (uphill): direct ATP?'], s: ['ATPase pump vs coupled Na⁺ gradient'] },
         { id: 'simp', k: 'leaf', x: 16, y: 244, w: 196, h: 86, t: ['Simple diffusion'], s: ['O₂, CO₂, steroids', 'no protein needed'] },
-        { id: 'fac', k: 'leaf', x: 234, y: 244, w: 224, h: 86, t: ['Facilitated diffusion'], s: ['GLUT2 · Na⁺ channel (TTX)', 'CFTR Cl⁻ uniport (Cholera)'] },
-        { id: 'prim', k: 'leaf', x: 486, y: 244, w: 220, h: 86, t: ['Primary active'], s: ['Direct ATP · H⁺/K⁺-ATPase', '(Omeprazole = antiport)'] },
+        { id: 'fac', k: 'leaf', x: 234, y: 244, w: 224, h: 86, t: ['Facilitated diffusion'], s: ['GLUT2, Na⁺ channel (TTX)', 'CFTR Cl⁻ uniport (Cholera)'] },
+        { id: 'prim', k: 'leaf', x: 486, y: 244, w: 220, h: 86, t: ['Primary active'], s: ['Direct ATP', 'H⁺/K⁺-ATPase', '(Omeprazole = antiport)'] },
         { id: 'sec', k: 'leaf', x: 728, y: 244, w: 216, h: 86, t: ['Secondary active'], s: ['Rides Na⁺ gradient', 'SGLT1 symport (ORS)'] }
       ],
       E: [
@@ -4689,11 +4753,11 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
       ]
     },
     txt: {
-      t0: { h: '① Electrochemical gradient check', b: ['Downhill (high → low) = passive (no ATP)', 'Uphill (low → high) = active (requires energy)'], th: 'ดูทิศทางก่อน: ไหลตาม gradient = passive · สวน gradient = active' },
+      t0: { h: '① Electrochemical gradient check', b: ['Downhill (high → low) = passive (no ATP)', 'Uphill (low → high) = active (requires energy)'], th: 'ดูทิศทางก่อน:\n- ไหลตาม gradient = passive\n- สวน gradient = active' },
       pas: { h: '② Passive transport', b: ['Small nonpolar molecules cross bilayer directly', 'Ions and polar glucose need channels or uniport carriers'], th: 'สารมีขั้ว/ไอออนต้องอาศัย channel หรือ carrier (facilitated)' },
-      act: { h: '② Active transport', b: ['Primary = directly hydrolyzes ATP', 'Secondary = borrows Na⁺ gradient built by Na⁺/K⁺-ATPase'], th: 'Primary ใช้ ATP ตรงๆ · Secondary อาศัยแรง Na⁺ ที่ Na⁺/K⁺-ATPase ปั๊มไว้' },
+      act: { h: '② Active transport', b: ['Primary = directly hydrolyzes ATP', 'Secondary = borrows Na⁺ gradient built by Na⁺/K⁺-ATPase'], th: '\n- Primary ใช้ ATP ตรงๆ\n- Secondary อาศัยแรง Na⁺ ที่ Na⁺/K⁺-ATPase ปั๊มไว้' },
       simp: { h: 'Simple diffusion', b: ['O₂, CO₂, N₂, steroid hormones, ethanol — linear rate, no saturation'], th: 'แพร่ผ่านชั้นไขมันโดยตรง ไม่ต้องใช้โปรตีน' },
-      fac: { h: 'Facilitated diffusion', b: ['Channels: voltage-gated Na⁺ (blocked by TTX, AC81 B6) &amp; CFTR Cl⁻ uniport (Cholera, AC82 B7)', 'Carriers: basolateral GLUT2 uniport (AC81 B4 / AC82 B5)'], th: 'TTX ปิด Na⁺ channel · Cholera เปิด CFTR Cl⁻ uniport · GLUT2 ส่งกลูโคสเข้าเลือด' },
+      fac: { h: 'Facilitated diffusion', b: ['Channels: voltage-gated Na⁺ (blocked by TTX, AC81 B6) &amp; CFTR Cl⁻ uniport (Cholera, AC82 B7)', 'Carriers: basolateral GLUT2 uniport (AC81 B4 / AC82 B5)'], th: '\n- TTX ปิด Na⁺ channel\n- Cholera เปิด CFTR Cl⁻ uniport\n- GLUT2 ส่งกลูโคสเข้าเลือด' },
       prim: { h: 'Primary active transport', b: ['Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in) &amp; gastric H⁺/K⁺-ATPase (blocked by omeprazole, AC81 B3)'], th: 'Omeprazole ยับยั้ง H⁺/K⁺-ATPase = primary active antiport' },
       sec: { h: 'Secondary active transport', b: ['Apical intestinal SGLT1 (2 Na⁺ + 1 glucose symport) — basis of Oral Rehydration Salt (ORS)'], th: 'SGLT1 ด้าน apical ดึง Na⁺ พร้อม glucose เข้าเซลล์ (กลไก ORS)' }
     },
@@ -4731,10 +4795,10 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
     def: { name: 'repair', W: 960, H: 410, label: 'DNA damage to repair pathway decision tree',
       N: [
         { id: 'r0', k: 'q', x: 300, y: 12, w: 360, h: 58, t: ['① Single-strand or Double-strand?'], s: ['inspect lesion type on DNA duplex'] },
-        { id: 'ssb', k: 'q', x: 100, y: 122, w: 380, h: 58, t: ['② Single-strand: what kind of lesion?'], s: ['small base change · bulky distortion · mismatch'] },
+        { id: 'ssb', k: 'q', x: 100, y: 122, w: 380, h: 58, t: ['② Single-strand: what kind of lesion?'], s: ['small base change, bulky distortion, mismatch'] },
         { id: 'dsb', k: 'q', x: 580, y: 122, w: 320, h: 58, t: ['② DSB (ionizing rad): cell-cycle phase?'], s: ['is a sister chromatid available?'] },
         { id: 'ber', k: 'leaf', x: 14, y: 248, w: 184, h: 92, t: ['BER'], s: ['Deamination (G→A)', 'Depurination (AP)', 'glycosylase'] },
-        { id: 'ner', k: 'leaf', x: 214, y: 248, w: 176, h: 92, t: ['NER'], s: ['UV pyrimidine', 'dimers · bulky', 'XP defect'] },
+        { id: 'ner', k: 'leaf', x: 214, y: 248, w: 176, h: 92, t: ['NER'], s: ['UV pyrimidine', 'dimers / bulky', 'XP defect'] },
         { id: 'mmr', k: 'leaf', x: 406, y: 248, w: 158, h: 92, t: ['MMR'], s: ['Replication', 'base mismatch', 'Lynch/HNPCC'] },
         { id: 'hr', k: 'leaf', x: 584, y: 248, w: 174, h: 92, t: ['HR (S &amp; G2)'], s: ['Sister chromatid', 'error-free', 'BRCA1/2'] },
         { id: 'nhej', k: 'leaf', x: 774, y: 248, w: 172, h: 92, t: ['NHEJ (G1)'], s: ['No template', 'fast, error-prone', 'indels'] }
@@ -4751,12 +4815,12 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
     },
     txt: {
       r0: { h: '① Lesion severity check', b: ['Intact opposite strand = single-strand repair (BER / NER / MMR)', 'Both backbones broken = double-strand break (HR / NHEJ)'], th: 'แยกก่อนว่าพัง 1 สาย (BER/NER/MMR) หรือขาด 2 สายพร้อมกัน (HR/NHEJ)' },
-      ssb: { h: '② Single-strand lesion types', b: ['Non-bulky single base (deamination, depurination, oxidation) → BER', 'Helix-distorting bulky adduct / UV dimer → NER', 'Post-replication mispair → MMR'], th: 'เบสเดียว = BER · ก้อนใหญ่/UV = NER · ใส่เบสผิดตอนจำลอง = MMR' },
-      dsb: { h: '② Double-strand break (DSB)', b: ['Caused by ionizing radiation (X-rays, γ-rays) or collapsed forks', 'S/G2 has an intact sister chromatid → HR; G1 lacks one → NHEJ'], th: 'รังสีไอออไนซ์ทำให้ขาด 2 สาย → ซ่อมใน S/G2 ใช้ HR · ใน G1 ใช้ NHEJ' },
+      ssb: { h: '② Single-strand lesion types', b: ['Non-bulky single base (deamination, depurination, oxidation) → BER', 'Helix-distorting bulky adduct / UV dimer → NER', 'Post-replication mispair → MMR'], th: '\n- เบสเดียว = BER\n- ก้อนใหญ่/UV = NER\n- ใส่เบสผิดตอนจำลอง = MMR' },
+      dsb: { h: '② Double-strand break (DSB)', b: ['Caused by ionizing radiation (X-rays, γ-rays) or collapsed forks', 'S/G2 has an intact sister chromatid → HR; G1 lacks one → NHEJ'], th: 'รังสีไอออไนซ์ทำให้ขาด 2 สาย → ซ่อม:\n- ใน S/G2 ใช้ HR\n- ใน G1 ใช้ NHEJ' },
       ber: { h: 'Base Excision Repair (BER)', b: ['DNA glycosylase removes damaged base → AP endonuclease cuts backbone → Pol + ligase fill', 'Repairs deamination (G→A, AC81 G6) and depurination AP sites (AC82 G7)'], th: 'ซ่อม deamination (AC81 G6) และ depurination / AP site (AC82 G7)' },
-      ner: { h: 'Nucleotide Excision Repair (NER)', b: ['Excises a short oligonucleotide containing UV-induced pyrimidine dimers', 'Defect causes Xeroderma pigmentosum (extreme UV skin cancer sensitivity)'], th: 'ซ่อม UV pyrimidine dimer · เสียแล้วเกิด Xeroderma pigmentosum' },
-      mmr: { h: 'Mismatch Repair (MMR)', b: ['Fixes base mismatches and small loops missed by Pol 3\'→5\' proofreading', 'Defect causes Lynch syndrome (HNPCC)'], th: 'ซ่อมเบสผิดคู่หลัง replication · เสียแล้วเสี่ยงมะเร็งลำไส้ (Lynch)' },
-      hr: { h: 'Homologous Recombination (HR)', b: ['Uses identical sister chromatid in S and G2 phases → error-free (AC82 G9)', 'Requires BRCA1/2; also drives crossing over in meiosis I (AC81 G8)'], th: 'ใช้ sister chromatid ใน S/G2 (ไม่พลาด) · ออกสอบ AC82 G9' },
+      ner: { h: 'Nucleotide Excision Repair (NER)', b: ['Excises a short oligonucleotide containing UV-induced pyrimidine dimers', 'Defect causes Xeroderma pigmentosum (extreme UV skin cancer sensitivity)'], th: '\n- ซ่อม UV pyrimidine dimer\n- เสียแล้วเกิด Xeroderma pigmentosum' },
+      mmr: { h: 'Mismatch Repair (MMR)', b: ['Fixes base mismatches and small loops missed by Pol 3\'→5\' proofreading', 'Defect causes Lynch syndrome (HNPCC)'], th: '\n- ซ่อมเบสผิดคู่หลัง replication\n- เสียแล้วเสี่ยงมะเร็งลำไส้ (Lynch)' },
+      hr: { h: 'Homologous Recombination (HR)', b: ['Uses identical sister chromatid in S and G2 phases → error-free (AC82 G9)', 'Requires BRCA1/2; also drives crossing over in meiosis I (AC81 G8)'], th: '\n- ใช้ sister chromatid ใน S/G2 (ไม่พลาด)\n- ออกสอบ AC82 G9' },
       nhej: { h: 'Non-Homologous End Joining (NHEJ)', b: ['Direct ligation of broken ends mainly in G1 → fast but error-prone (indels)'], th: 'ต่อปลายตรงๆ ใน G1 เร็วแต่มักเกิด indel' }
     },
     R: {
@@ -4798,9 +4862,9 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
     def: { name: 'sorting', W: 960, H: 420, label: 'Intracellular protein sorting and vesicular trafficking router',
       N: [
         { id: 'cyt', k: 'st', x: 340, y: 12, w: 280, h: 56, t: ['Cytosolic Ribosome'], s: ['reads sorting signal peptide'] },
-        { id: 'gat', k: 'q', x: 24, y: 120, w: 270, h: 62, t: ['① Gated Transport'], s: ['folded cargo · pore/phase', 'Nucleus (NLS) · Peroxisome (PEX)'] },
-        { id: 'tm', k: 'q', x: 345, y: 120, w: 270, h: 62, t: ['② Transmembrane'], s: ['unfolded via translocon', 'Mito (TOM/TIM) · ER (SRP/Sec61)'] },
-        { id: 'ves', k: 'q', x: 666, y: 120, w: 270, h: 62, t: ['③ Vesicular Traffic'], s: ['ER ↔ Golgi ↔ Lysosome / PM', 'COPI · COPII · Clathrin'] },
+        { id: 'gat', k: 'q', x: 24, y: 120, w: 270, h: 62, t: ['① Gated Transport'], s: ['folded cargo via pore/phase', 'Nucleus (NLS), Peroxisome (PEX)'] },
+        { id: 'tm', k: 'q', x: 345, y: 120, w: 270, h: 62, t: ['② Transmembrane'], s: ['unfolded via translocon', 'Mito (TOM/TIM), ER (SRP/Sec61)'] },
+        { id: 'ves', k: 'q', x: 666, y: 120, w: 270, h: 62, t: ['③ Vesicular Traffic'], s: ['ER ↔ Golgi ↔ Lysosome / PM', 'COPI, COPII, Clathrin'] },
         { id: 'pex', k: 'leaf', x: 24, y: 260, w: 220, h: 86, t: ['Peroxisome / Nucleus'], s: ['PEX defect → ↑ VLCFA', 'NLS → importin + Ran'] },
         { id: 'mito', k: 'leaf', x: 266, y: 260, w: 196, h: 86, t: ['Mitochondria'], s: ['Arg/Lys MTS → TOM', 'outer → TIM23 inner'] },
         { id: 'cop2', k: 'leaf', x: 484, y: 260, w: 220, h: 86, t: ['COPII &amp; M6P/COPI'], s: ['COPII: ER→Golgi (procollagen)', 'cis-Golgi M6P → Lysosome'] },
@@ -4824,8 +4888,8 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
       ves: { h: '③ Vesicular transport', b: ['Buds and fuses coated vesicles between ER, Golgi, endosomes, lysosomes, and plasma membrane'], th: 'ขนส่งด้วยถุง vesicle (COPII, COPI, Clathrin) ระหว่าง ER–Golgi–PM' },
       pex: { h: 'Peroxisome (PEX) &amp; Nucleus', b: ['PEX defect → peroxisome fails to import enzymes → VLCFAs accumulate (AC82 P1 = Gated transport)'], th: 'PEX พัง → VLCFA คั่ง = ความผิดปกติของ Gated transport (AC82 P1)' },
       mito: { h: 'Mitochondrial import (TOM)', b: ['Positively charged Arg/Lys-rich amphipathic helix binds outer-membrane TOM complex (AC82 P3)'], th: 'TOM บน outer membrane จับสัญญาณที่มี Arg, Lys บวกสูง (AC82 P3)' },
-      cop2: { h: 'COPII, COPI &amp; M6P', b: ['COPII carries procollagen ER → Golgi (AC81 P4); COPI returns KDEL Golgi → ER; cis-Golgi adds M6P tag (AC82 O5)'], th: 'COPII ขน procollagen ออกจาก ER · cis-Golgi ติด M6P ส่งไป lysosome' },
-      cme: { h: 'Clathrin CME &amp; Retrograde', b: ['PCSK9 inhibitor spares LDLR → increases Clathrin-mediated endocytosis of LDL (AC81 P5)', 'PM → endosome → Golgi = Retrograde transport (AC81 P6)'], th: 'LDL/PCSK9 ใช้ Clathrin-mediated endocytosis · PM→Golgi คือ Retrograde' }
+      cop2: { h: 'COPII, COPI &amp; M6P', b: ['COPII carries procollagen ER → Golgi (AC81 P4); COPI returns KDEL Golgi → ER; cis-Golgi adds M6P tag (AC82 O5)'], th: '\n- COPII ขน procollagen ออกจาก ER\n- cis-Golgi ติด M6P ส่งไป lysosome' },
+      cme: { h: 'Clathrin CME &amp; Retrograde', b: ['PCSK9 inhibitor spares LDLR → increases Clathrin-mediated endocytosis of LDL (AC81 P5)', 'PM → endosome → Golgi = Retrograde transport (AC81 P6)'], th: '\n- LDL/PCSK9 ใช้ Clathrin-mediated endocytosis\n- PM→Golgi คือ Retrograde' }
     },
     R: {
       pex: { b: 'PEX / VLCFA (AC82 P1)', src: 'AC82 draft · Sorting slides p.21–22, 29', dx: ['Peroxisome PEX defect', 'Folded cargo pore', 'Gated transport'], s: [
@@ -4866,8 +4930,8 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
     dxLabel: 'Best technique',
     def: { name: 'moltech', W: 960, H: 420, label: 'Molecular technology method selector flowchart',
       N: [
-        { id: 'm0', k: 'q', x: 310, y: 12, w: 340, h: 56, t: ['① What molecule are you analyzing?'], s: ['DNA · mRNA expression · Protein'] },
-        { id: 'dna', k: 'q', x: 30, y: 120, w: 280, h: 60, t: ['② DNA: mutation, sequence or edit?'], s: ['RFLP · Sanger · NGS · CRISPR'] },
+        { id: 'm0', k: 'q', x: 310, y: 12, w: 340, h: 56, t: ['① What molecule are you analyzing?'], s: ['DNA, mRNA expression, Protein'] },
+        { id: 'dna', k: 'q', x: 30, y: 120, w: 280, h: 60, t: ['② DNA: mutation, sequence or edit?'], s: ['RFLP, Sanger, NGS, CRISPR'] },
         { id: 'rna', k: 'q', x: 340, y: 120, w: 280, h: 60, t: ['② mRNA: how many genes?'], s: ['few targets vs genome-wide'] },
         { id: 'pro', k: 'q', x: 650, y: 120, w: 280, h: 60, t: ['② Protein: separate or screen?'], s: ['charge/size vs 1,000s of samples'] },
         { id: 'rflp', k: 'leaf', x: 14, y: 254, w: 162, h: 90, t: ['PCR-RFLP /', 'CRISPR-Cas9'], s: ['allele cut pattern', 'Cas9 cuts DNA'] },
@@ -4888,14 +4952,14 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
       ]
     },
     txt: {
-      m0: { h: '① Pick the target molecule', b: ['DNA (mutation, sequence, edit) · mRNA (expression level) · Protein (purify or immunoassay)'], th: 'ดูเป้าหมายก่อน: DNA, mRNA หรือ Protein' },
-      dna: { h: '② DNA analysis &amp; editing', b: ['Known mutation cutting site → PCR-RFLP · Sequence → Sanger / PacBio · Edit → CRISPR/Cas9'], th: 'ตรวจ allele = PCR-RFLP · อ่านลำดับ = Sanger/PacBio · ตัดต่อ = CRISPR/Cas9' },
-      rna: { h: '② mRNA expression profiling', b: ['Few genes (e.g., 3 genes) → Real-time RT-PCR · Thousands of genes → Microarray · Blot → Northern'], th: 'ไม่กี่ยีน = RT-qPCR · นับพันยีนพร้อมกัน = Microarray · Blot = Northern' },
-      pro: { h: '② Protein separation &amp; detection', b: ['Charge difference (HbA1c) → Ion exchange · High-throughput screening → ELISA · MW → SDS-PAGE'], th: 'แยกตามประจุ (HbA1c) = Ion exchange · คัดกรองจำนวนมาก = ELISA' },
-      rflp: { h: 'PCR-RFLP &amp; CRISPR/Cas9', b: ['PCR-RFLP detects gain/loss of restriction sites between normal &amp; mutant alleles (AC81/82 T2)', 'Cas9 is the DNA-cleaving scissor guided by gRNA (AC81/82 T11)'], th: 'PCR-RFLP แยก mutant/normal allele · Cas9 เป็นตัวตัด DNA' },
-      seq: { h: 'Sanger &amp; PacBio NGS', b: ['Sanger ddNTP lacks 3\'-OH → chain termination (AC82 T5)', 'PacBio NGS = best combination of long reads + high accuracy (AC81 T6)'], th: 'Sanger ใช้ ddNTP ที่ไม่มี 3\'-OH · PacBio เด่นทั้งยาวและแม่นยำ' },
-      qpcr: { h: 'RT-qPCR &amp; Microarray', b: ['3 target genes in liver → Real-time RT-PCR (AC81 T1)', 'Microarray Cy5 (red = tumor) vs Cy3 (green = normal): red spot = higher in tumor (AC82 T3)'], th: '3 ยีนใช้ RT-qPCR คุ้มสุด · Microarray สีแดง = แสดงออกสูงในมะเร็ง' },
-      iec: { h: 'Ion Exchange Chromatography', b: ['Separates HbA1c from normal Hb by net charge (AC81 T7)', 'Negatively charged beads bind positively charged protein = Cation exchange (AC82 T8)'], th: 'HbA1c แยกด้วยประจุ (IEC) · เม็ดประจุลบจับโปรตีนบวก = Cation exchange' },
+      m0: { h: '① Pick the target molecule', b: ['DNA (mutation, sequence, edit)', 'mRNA (expression level)', 'Protein (purify or immunoassay)'], th: 'ดูเป้าหมายก่อน: DNA, mRNA หรือ Protein' },
+      dna: { h: '② DNA analysis &amp; editing', b: ['Known mutation cutting site → PCR-RFLP', 'Sequence → Sanger / PacBio', 'Edit → CRISPR/Cas9'], th: '\n- ตรวจ allele = PCR-RFLP\n- อ่านลำดับ = Sanger/PacBio\n- ตัดต่อ = CRISPR/Cas9' },
+      rna: { h: '② mRNA expression profiling', b: ['Few genes (e.g., 3 genes) → Real-time RT-PCR', 'Thousands of genes → Microarray', 'Blot → Northern'], th: '\n- ไม่กี่ยีน = RT-qPCR\n- นับพันยีนพร้อมกัน = Microarray\n- Blot = Northern' },
+      pro: { h: '② Protein separation &amp; detection', b: ['Charge difference (HbA1c) → Ion exchange', 'High-throughput screening → ELISA', 'MW → SDS-PAGE'], th: '\n- แยกตามประจุ (HbA1c) = Ion exchange\n- คัดกรองจำนวนมาก = ELISA' },
+      rflp: { h: 'PCR-RFLP &amp; CRISPR/Cas9', b: ['PCR-RFLP detects gain/loss of restriction sites between normal &amp; mutant alleles (AC81/82 T2)', 'Cas9 is the DNA-cleaving scissor guided by gRNA (AC81/82 T11)'], th: '\n- PCR-RFLP แยก mutant/normal allele\n- Cas9 เป็นตัวตัด DNA' },
+      seq: { h: 'Sanger &amp; PacBio NGS', b: ['Sanger ddNTP lacks 3\'-OH → chain termination (AC82 T5)', 'PacBio NGS = best combination of long reads + high accuracy (AC81 T6)'], th: '\n- Sanger ใช้ ddNTP ที่ไม่มี 3\'-OH\n- PacBio เด่นทั้งยาวและแม่นยำ' },
+      qpcr: { h: 'RT-qPCR &amp; Microarray', b: ['3 target genes in liver → Real-time RT-PCR (AC81 T1)', 'Microarray Cy5 (red = tumor) vs Cy3 (green = normal): red spot = higher in tumor (AC82 T3)'], th: '\n- 3 ยีนใช้ RT-qPCR คุ้มสุด\n- Microarray สีแดง = แสดงออกสูงในมะเร็ง' },
+      iec: { h: 'Ion Exchange Chromatography', b: ['Separates HbA1c from normal Hb by net charge (AC81 T7)', 'Negatively charged beads bind positively charged protein = Cation exchange (AC82 T8)'], th: '\n- HbA1c แยกด้วยประจุ (IEC)\n- เม็ดประจุลบจับโปรตีนบวก = Cation exchange' },
       elisa: { h: 'ELISA (High-Throughput)', b: ['96-well quantitative plate screens thousands of HIV samples within hours (AC81 T9)'], th: 'คัดกรอง HIV หลายพันตัวอย่างในไม่กี่ชั่วโมง = ELISA' }
     },
     R: {
@@ -4968,14 +5032,14 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
   function panel(name, st, vs) {
     var D = DEFS[name], steps = st.res ? st.res.steps : [], h = '';
     if (st.res && steps.length && st.step) {
-      h += '<ol class="fx-trail">' + steps.slice(0, st.step).map(function (s, i) { return '<li' + (i === st.step - 1 ? ' class="now"' : '') + '>' + s.why + '</li>'; }).join('') + '</ol>';
+      h += '<ol class="fx-trail">' + steps.slice(0, st.step).map(function (s, i) { return '<li' + (i === st.step - 1 ? ' class="now"' : '') + '>' + CVS.sub(s.why) + '</li>'; }).join('') + '</ol>';
       if (st.step >= steps.length && st.res.dx && st.res.dx.length) {
         h += '<p class="fx-dx"><span>' + (D.dxLabel || 'Result') + '</span>' + st.res.dx.join(' → ') + '</p>';
       }
     }
     var key = st.sel || vs.cur, t = key && D.txt[key];
     if (t) {
-      h += '<div class="fx-explain"><h4>' + t.h + '</h4>' + ul(t.b) + (t.th ? '<p class="fx-th">' + t.th + '</p>' : '') + '</div>';
+      h += '<div class="fx-explain"><h4>' + t.h + '</h4>' + ul(t.b) + (t.th ? '<div class="fx-th">' + CVS.sub(t.th) + '</div>' : '') + '</div>';
     } else if (!st.res) {
       h += '<p class="fx-idle">' + (D.idle || 'Click any box to read what it means, or load a case.') + '</p>';
     }
@@ -5110,7 +5174,7 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
   function renderExplainBullets(it) {
     var bullets = THAI_Q[it.id];
     if (bullets && bullets.length) {
-      return '<ul class="ex-list">' + bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>';
+      return '<ul class="ex-list">' + bullets.map(function (b) { return CVS.li(b); }).join('') + '</ul>';
     }
     return '<p>' + (it.ex || it.ans || '') + '</p>';
   }
@@ -5137,27 +5201,27 @@ window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":11
     if (!n) return '';
     var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
     return '<div class="tnotes"><div class="tn-head">โน้ตผู้สอน &#183; นอกเหนือจากสไลด์</div>' +
-      (n.b && n.b.length ? '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+      (n.b && n.b.length ? '<ul>' + n.b.map(function (x) { return CVS.li(x); }).join('') + '</ul>' : '') +
       (n.d && n.d.length ? '<pre class="tdiag">' + n.d.map(esc).join('\n') + '</pre>' : '') + '</div>';
   }
   function thxHtml(it) {
     var tx = window.THAI_EXPLAIN && window.THAI_EXPLAIN[it.id];
     if (!tx || !tx.length) return '';
-    return '<details class="thx" open><summary><span class="thx-h">Explanation</span><span class="thx-s">ภาษาไทย &#183; ' + tx.length + ' ข้อ</span></summary><ul class="thx-body">' + tx.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></details>';
+    return '<details class="thx" open><summary><span class="thx-h">Explanation</span><span class="thx-s">ภาษาไทย &#183; ' + tx.length + ' ข้อ</span></summary><ul class="thx-body">' + tx.map(function (p) { return CVS.li(p); }).join('') + '</ul></details>';
   }
   function renderC(it) {
     var kp = THAI_CONCEPT[it.id];
-    var kpHtml = kp && kp.length ? '<div class="tpoints"><div class="tp-head">สรุปประเด็นสำคัญ (Key Points)</div><ul>' + kp.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div>' : '';
+    var kpHtml = kp && kp.length ? '<div class="tpoints"><div class="tp-head">สรุปประเด็นสำคัญ (Key Points)</div><ul>' + kp.map(function (b) { return CVS.li(b); }).join('') + '</ul></div>' : '';
     return '<article class="card concept" data-id="' + it.id + '">' + eyebrow(it) + '<h2>' + it.title + '</h2>' + kpHtml + sayBox(sayLine(it.id)) + notesHtml(it) + thxHtml(it) + '<div class="cbody">' + it.html.replace(/<details class="figans">/g, '<details class="figans" open>') + '</div></article>';
   }
   function renderSec(si) {
     var s = S[si], c = counts(s), ts = THAI_SEC[s.id] || {}, sc = SCRIPT.sec[s.id] || {};
-    var u80 = sc.u && sc.u.length ? '<details class="u80"><summary>Understand it: the 80% <span>English summary &#183; ' + sc.u.length + ' points</span></summary><ol>' + sc.u.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>' : '';
+    var u80 = sc.u && sc.u.length ? '<details class="u80"><summary>Understand it: the 80% <span>English summary &#183; ' + sc.u.length + ' points</span></summary><ol>' + sc.u.map(function (x) { return CVS.li(x); }).join('') + '</ol></details>' : '';
     var toc = s.items.filter(function (it) { return it.t === 'c'; }).map(function (it) {
       var pg = pdfPage(it);
       return '<li><span class="tid">' + it.id + '</span>' + it.title + (pg ? '<span class="tpg">p. ' + pg + '</span>' : '') + '</li>';
     }).join('');
-    var trapsHtml = ts.traps && ts.traps.length ? '<div class="traps-box"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' : '';
+    var trapsHtml = ts.traps && ts.traps.length ? '<div class="traps-box"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(function (t) { return CVS.li(t); }).join('') + '</ul></div>' : '';
     return '<article class="card secard"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="chip">' + (si + 1) + ' of ' + S.length + '</span>' + (sc.part ? '<span class="chip core">' + sc.part + ' &#183; ' + sc.time + '</span>' : '') + '<span class="sp"></span>' + pdfBadge(pdfPage({ t: 'sec', si: si })) + '</div>' +
       '<h2>' + s.title + '</h2><p class="lede">' + (ts.big || s.blurb) + '</p>' + sayBox(sc.open, 'เปิด Section &#183; SAY') +
       '<div class="stats"><span><b>' + c.c + '</b>concept cards</span><span><b>' + c.q + '</b>questions</span><span><b>' + c.core + '</b>core, for the video</span></div>' +

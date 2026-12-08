@@ -5,11 +5,13 @@
      '## Heading'        small group label            '! text'   exam trap / past-paper note
      '| a | b |'         table row (first row = head)  '= text'   centered equation
      '@F1' '@F2'         inline figure placement      {{...}}    cloze blank (3–8 per card)
-     '@flow:name'        interactive SVG flowchart    '---'      full-width section below */
+     '@flow:name'        interactive SVG flowchart    '---'      full-width section below 
+     Sub-points: 'Head:\n- point\n- point' in any block or table cell puts each point on its own line under the head.
+     One fact per line: never join separate facts with ' · ' (node check.js rejects it). */
 (function () {
   var C = window.CVS, byId = {};
   C.sections.forEach(function (s) { s.items.forEach(function (it) { byId[it.id] = it; }); });
-  function inl(t) { return C.cloze(String(t)).replace(/(→|↔|⇄)/g, '<span class="lt-ar">$1</span>'); }
+  function inl(t) { return C.sub(C.cloze(String(t)).replace(/(→|↔|⇄)/g, '<span class="lt-ar">$1</span>')); }
   function render(blocks, F, X) {
     var out = [], main = out, below = null, ul = null, tb = null, used = {};
     function flush() {
@@ -24,17 +26,17 @@
       b = b.replace(/<(?![A-Za-z\/!])/g, '&lt;');
       var k = b.slice(0, 2), t = b.slice(2);
       if (k === '- ') { if (tb) flush(); (ul = ul || []).push('<li>' + inl(t) + '</li>'); return; }
-      if (b[0] === '|') { if (ul) flush(); (tb = tb || []).push(b.replace(/^\|\s*|\s*\|\s*$/g, '').split(/\s*\|\s*/)); return; }
+      if (b[0] === '|') { if (ul) flush(); (tb = tb || []).push(b.replace(/^\| *| *\| *$/g, '').split(/ *\| */)); return; }
       flush();
       if (b === '---') { below = []; out = below; return; }
-      if (k === '> ') out.push('<p class="lt-chain">' + inl(t) + '</p>');
+      if (k === '> ') out.push('<div class="lt-chain">' + inl(t) + '</div>');
       else if (b.slice(0, 3) === '## ') out.push('<h4 class="lt-h">' + b.slice(3) + '</h4>');
-      else if (k === '! ') out.push('<p class="lt-trap">' + inl(t) + '</p>');
+      else if (k === '! ') out.push('<div class="lt-trap">' + inl(t) + '</div>');
       else if (k === '= ') out.push('<div class="eqn">' + inl(t) + '</div>');
       else if (/^@F\d+$/.test(b)) { var i = +b.slice(2) - 1; if (!F[i]) throw new Error('no figure ' + b); used[i] = 1; out.push(F[i]); }
       else if (/^@flow:\w+$/.test(b)) out.push('<div class="flowx" data-flow="' + b.slice(6) + '"></div>');
       else if (/^@X\d+$/.test(b)) { var j = +b.slice(2) - 1; if (!X[j]) throw new Error('no flow ' + b); out.push(X[j]); }
-      else out.push('<p class="lt-p">' + inl(b) + '</p>');
+      else out.push('<div class="lt-p">' + inl(b) + '</div>');
     });
     flush();
     var rest = F.filter(function (f, i) { return !used[i]; });
@@ -58,7 +60,7 @@ var S_ = CVS.short;
 S_('M-C1', [
   '| Feature | Prokaryote | Eukaryote |',
   '| DNA | {{circular}} naked (no {{histones}}) | linear chromatin |',
-  '| mRNA | {{polycistronic}} · no introns | monocistronic · 5\' cap + splicing |',
+  '| mRNA | \n- {{polycistronic}}\n- no introns | \n- monocistronic\n- 5\' cap + splicing |',
   '| Expression | {{coupled}} (same compartment) | nucleus then cytosol |',
   '! {{Polyribosomes}} (multiple ribosomes per mRNA) exist in BOTH prokaryotes &amp; eukaryotes'
 ]);
@@ -87,7 +89,8 @@ S_('E-C1', [
   '= pH = pKa + log([A⁻] / [HA])',
   '> pH = pKa → {{50:50}} equal [HA] and [A⁻] (peak buffering within {{pKa ± 1}})',
   '> Glycine (pKa₁ 2.34, pKa₂ 9.60) → {{zwitterion}} (NH₃⁺-CH₂-COO⁻) peaks near pI ≈ {{5.97}}',
-  '- Within a β-sheet: H-bonds · stacking sheets into β-amyloid fibrils: {{hydrophobic}} forces'
+  '- Within a β-sheet: H-bonds',
+  '- Stacking sheets into β-amyloid fibrils: {{hydrophobic}} forces'
 ]);
 S_('E-C2', [
   '> Enzyme → lowers {{activation energy}} (ΔG‡) → speeds rate with unchanged ΔG',
@@ -97,10 +100,11 @@ S_('E-C2', [
   '| 3 {{Hydrolase}} | cleavage with H₂O | arginase (Arg → urea + Orn) |'
 ]);
 S_('E-C3', [
-  '= v₀ = (Vmax [S]) / (Km + [S])   ·   kcat = Vmax / [E]total',
+  '= v₀ = (Vmax [S]) / (Km + [S])',
+  '= kcat = Vmax / [E]total',
   '- {{Km}} = [S] giving ½ Vmax → lower Km means {{higher affinity}}',
   '- {{Turnover number}} (sec⁻¹) = molecules converted per active site per second',
-  '- Bell-shaped pH curve: pepsin ~2 · salivary amylase ~7 · alkaline phosphatase ~9',
+  '- Bell-shaped pH curve:\n- pepsin ~2\n- salivary amylase ~7\n- alkaline phosphatase ~9',
   '---',
   '@flow:kinetics'
 ]);
@@ -120,9 +124,9 @@ S_('E-C5', [
 
 /* ---------- O · Organelle Structure & Functions ---------- */
 S_('O-C1', [
-  '- Double membrane: nucleus &amp; mitochondria · single: ER, Golgi, lysosome, peroxisome · none: nucleolus, ribosome',
+  '- Membranes:\n- double: nucleus &amp; mitochondria\n- single: ER, Golgi, lysosome, peroxisome\n- none: nucleolus, ribosome',
   '- {{Euchromatin}} (loose, active) vs {{heterochromatin}} (dense, silent; e.g., female inactive X {{Barr body}})',
-  '> {{Cholesterol}} buffers bilayer fluidity → low temp: fluidity {{↑}} · high temp: fluidity {{↓}}',
+  '> {{Cholesterol}} buffers bilayer fluidity →\n- low temp: fluidity {{↑}}\n- high temp: fluidity {{↓}}',
   '! Nucleus stores DNA &amp; transcribes mRNA; nucleolus assembles rRNA + ribosomal subunits'
 ]);
 S_('O-C2', [
@@ -134,7 +138,7 @@ S_('O-C2', [
 S_('O-C3', [
   '| Compartment | Primary Functions | Specialized Cell Example |',
   '| {{Rough ER}} | secretory &amp; membrane protein synthesis | antibody-secreting {{plasma cell}} |',
-  '| {{Smooth ER}} | lipid/steroid synthesis · detox · {{Ca²⁺}} depot | muscle {{sarcoplasmic reticulum}} |',
+  '| {{Smooth ER}} | \n- lipid/steroid synthesis\n- detox\n- {{Ca²⁺}} depot | muscle {{sarcoplasmic reticulum}} |',
   '| {{Golgi}} | glycosylation, sulfation, sorting &amp; packaging | amplified in plasma cells |'
 ]);
 S_('O-C4', [
@@ -160,7 +164,7 @@ S_('B-C1', [
 ]);
 S_('B-C2', [
   '- Passive (downhill, no ATP): simple diffusion (O₂, CO₂, steroids) &amp; {{facilitated}} (channels/carriers)',
-  '> {{Primary active}}: direct ATP hydrolysis → Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in) · gastric {{H⁺/K⁺-ATPase}}',
+  '> {{Primary active}}: direct ATP hydrolysis →\n- Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in)\n- gastric {{H⁺/K⁺-ATPase}}',
   '> {{Secondary active}}: rides Na⁺ gradient → {{symport}} (SGLT1) or {{antiport}} (NCX)',
   '! Omeprazole (PPI) blocks the gastric proton pump (direct ATP exchange of H⁺ out for K⁺ in)',
   '---',
@@ -189,14 +193,14 @@ S_('B-C5', [
 S_('K-C1', [
   '| Filament | Subunit | Diameter | Nucleotide | Motors &amp; Strength |',
   '| Microfilaments | {{G-actin}} | 7 nm | ATP | myosin (tension/crawling) |',
-  '| Microtubules | {{α/β-tubulin}} | 25 nm | {{GTP}} | {{kinesin}} (+) &amp; {{dynein}} (−) · compression |',
-  '| Intermediate | keratin, lamins | 10 nm | none | no motors · {{tensile}} rope strength |',
+  '| Microtubules | {{α/β-tubulin}} | 25 nm | {{GTP}} | \n- {{kinesin}} (+) &amp; {{dynein}} (−)\n- compression |',
+  '| Intermediate | keratin, lamins | 10 nm | none | \n- no motors\n- {{tensile}} rope strength |',
   '! ALL molecular motors hydrolyze {{ATP}} (never GTP) to walk along cytoskeletal tracks'
 ]);
 S_('K-C2', [
   '> Nucleated at centrosome ({{MTOC}}, − end) → grow outward (+ end) with {{dynamic instability}}',
   '- Motile cilia/flagella: {{9+2}} axoneme (axonemal {{dynein}} sliding) anchored by 9+0 basal body',
-  '- Drugs: colchicine/vincristine block assembly · {{Taxol}} stabilizes (blocks depolymerization)',
+  '- Drugs:\n- colchicine/vincristine block assembly\n- {{Taxol}} stabilizes (blocks depolymerization)',
   '! Abnormal neuronal MAP {{Tau}} causes microtubule collapse &amp; Alzheimer\'s dementia'
 ]);
 S_('K-C3', [
@@ -233,7 +237,7 @@ S_('S-C3', [
 ]);
 S_('S-C4', [
   '- Second messengers: cAMP, cGMP, Ca²⁺, and membrane {{phosphatidylinositol}} lipids (PIP₂ → IP₃ + DAG; PIP₃)',
-  '> Gq → PLCβ cleaves PIP₂ → {{IP₃}} releases ER Ca²⁺ · {{DAG}} + Ca²⁺ activate {{PKC}}',
+  '> Gq → PLCβ cleaves PIP₂ →\n- {{IP₃}} releases ER Ca²⁺\n- {{DAG}} + Ca²⁺ activate {{PKC}}',
   '> {{Cholera toxin}} → ADP-ribosylates Gsα → blocks GTP hydrolysis → constitutive cAMP ↑↑',
   '! PI\'s core role is cell signaling (not surfactant, fluidity, or energy storage)'
 ]);
@@ -255,7 +259,7 @@ S_('A-C3', [
   '> Endothelial {{selectins}} bind leukocyte sugars → {{loose capture}} &amp; rolling along vessel wall',
   '> Chemokines activate leukocyte {{integrins}} (LFA-1) → bind endothelial ICAM-1 → {{firm adhesion}}',
   '> Firmly arrested leukocyte squeezes between endothelial cells → {{diapedesis}} (extravasation)',
-  '! Exam trap: rolling = selectin · firm arrest (LAD-1: recurrent infections + ↑ WBC) = integrin'
+  '! Exam trap:\n- rolling = selectin\n- firm arrest (LAD-1: recurrent infections + ↑ WBC) = integrin'
 ]);
 S_('A-C4', [
   '- Basal lamina: {{laminin}} (defect → junctional EB) + non-fibrillar {{Type IV}} collagen',
@@ -267,18 +271,20 @@ S_('A-C5', [
   '> {{Ehlers-Danlos}} (Case 2): heterozygous mutation in one α1(III) allele of {{Type III collagen}}',
   '- This fibrillar subtype reinforces blood vessel walls &amp; skin → fragility, easy bruising, hyperelasticity',
   '> {{Homotrimer}} of 3 α1(III) chains → {{dominant-negative}} assembly (each chain ½ normal)',
-  '= Normal trimers = (½)³ = {{1/8 (12.5%)}}   ·   Defective trimers = {{7/8 (87.5%)}}'
+  '= Normal trimers = (½)³ = {{1/8 (12.5%)}}',
+  '= Defective trimers = {{7/8 (87.5%)}}'
 ]);
 
 /* ---------- G · Chromatin, DNA Replication & Repair ---------- */
 S_('G-C1', [
-  '- Human diploid somatic genome: 2n = {{46}} (22 autosome pairs + XX/XY) · Down syndrome (trisomy 21) = {{47}}',
+  '- Human diploid somatic genome: 2n = {{46}} (22 autosome pairs + XX/XY)',
+  '- Down syndrome (trisomy 21) = {{47}}',
   '- Nucleosome core: ~147 bp DNA wrapped around {{histone octamer}} (2 each of H2A, H2B, H3, H4) + H1 linker',
   '- {{Euchromatin}} (loose, transcriptionally active) vs {{heterochromatin}} (dense, blocks transcription factors)',
   '! ~1.5% of the human genome codes for proteins; most is non-coding/repetitive DNA'
 ]);
 S_('G-C2', [
-  '- Semi-conservative synthesis: helicase unwinds · primase lays RNA primer · topoisomerase relieves supercoils',
+  '- Semi-conservative synthesis:\n- helicase unwinds\n- primase lays RNA primer\n- topoisomerase relieves supercoils',
   '- Leading strand (continuous) vs lagging strand ({{Okazaki}} fragments sealed by {{DNA ligase}})',
   '> {{3\'→5\' exonuclease}} = {{proofreading}} (loss → ↑↑ mutation rate)',
   '> {{5\'→3\' exonuclease}} = removes {{RNA primers}} during lagging-strand maturation'
@@ -286,7 +292,8 @@ S_('G-C2', [
 S_('G-C3', [
   '> Lagging-strand terminal RNA primer removed → no upstream 3\'-OH → chromosome ends {{shorten}} each cycle',
   '- {{Telomerase}} (reverse transcriptase with internal RNA template) extends 3\' G-rich TTAGGG repeats',
-  '- Active in germ, stem &amp; cancer cells · inactive in adult somatic cells (e.g., {{fibroblasts}})',
+  '- Active in germ, stem &amp; cancer cells',
+  '- Inactive in adult somatic cells (e.g., {{fibroblasts}})',
   '> Inactive enzyme → progressive {{telomere attrition}} → permanent arrest ({{replicative senescence}})'
 ]);
 S_('G-C4', [
@@ -300,7 +307,7 @@ S_('G-C4', [
 S_('G-C5', [
   '> Ionizing radiation → {{double-strand breaks}} (DSBs) → repaired by two distinct pathways',
   '| Pathway | Cell-Cycle Phase | Template | Fidelity &amp; Key Proteins |',
-  '| {{HR}} | {{S &amp; G2}} | sister chromatid | exact · {{BRCA1/2}} (also meiosis diversity) |',
+  '| {{HR}} | {{S &amp; G2}} | sister chromatid | \n- exact\n- {{BRCA1/2}} (also meiosis diversity) |',
   '| {{NHEJ}} | mainly G1 | none | quick, {{error-prone}} (indels) |',
   '! Meiotic crossing over uses homologous recombination to boost genetic diversity'
 ]);
@@ -310,7 +317,7 @@ S_('R-C1', [
   '- Cis elements (DNA: promoter, enhancer, silencer) vs trans factors (proteins: RNA Pol, transcription factors)',
   '| Feature | Prokaryotes | Eukaryotes |',
   '| RNA Pol | 1 holoenzyme + {{sigma factor}} | Pol I (rRNA), {{Pol II}} (mRNA), Pol III (tRNA) |',
-  '| mRNA | polycistronic · {{coupled}} | monocistronic · {{CTD}} coordinates processing |'
+  '| mRNA | \n- polycistronic\n- {{coupled}} | \n- monocistronic\n- {{CTD}} coordinates processing |'
 ]);
 S_('R-C2', [
   '- {{5\' m⁷G cap}}: blocks 5\' exonucleases, aids export &amp; recruits 40S for {{translation initiation}}',
@@ -320,7 +327,8 @@ S_('R-C2', [
 ]);
 S_('R-C3', [
   '- Genetic code: triplet, degenerate ({{wobble}} at 3rd codon base), non-overlapping, unambiguous',
-  '- Prokaryotes: Shine-Dalgarno + {{fMet}} · Eukaryotes: 5\' cap scanning → {{Kozak}} sequence recognizes start {{AUG}}',
+  '- Prokaryotes: Shine-Dalgarno + {{fMet}}',
+  '- Eukaryotes: 5\' cap scanning → {{Kozak}} sequence recognizes start {{AUG}}',
   '> {{Aminoacyl-tRNA synthetase}} guarantees fidelity — ribosome only checks codon–anticodon pairing',
   '! Mischarged tRNA is NOT rejected by the ribosome → inserts the {{wrong amino acid}}'
 ]);
@@ -332,15 +340,16 @@ S_('R-C4', [
 ]);
 S_('R-C5', [
   '- Thalassemia = {{quantitative}} (↓ globin synthesis) vs {{hemoglobinopathy}} = {{qualitative}} (e.g., HbE)',
-  '- α-globin = {{4 copies}} on chr 16 (αα/αα) · β-globin = {{2 copies}} on chr 11',
-  '> Gap-PCR (2.5 min extension, max ~2.5 kb): normal αα = {{1,800 bp}} · −α³·⁷ = {{2,022 bp}} (~2 kb) · −α⁴·² = 1,628 bp (~1.7 kb)',
-  '! Gel Lanes: L1 = −α³·⁷/−α⁴·² · L2 = −α³·⁷/αα · L3 = normal · L4 (2 kb only) = husband {{−α³·⁷/−α³·⁷}}'
+  '- α-globin = {{4 copies}} on chr 16 (αα/αα)',
+  '- β-globin = {{2 copies}} on chr 11',
+  '> Gap-PCR (2.5 min extension, max ~2.5 kb):\n- normal αα = {{1,800 bp}}\n- −α³·⁷ = {{2,022 bp}} (~2 kb)\n- −α⁴·² = 1,628 bp (~1.7 kb)',
+  '! Gel Lanes:\n- L1 = −α³·⁷/−α⁴·²\n- L2 = −α³·⁷/αα\n- L3 = normal\n- L4 (2 kb only) = husband {{−α³·⁷/−α³·⁷}}'
 ]);
 
 /* ---------- C · Control of Gene Expression ---------- */
 S_('C-C1', [
   '> No lactose → active {{lac repressor}} binds operator → blocks transcription (negative control)',
-  '> Lactose present → allolactose removes repressor · low glucose → ↑ {{adenylate cyclase}} → ↑ cAMP → {{CAP-cAMP}} boosts Pol',
+  '> \n- Lactose present → allolactose removes repressor\n- Low glucose → ↑ {{adenylate cyclase}} → ↑ cAMP → {{CAP-cAMP}} boosts Pol',
   '> High glucose + lactose → ↓ cAMP → {{catabolite repression}} keeps lacZ (β-galactosidase) minimal',
   '! Broth A (Glu + Lac) vs Broth C (Lac only): repressor is OFF in BOTH; difference is low cAMP in A'
 ]);
@@ -380,10 +389,10 @@ S_('P-C3', [
   '| Vesicle Coat | Route | Key Cargo / Defect |',
   '| {{COPII}} | ER → cis-Golgi ({{anterograde}}) | defect traps {{procollagen}} inside ER |',
   '| {{COPI}} | Golgi → ER (retrograde) | retrieves KDEL-tagged ER residents |',
-  '| {{Clathrin}} | TGN → endosome/lysosome &amp; PM → endosome | M6P receptors · LDL uptake |'
+  '| {{Clathrin}} | TGN → endosome/lysosome &amp; PM → endosome | \n- M6P receptors\n- LDL uptake |'
 ]);
 S_('P-C4', [
-  '> LDL binds LDLR → {{clathrin-mediated}} endocytosis (CME) · {{PCSK9}} targets LDLR to lysosomes',
+  '> \n- LDL binds LDLR → {{clathrin-mediated}} endocytosis (CME)\n- {{PCSK9}} targets LDLR to lysosomes',
   '> Blocking this protease → spares LDLR → more LDLR recycles → ↑ LDL clearance via CME',
   '- Clathrin-independent uptake: {{FEME}} (fast endophilin) &amp; {{CLIC/GEEC}} (GPI-anchored cargo)',
   '> {{Retrograde}} pathway: PM → early endosome → Golgi → ER (hijacked by Shiga/cholera toxins)'
@@ -397,7 +406,8 @@ S_('P-C5', [
 
 /* ---------- Y · Cell Cycle, Checkpoints & Cell Death ---------- */
 S_('Y-C1', [
-  '- Interphase: G1 (growth) → S (DNA replication) → G2 (prep) · {{G0}} = quiescent exit (permanent in {{neurons}})',
+  '- Interphase: G1 (growth) → S (DNA replication) → G2 (prep)',
+  '- {{G0}} = quiescent exit (permanent in {{neurons}})',
   '> Chemotherapy hits actively cycling cells (marrow precursors), largely sparing non-dividing G0 nerve cells',
   '- Mitosis: Prophase → {{Prometaphase}} (envelope breaks, {{kinetochores}} attach) → Metaphase → Anaphase → Telophase',
   '! Metaphase aligns chromosomes at the equator; earlier migration occurs right after envelope breakdown'
@@ -423,7 +433,7 @@ S_('Y-C4', [
 ]);
 S_('Y-C5', [
   '| Feature | Apoptosis (programmed) | Necrosis (accidental) |',
-  '| Morphology &amp; Tissue | shrinkage · intact membrane · {{no inflammation}} | {{swelling}} · rupture · {{inflammation}} |',
+  '| Morphology &amp; Tissue | \n- shrinkage\n- intact membrane\n- {{no inflammation}} | \n- {{swelling}}\n- rupture\n- {{inflammation}} |',
   '> Extrinsic pathway: FasL → {{Fas}} + FADD + procaspase-8 = {{DISC}}',
   '> Intrinsic pathway: cyt c + Apaf-1 + procaspase-9 = {{apoptosome}} (note: struck out in MDCU82 TOC)'
 ]);
@@ -436,15 +446,16 @@ S_('T-C1', [
   '- Multiplex PCR: multiple primer pairs in one tube (e.g., α-thalassemia gap-PCR)'
 ]);
 S_('T-C2', [
-  '- Blots (SNoW DRoP): Southern = DNA · {{Northern}} = mRNA · Western = protein',
+  '- Blots (SNoW DRoP):\n- Southern = DNA\n- {{Northern}} = mRNA\n- Western = protein',
   '- Two-color {{microarray}}: Cy5 (red = tumor) vs Cy3 (green = normal) → red spot = {{↑ in tumor}}',
   '> {{Sanger}} sequencing: {{ddNTPs}} lack a {{3\'-OH}} → terminate elongation → read base by size',
-  '- NGS: Illumina (short, accurate) · {{PacBio}} ({{long + ultra-accurate}}) · Nanopore (ultra-long, homopolymer errors)'
+  '- NGS:\n- Illumina (short, accurate)\n- {{PacBio}} ({{long + ultra-accurate}})\n- Nanopore (ultra-long, homopolymer errors)'
 ]);
 S_('T-C3', [
-  '- Chromatography: size-exclusion (large elutes first) · affinity (ligand) · {{ion exchange}} (separates {{HbA1c}} vs HbA)',
+  '- Chromatography:\n- size-exclusion (large elutes first)\n- affinity (ligand)\n- {{ion exchange}} (separates {{HbA1c}} vs HbA)',
   '- {{Cation exchange}}: negatively charged beads bind {{positively charged}} proteins',
-  '- {{SDS-PAGE}} sorts denatured proteins purely by MW · IEF separates by isoelectric point (pI)',
+  '- {{SDS-PAGE}} sorts denatured proteins purely by MW',
+  '- IEF separates by isoelectric point (pI)',
   '- {{ELISA}} (96-well plate): rapid, quantitative, high-throughput screening (e.g., thousands of HIV samples)',
   '---',
   '@flow:moltech'

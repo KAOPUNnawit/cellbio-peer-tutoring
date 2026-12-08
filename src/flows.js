@@ -6,7 +6,7 @@
   var F = window.FLOWS = {};
   var ST = {}, DEFS = {}, ROUTES = {};
   function r1(x) { return Math.round(x * 10) / 10; }
-  function ul(a) { return '<ul>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function ul(a) { return '<ul>' + a.map(function (x) { return CVS.li(x); }).join('') + '</ul>'; }
 
   /* ---------- SVG drawing ---------- */
   function wrapText(x, y, lines, cls, lh) {
@@ -99,8 +99,8 @@
   }
   var KIN_TXT = {
     k1: { h: '① Read Vmax &amp; [E]total', b: ['Look at saturating [S] (e.g., 1,000 mM → 2,970 ≈ 3,000 mM/sec)', 'Double-check: at [S] = Km (10 mM), v₀ = 1,500 = ½ Vmax → Vmax = 3,000'], th: 'หา Vmax จากจุดอิ่มตัว (หรือ 2 × ค่าที่ [S] = Km) แล้วหารด้วย [E]total' },
-    k2: { h: '② Turnover number (kcat)', b: ['Formula: <b>kcat = Vmax / [E]total</b> (units: sec⁻¹)', 'AC81 E8: 3,000 / 3 = 1,000 sec⁻¹ · AC82 E9: 3,000 / 5 = 600 sec⁻¹'], th: 'สูตรออกสอบซ้ำทุกปี: kcat = Vmax ÷ [E]total (หน่วย sec⁻¹)' },
-    k3: { h: '② Substrate affinity (Km)', b: ['Km = substrate concentration giving ½ Vmax (units: mM)', 'Lower Km = higher affinity for substrate'], th: 'Km ต่ำ = จับ substrate แน่น (affinity สูง) · เช่น Hexokinase vs Glucokinase' },
+    k2: { h: '② Turnover number (kcat)', b: ['Formula: <b>kcat = Vmax / [E]total</b> (units: sec⁻¹)', 'AC81 E8: 3,000 / 3 = 1,000 sec⁻¹', 'AC82 E9: 3,000 / 5 = 600 sec⁻¹'], th: 'สูตรออกสอบซ้ำทุกปี: kcat = Vmax ÷ [E]total (หน่วย sec⁻¹)' },
+    k3: { h: '② Substrate affinity (Km)', b: ['Km = substrate concentration giving ½ Vmax (units: mM)', 'Lower Km = higher affinity for substrate'], th: 'Km ต่ำ = จับ substrate แน่น (affinity สูง)\n- เช่น Hexokinase vs Glucokinase' },
     fast: { h: 'High catalytic turnover', b: ['Fast conversion once enzyme–substrate complex forms'], th: 'เร่งปฏิกิริยาต่อ 1 active site ได้เร็วมาก' },
     slow: { h: 'Moderate catalytic turnover', b: ['Lower kcat per active site; physiological rate still depends on [E]total and Km'], th: 'อัตราต่อ 1 active site ต่ำกว่า แต่ต้องดูคู่กับ Km' },
     hi_aff: { h: 'High substrate affinity (low Km)', b: ['Reaches ½ Vmax even at very low [S] (e.g., hexokinase in muscle/brain)'], th: 'ทำงานได้เต็มที่แม้น้ำตาลต่ำ (Hexokinase)' },
@@ -127,8 +127,8 @@
         { id: 'pas', k: 'q', x: 80, y: 120, w: 320, h: 60, t: ['② Passive (no ATP): needs protein?'], s: ['simple bilayer vs channel/carrier'] },
         { id: 'act', k: 'q', x: 560, y: 120, w: 320, h: 60, t: ['② Active (uphill): direct ATP?'], s: ['ATPase pump vs coupled Na⁺ gradient'] },
         { id: 'simp', k: 'leaf', x: 16, y: 244, w: 196, h: 86, t: ['Simple diffusion'], s: ['O₂, CO₂, steroids', 'no protein needed'] },
-        { id: 'fac', k: 'leaf', x: 234, y: 244, w: 224, h: 86, t: ['Facilitated diffusion'], s: ['GLUT2 · Na⁺ channel (TTX)', 'CFTR Cl⁻ uniport (Cholera)'] },
-        { id: 'prim', k: 'leaf', x: 486, y: 244, w: 220, h: 86, t: ['Primary active'], s: ['Direct ATP · H⁺/K⁺-ATPase', '(Omeprazole = antiport)'] },
+        { id: 'fac', k: 'leaf', x: 234, y: 244, w: 224, h: 86, t: ['Facilitated diffusion'], s: ['GLUT2, Na⁺ channel (TTX)', 'CFTR Cl⁻ uniport (Cholera)'] },
+        { id: 'prim', k: 'leaf', x: 486, y: 244, w: 220, h: 86, t: ['Primary active'], s: ['Direct ATP', 'H⁺/K⁺-ATPase', '(Omeprazole = antiport)'] },
         { id: 'sec', k: 'leaf', x: 728, y: 244, w: 216, h: 86, t: ['Secondary active'], s: ['Rides Na⁺ gradient', 'SGLT1 symport (ORS)'] }
       ],
       E: [
@@ -141,11 +141,11 @@
       ]
     },
     txt: {
-      t0: { h: '① Electrochemical gradient check', b: ['Downhill (high → low) = passive (no ATP)', 'Uphill (low → high) = active (requires energy)'], th: 'ดูทิศทางก่อน: ไหลตาม gradient = passive · สวน gradient = active' },
+      t0: { h: '① Electrochemical gradient check', b: ['Downhill (high → low) = passive (no ATP)', 'Uphill (low → high) = active (requires energy)'], th: 'ดูทิศทางก่อน:\n- ไหลตาม gradient = passive\n- สวน gradient = active' },
       pas: { h: '② Passive transport', b: ['Small nonpolar molecules cross bilayer directly', 'Ions and polar glucose need channels or uniport carriers'], th: 'สารมีขั้ว/ไอออนต้องอาศัย channel หรือ carrier (facilitated)' },
-      act: { h: '② Active transport', b: ['Primary = directly hydrolyzes ATP', 'Secondary = borrows Na⁺ gradient built by Na⁺/K⁺-ATPase'], th: 'Primary ใช้ ATP ตรงๆ · Secondary อาศัยแรง Na⁺ ที่ Na⁺/K⁺-ATPase ปั๊มไว้' },
+      act: { h: '② Active transport', b: ['Primary = directly hydrolyzes ATP', 'Secondary = borrows Na⁺ gradient built by Na⁺/K⁺-ATPase'], th: '\n- Primary ใช้ ATP ตรงๆ\n- Secondary อาศัยแรง Na⁺ ที่ Na⁺/K⁺-ATPase ปั๊มไว้' },
       simp: { h: 'Simple diffusion', b: ['O₂, CO₂, N₂, steroid hormones, ethanol — linear rate, no saturation'], th: 'แพร่ผ่านชั้นไขมันโดยตรง ไม่ต้องใช้โปรตีน' },
-      fac: { h: 'Facilitated diffusion', b: ['Channels: voltage-gated Na⁺ (blocked by TTX, AC81 B6) &amp; CFTR Cl⁻ uniport (Cholera, AC82 B7)', 'Carriers: basolateral GLUT2 uniport (AC81 B4 / AC82 B5)'], th: 'TTX ปิด Na⁺ channel · Cholera เปิด CFTR Cl⁻ uniport · GLUT2 ส่งกลูโคสเข้าเลือด' },
+      fac: { h: 'Facilitated diffusion', b: ['Channels: voltage-gated Na⁺ (blocked by TTX, AC81 B6) &amp; CFTR Cl⁻ uniport (Cholera, AC82 B7)', 'Carriers: basolateral GLUT2 uniport (AC81 B4 / AC82 B5)'], th: '\n- TTX ปิด Na⁺ channel\n- Cholera เปิด CFTR Cl⁻ uniport\n- GLUT2 ส่งกลูโคสเข้าเลือด' },
       prim: { h: 'Primary active transport', b: ['Na⁺/K⁺-ATPase (3 Na⁺ out / 2 K⁺ in) &amp; gastric H⁺/K⁺-ATPase (blocked by omeprazole, AC81 B3)'], th: 'Omeprazole ยับยั้ง H⁺/K⁺-ATPase = primary active antiport' },
       sec: { h: 'Secondary active transport', b: ['Apical intestinal SGLT1 (2 Na⁺ + 1 glucose symport) — basis of Oral Rehydration Salt (ORS)'], th: 'SGLT1 ด้าน apical ดึง Na⁺ พร้อม glucose เข้าเซลล์ (กลไก ORS)' }
     },
@@ -183,10 +183,10 @@
     def: { name: 'repair', W: 960, H: 410, label: 'DNA damage to repair pathway decision tree',
       N: [
         { id: 'r0', k: 'q', x: 300, y: 12, w: 360, h: 58, t: ['① Single-strand or Double-strand?'], s: ['inspect lesion type on DNA duplex'] },
-        { id: 'ssb', k: 'q', x: 100, y: 122, w: 380, h: 58, t: ['② Single-strand: what kind of lesion?'], s: ['small base change · bulky distortion · mismatch'] },
+        { id: 'ssb', k: 'q', x: 100, y: 122, w: 380, h: 58, t: ['② Single-strand: what kind of lesion?'], s: ['small base change, bulky distortion, mismatch'] },
         { id: 'dsb', k: 'q', x: 580, y: 122, w: 320, h: 58, t: ['② DSB (ionizing rad): cell-cycle phase?'], s: ['is a sister chromatid available?'] },
         { id: 'ber', k: 'leaf', x: 14, y: 248, w: 184, h: 92, t: ['BER'], s: ['Deamination (G→A)', 'Depurination (AP)', 'glycosylase'] },
-        { id: 'ner', k: 'leaf', x: 214, y: 248, w: 176, h: 92, t: ['NER'], s: ['UV pyrimidine', 'dimers · bulky', 'XP defect'] },
+        { id: 'ner', k: 'leaf', x: 214, y: 248, w: 176, h: 92, t: ['NER'], s: ['UV pyrimidine', 'dimers / bulky', 'XP defect'] },
         { id: 'mmr', k: 'leaf', x: 406, y: 248, w: 158, h: 92, t: ['MMR'], s: ['Replication', 'base mismatch', 'Lynch/HNPCC'] },
         { id: 'hr', k: 'leaf', x: 584, y: 248, w: 174, h: 92, t: ['HR (S &amp; G2)'], s: ['Sister chromatid', 'error-free', 'BRCA1/2'] },
         { id: 'nhej', k: 'leaf', x: 774, y: 248, w: 172, h: 92, t: ['NHEJ (G1)'], s: ['No template', 'fast, error-prone', 'indels'] }
@@ -203,12 +203,12 @@
     },
     txt: {
       r0: { h: '① Lesion severity check', b: ['Intact opposite strand = single-strand repair (BER / NER / MMR)', 'Both backbones broken = double-strand break (HR / NHEJ)'], th: 'แยกก่อนว่าพัง 1 สาย (BER/NER/MMR) หรือขาด 2 สายพร้อมกัน (HR/NHEJ)' },
-      ssb: { h: '② Single-strand lesion types', b: ['Non-bulky single base (deamination, depurination, oxidation) → BER', 'Helix-distorting bulky adduct / UV dimer → NER', 'Post-replication mispair → MMR'], th: 'เบสเดียว = BER · ก้อนใหญ่/UV = NER · ใส่เบสผิดตอนจำลอง = MMR' },
-      dsb: { h: '② Double-strand break (DSB)', b: ['Caused by ionizing radiation (X-rays, γ-rays) or collapsed forks', 'S/G2 has an intact sister chromatid → HR; G1 lacks one → NHEJ'], th: 'รังสีไอออไนซ์ทำให้ขาด 2 สาย → ซ่อมใน S/G2 ใช้ HR · ใน G1 ใช้ NHEJ' },
+      ssb: { h: '② Single-strand lesion types', b: ['Non-bulky single base (deamination, depurination, oxidation) → BER', 'Helix-distorting bulky adduct / UV dimer → NER', 'Post-replication mispair → MMR'], th: '\n- เบสเดียว = BER\n- ก้อนใหญ่/UV = NER\n- ใส่เบสผิดตอนจำลอง = MMR' },
+      dsb: { h: '② Double-strand break (DSB)', b: ['Caused by ionizing radiation (X-rays, γ-rays) or collapsed forks', 'S/G2 has an intact sister chromatid → HR; G1 lacks one → NHEJ'], th: 'รังสีไอออไนซ์ทำให้ขาด 2 สาย → ซ่อม:\n- ใน S/G2 ใช้ HR\n- ใน G1 ใช้ NHEJ' },
       ber: { h: 'Base Excision Repair (BER)', b: ['DNA glycosylase removes damaged base → AP endonuclease cuts backbone → Pol + ligase fill', 'Repairs deamination (G→A, AC81 G6) and depurination AP sites (AC82 G7)'], th: 'ซ่อม deamination (AC81 G6) และ depurination / AP site (AC82 G7)' },
-      ner: { h: 'Nucleotide Excision Repair (NER)', b: ['Excises a short oligonucleotide containing UV-induced pyrimidine dimers', 'Defect causes Xeroderma pigmentosum (extreme UV skin cancer sensitivity)'], th: 'ซ่อม UV pyrimidine dimer · เสียแล้วเกิด Xeroderma pigmentosum' },
-      mmr: { h: 'Mismatch Repair (MMR)', b: ['Fixes base mismatches and small loops missed by Pol 3\'→5\' proofreading', 'Defect causes Lynch syndrome (HNPCC)'], th: 'ซ่อมเบสผิดคู่หลัง replication · เสียแล้วเสี่ยงมะเร็งลำไส้ (Lynch)' },
-      hr: { h: 'Homologous Recombination (HR)', b: ['Uses identical sister chromatid in S and G2 phases → error-free (AC82 G9)', 'Requires BRCA1/2; also drives crossing over in meiosis I (AC81 G8)'], th: 'ใช้ sister chromatid ใน S/G2 (ไม่พลาด) · ออกสอบ AC82 G9' },
+      ner: { h: 'Nucleotide Excision Repair (NER)', b: ['Excises a short oligonucleotide containing UV-induced pyrimidine dimers', 'Defect causes Xeroderma pigmentosum (extreme UV skin cancer sensitivity)'], th: '\n- ซ่อม UV pyrimidine dimer\n- เสียแล้วเกิด Xeroderma pigmentosum' },
+      mmr: { h: 'Mismatch Repair (MMR)', b: ['Fixes base mismatches and small loops missed by Pol 3\'→5\' proofreading', 'Defect causes Lynch syndrome (HNPCC)'], th: '\n- ซ่อมเบสผิดคู่หลัง replication\n- เสียแล้วเสี่ยงมะเร็งลำไส้ (Lynch)' },
+      hr: { h: 'Homologous Recombination (HR)', b: ['Uses identical sister chromatid in S and G2 phases → error-free (AC82 G9)', 'Requires BRCA1/2; also drives crossing over in meiosis I (AC81 G8)'], th: '\n- ใช้ sister chromatid ใน S/G2 (ไม่พลาด)\n- ออกสอบ AC82 G9' },
       nhej: { h: 'Non-Homologous End Joining (NHEJ)', b: ['Direct ligation of broken ends mainly in G1 → fast but error-prone (indels)'], th: 'ต่อปลายตรงๆ ใน G1 เร็วแต่มักเกิด indel' }
     },
     R: {
@@ -250,9 +250,9 @@
     def: { name: 'sorting', W: 960, H: 420, label: 'Intracellular protein sorting and vesicular trafficking router',
       N: [
         { id: 'cyt', k: 'st', x: 340, y: 12, w: 280, h: 56, t: ['Cytosolic Ribosome'], s: ['reads sorting signal peptide'] },
-        { id: 'gat', k: 'q', x: 24, y: 120, w: 270, h: 62, t: ['① Gated Transport'], s: ['folded cargo · pore/phase', 'Nucleus (NLS) · Peroxisome (PEX)'] },
-        { id: 'tm', k: 'q', x: 345, y: 120, w: 270, h: 62, t: ['② Transmembrane'], s: ['unfolded via translocon', 'Mito (TOM/TIM) · ER (SRP/Sec61)'] },
-        { id: 'ves', k: 'q', x: 666, y: 120, w: 270, h: 62, t: ['③ Vesicular Traffic'], s: ['ER ↔ Golgi ↔ Lysosome / PM', 'COPI · COPII · Clathrin'] },
+        { id: 'gat', k: 'q', x: 24, y: 120, w: 270, h: 62, t: ['① Gated Transport'], s: ['folded cargo via pore/phase', 'Nucleus (NLS), Peroxisome (PEX)'] },
+        { id: 'tm', k: 'q', x: 345, y: 120, w: 270, h: 62, t: ['② Transmembrane'], s: ['unfolded via translocon', 'Mito (TOM/TIM), ER (SRP/Sec61)'] },
+        { id: 'ves', k: 'q', x: 666, y: 120, w: 270, h: 62, t: ['③ Vesicular Traffic'], s: ['ER ↔ Golgi ↔ Lysosome / PM', 'COPI, COPII, Clathrin'] },
         { id: 'pex', k: 'leaf', x: 24, y: 260, w: 220, h: 86, t: ['Peroxisome / Nucleus'], s: ['PEX defect → ↑ VLCFA', 'NLS → importin + Ran'] },
         { id: 'mito', k: 'leaf', x: 266, y: 260, w: 196, h: 86, t: ['Mitochondria'], s: ['Arg/Lys MTS → TOM', 'outer → TIM23 inner'] },
         { id: 'cop2', k: 'leaf', x: 484, y: 260, w: 220, h: 86, t: ['COPII &amp; M6P/COPI'], s: ['COPII: ER→Golgi (procollagen)', 'cis-Golgi M6P → Lysosome'] },
@@ -276,8 +276,8 @@
       ves: { h: '③ Vesicular transport', b: ['Buds and fuses coated vesicles between ER, Golgi, endosomes, lysosomes, and plasma membrane'], th: 'ขนส่งด้วยถุง vesicle (COPII, COPI, Clathrin) ระหว่าง ER–Golgi–PM' },
       pex: { h: 'Peroxisome (PEX) &amp; Nucleus', b: ['PEX defect → peroxisome fails to import enzymes → VLCFAs accumulate (AC82 P1 = Gated transport)'], th: 'PEX พัง → VLCFA คั่ง = ความผิดปกติของ Gated transport (AC82 P1)' },
       mito: { h: 'Mitochondrial import (TOM)', b: ['Positively charged Arg/Lys-rich amphipathic helix binds outer-membrane TOM complex (AC82 P3)'], th: 'TOM บน outer membrane จับสัญญาณที่มี Arg, Lys บวกสูง (AC82 P3)' },
-      cop2: { h: 'COPII, COPI &amp; M6P', b: ['COPII carries procollagen ER → Golgi (AC81 P4); COPI returns KDEL Golgi → ER; cis-Golgi adds M6P tag (AC82 O5)'], th: 'COPII ขน procollagen ออกจาก ER · cis-Golgi ติด M6P ส่งไป lysosome' },
-      cme: { h: 'Clathrin CME &amp; Retrograde', b: ['PCSK9 inhibitor spares LDLR → increases Clathrin-mediated endocytosis of LDL (AC81 P5)', 'PM → endosome → Golgi = Retrograde transport (AC81 P6)'], th: 'LDL/PCSK9 ใช้ Clathrin-mediated endocytosis · PM→Golgi คือ Retrograde' }
+      cop2: { h: 'COPII, COPI &amp; M6P', b: ['COPII carries procollagen ER → Golgi (AC81 P4); COPI returns KDEL Golgi → ER; cis-Golgi adds M6P tag (AC82 O5)'], th: '\n- COPII ขน procollagen ออกจาก ER\n- cis-Golgi ติด M6P ส่งไป lysosome' },
+      cme: { h: 'Clathrin CME &amp; Retrograde', b: ['PCSK9 inhibitor spares LDLR → increases Clathrin-mediated endocytosis of LDL (AC81 P5)', 'PM → endosome → Golgi = Retrograde transport (AC81 P6)'], th: '\n- LDL/PCSK9 ใช้ Clathrin-mediated endocytosis\n- PM→Golgi คือ Retrograde' }
     },
     R: {
       pex: { b: 'PEX / VLCFA (AC82 P1)', src: 'AC82 draft · Sorting slides p.21–22, 29', dx: ['Peroxisome PEX defect', 'Folded cargo pore', 'Gated transport'], s: [
@@ -318,8 +318,8 @@
     dxLabel: 'Best technique',
     def: { name: 'moltech', W: 960, H: 420, label: 'Molecular technology method selector flowchart',
       N: [
-        { id: 'm0', k: 'q', x: 310, y: 12, w: 340, h: 56, t: ['① What molecule are you analyzing?'], s: ['DNA · mRNA expression · Protein'] },
-        { id: 'dna', k: 'q', x: 30, y: 120, w: 280, h: 60, t: ['② DNA: mutation, sequence or edit?'], s: ['RFLP · Sanger · NGS · CRISPR'] },
+        { id: 'm0', k: 'q', x: 310, y: 12, w: 340, h: 56, t: ['① What molecule are you analyzing?'], s: ['DNA, mRNA expression, Protein'] },
+        { id: 'dna', k: 'q', x: 30, y: 120, w: 280, h: 60, t: ['② DNA: mutation, sequence or edit?'], s: ['RFLP, Sanger, NGS, CRISPR'] },
         { id: 'rna', k: 'q', x: 340, y: 120, w: 280, h: 60, t: ['② mRNA: how many genes?'], s: ['few targets vs genome-wide'] },
         { id: 'pro', k: 'q', x: 650, y: 120, w: 280, h: 60, t: ['② Protein: separate or screen?'], s: ['charge/size vs 1,000s of samples'] },
         { id: 'rflp', k: 'leaf', x: 14, y: 254, w: 162, h: 90, t: ['PCR-RFLP /', 'CRISPR-Cas9'], s: ['allele cut pattern', 'Cas9 cuts DNA'] },
@@ -340,14 +340,14 @@
       ]
     },
     txt: {
-      m0: { h: '① Pick the target molecule', b: ['DNA (mutation, sequence, edit) · mRNA (expression level) · Protein (purify or immunoassay)'], th: 'ดูเป้าหมายก่อน: DNA, mRNA หรือ Protein' },
-      dna: { h: '② DNA analysis &amp; editing', b: ['Known mutation cutting site → PCR-RFLP · Sequence → Sanger / PacBio · Edit → CRISPR/Cas9'], th: 'ตรวจ allele = PCR-RFLP · อ่านลำดับ = Sanger/PacBio · ตัดต่อ = CRISPR/Cas9' },
-      rna: { h: '② mRNA expression profiling', b: ['Few genes (e.g., 3 genes) → Real-time RT-PCR · Thousands of genes → Microarray · Blot → Northern'], th: 'ไม่กี่ยีน = RT-qPCR · นับพันยีนพร้อมกัน = Microarray · Blot = Northern' },
-      pro: { h: '② Protein separation &amp; detection', b: ['Charge difference (HbA1c) → Ion exchange · High-throughput screening → ELISA · MW → SDS-PAGE'], th: 'แยกตามประจุ (HbA1c) = Ion exchange · คัดกรองจำนวนมาก = ELISA' },
-      rflp: { h: 'PCR-RFLP &amp; CRISPR/Cas9', b: ['PCR-RFLP detects gain/loss of restriction sites between normal &amp; mutant alleles (AC81/82 T2)', 'Cas9 is the DNA-cleaving scissor guided by gRNA (AC81/82 T11)'], th: 'PCR-RFLP แยก mutant/normal allele · Cas9 เป็นตัวตัด DNA' },
-      seq: { h: 'Sanger &amp; PacBio NGS', b: ['Sanger ddNTP lacks 3\'-OH → chain termination (AC82 T5)', 'PacBio NGS = best combination of long reads + high accuracy (AC81 T6)'], th: 'Sanger ใช้ ddNTP ที่ไม่มี 3\'-OH · PacBio เด่นทั้งยาวและแม่นยำ' },
-      qpcr: { h: 'RT-qPCR &amp; Microarray', b: ['3 target genes in liver → Real-time RT-PCR (AC81 T1)', 'Microarray Cy5 (red = tumor) vs Cy3 (green = normal): red spot = higher in tumor (AC82 T3)'], th: '3 ยีนใช้ RT-qPCR คุ้มสุด · Microarray สีแดง = แสดงออกสูงในมะเร็ง' },
-      iec: { h: 'Ion Exchange Chromatography', b: ['Separates HbA1c from normal Hb by net charge (AC81 T7)', 'Negatively charged beads bind positively charged protein = Cation exchange (AC82 T8)'], th: 'HbA1c แยกด้วยประจุ (IEC) · เม็ดประจุลบจับโปรตีนบวก = Cation exchange' },
+      m0: { h: '① Pick the target molecule', b: ['DNA (mutation, sequence, edit)', 'mRNA (expression level)', 'Protein (purify or immunoassay)'], th: 'ดูเป้าหมายก่อน: DNA, mRNA หรือ Protein' },
+      dna: { h: '② DNA analysis &amp; editing', b: ['Known mutation cutting site → PCR-RFLP', 'Sequence → Sanger / PacBio', 'Edit → CRISPR/Cas9'], th: '\n- ตรวจ allele = PCR-RFLP\n- อ่านลำดับ = Sanger/PacBio\n- ตัดต่อ = CRISPR/Cas9' },
+      rna: { h: '② mRNA expression profiling', b: ['Few genes (e.g., 3 genes) → Real-time RT-PCR', 'Thousands of genes → Microarray', 'Blot → Northern'], th: '\n- ไม่กี่ยีน = RT-qPCR\n- นับพันยีนพร้อมกัน = Microarray\n- Blot = Northern' },
+      pro: { h: '② Protein separation &amp; detection', b: ['Charge difference (HbA1c) → Ion exchange', 'High-throughput screening → ELISA', 'MW → SDS-PAGE'], th: '\n- แยกตามประจุ (HbA1c) = Ion exchange\n- คัดกรองจำนวนมาก = ELISA' },
+      rflp: { h: 'PCR-RFLP &amp; CRISPR/Cas9', b: ['PCR-RFLP detects gain/loss of restriction sites between normal &amp; mutant alleles (AC81/82 T2)', 'Cas9 is the DNA-cleaving scissor guided by gRNA (AC81/82 T11)'], th: '\n- PCR-RFLP แยก mutant/normal allele\n- Cas9 เป็นตัวตัด DNA' },
+      seq: { h: 'Sanger &amp; PacBio NGS', b: ['Sanger ddNTP lacks 3\'-OH → chain termination (AC82 T5)', 'PacBio NGS = best combination of long reads + high accuracy (AC81 T6)'], th: '\n- Sanger ใช้ ddNTP ที่ไม่มี 3\'-OH\n- PacBio เด่นทั้งยาวและแม่นยำ' },
+      qpcr: { h: 'RT-qPCR &amp; Microarray', b: ['3 target genes in liver → Real-time RT-PCR (AC81 T1)', 'Microarray Cy5 (red = tumor) vs Cy3 (green = normal): red spot = higher in tumor (AC82 T3)'], th: '\n- 3 ยีนใช้ RT-qPCR คุ้มสุด\n- Microarray สีแดง = แสดงออกสูงในมะเร็ง' },
+      iec: { h: 'Ion Exchange Chromatography', b: ['Separates HbA1c from normal Hb by net charge (AC81 T7)', 'Negatively charged beads bind positively charged protein = Cation exchange (AC82 T8)'], th: '\n- HbA1c แยกด้วยประจุ (IEC)\n- เม็ดประจุลบจับโปรตีนบวก = Cation exchange' },
       elisa: { h: 'ELISA (High-Throughput)', b: ['96-well quantitative plate screens thousands of HIV samples within hours (AC81 T9)'], th: 'คัดกรอง HIV หลายพันตัวอย่างในไม่กี่ชั่วโมง = ELISA' }
     },
     R: {
@@ -420,14 +420,14 @@
   function panel(name, st, vs) {
     var D = DEFS[name], steps = st.res ? st.res.steps : [], h = '';
     if (st.res && steps.length && st.step) {
-      h += '<ol class="fx-trail">' + steps.slice(0, st.step).map(function (s, i) { return '<li' + (i === st.step - 1 ? ' class="now"' : '') + '>' + s.why + '</li>'; }).join('') + '</ol>';
+      h += '<ol class="fx-trail">' + steps.slice(0, st.step).map(function (s, i) { return '<li' + (i === st.step - 1 ? ' class="now"' : '') + '>' + CVS.sub(s.why) + '</li>'; }).join('') + '</ol>';
       if (st.step >= steps.length && st.res.dx && st.res.dx.length) {
         h += '<p class="fx-dx"><span>' + (D.dxLabel || 'Result') + '</span>' + st.res.dx.join(' → ') + '</p>';
       }
     }
     var key = st.sel || vs.cur, t = key && D.txt[key];
     if (t) {
-      h += '<div class="fx-explain"><h4>' + t.h + '</h4>' + ul(t.b) + (t.th ? '<p class="fx-th">' + t.th + '</p>' : '') + '</div>';
+      h += '<div class="fx-explain"><h4>' + t.h + '</h4>' + ul(t.b) + (t.th ? '<div class="fx-th">' + CVS.sub(t.th) + '</div>' : '') + '</div>';
     } else if (!st.res) {
       h += '<p class="fx-idle">' + (D.idle || 'Click any box to read what it means, or load a case.') + '</p>';
     }

@@ -145,7 +145,7 @@ CVS.after("E-C4", [
 
 CVS.after("O-C1", [
     { id: "O8", src: "AC78 · AC79", core: false,
-      q: "Which of the following individuals have X-inactivation? <span class=\"muted\">(1) 46,XY male · 2) 47,XXY male · 3) 47,XXX female · 4) 47,XX+21 female · 5) 45,X female)</span>",
+      q: "Which of the following individuals have X-inactivation?<br><span class=\"muted\">1) 46,XY male<br>2) 47,XXY male<br>3) 47,XXX female<br>4) 47,XX+21 female<br>5) 45,X female</span>",
       o: ["2 3 4", "2 3 5", "1 2 3", "2 3", "3 4"],
       a: 0,
       ex: "All X chromosomes beyond one are inactivated as Barr bodies (facultative heterochromatin): an XX female has one, Klinefelter 47,XXY shows a Barr body, Turner 45,X shows none and 49,XXXXY has three (Organelles slide p.13). So 47,XXY, 47,XXX and 47,XX+21 (two X) all have X-inactivation, while 46,XY and 45,X do not. AC79 asked the same item but without the karyotypes, so everyone got the point." },
@@ -417,7 +417,7 @@ CVS.after("G-C1", [
       a: 2,
       ex: "In the human genome map, about half is repeated sequence (LINEs, SINEs, retroviral-like elements, DNA transposons, simple sequence repeats, segmental duplications), and the unique-sequence half includes introns, protein-coding exons and other nonrepetitive DNA (GE I slide p.7, Fig. 4–63). Telomeres are tandem repeats." },
     { id: "G11", src: "AC78 · AC79", core: false,
-      q: "What is the correct sequence of the following parts of gene structure? <span class=\"muted\">(1. 3′ UTR · 2. Start codon · 3. Stop codon · 4. Promoter · 5. Exon · 6. Intron · 7. Enhancer)</span>",
+      q: "What is the correct sequence of the following parts of gene structure?<br><span class=\"muted\">1. 3′ UTR<br>2. Start codon<br>3. Stop codon<br>4. Promoter<br>5. Exon<br>6. Intron<br>7. Enhancer</span>",
       o: ["4 2 6 5 3 1 7", "4 2 5 6 1 3 7", "7 4 2 5 6 1 3", "7 4 2 5 6 3 1", "7 4 1 2 5 3 6"],
       a: 3,
       ex: "A protein-coding gene runs: enhancer → promoter → transcription start site → 5′ UTR → (start codon) exons and introns → stop codon → 3′ UTR → polyadenylation signal (GE I slide p.8). So 7 → 4 → 2 → 5 → 6 → 3 → 1." }
@@ -736,7 +736,7 @@ CVS.after("T-C4", [
       a: 0,
       ex: "E. coli plasmids (circular dsDNA) are the most frequently used vectors in recombinant DNA work (MT II slide p.9), and an 8 kb fragment fits a plasmid. YACs and BACs are reserved for large DNA fragments (MT II slide p.16)." },
     { id: "T23", src: "AC77", core: false,
-      q: "Put the procedure of producing recombinant genes in order. <span class=\"muted\">(I. Removing plasmid DNA from bacterial cell · II. Cleaving plasmid DNA using restriction enzyme · III. Transferring the recombinant DNA into bacteria · IV. Binding of target DNA to plasmid DNA by hydrogen bond · V. Forming phosphodiester bond using DNA ligase)</span>",
+      q: "Put the procedure of producing recombinant genes in order.<br><span class=\"muted\">I. Removing plasmid DNA from bacterial cell<br>II. Cleaving plasmid DNA using restriction enzyme<br>III. Transferring the recombinant DNA into bacteria<br>IV. Binding of target DNA to plasmid DNA by hydrogen bond<br>V. Forming phosphodiester bond using DNA ligase</span>",
       o: ["III, I, II, IV, V", "II, I, V, IV, III", "I, II, IV, V, III", "V, IV, II, III, I", "I, IV, V, II, III"],
       a: 2,
       ex: "Isolate the plasmid, cut it with a restriction enzyme, let the target fragment’s sticky ends base-pair with the vector, seal the backbone with DNA ligase, then transform the recombinant plasmid into bacteria and select (MT II slides p.7–9)." }

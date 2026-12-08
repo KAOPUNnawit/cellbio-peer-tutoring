@@ -25,21 +25,21 @@ window.TUTOR_NOTES = {
     "pH < 2.34 : NH3+-CH2-COOH (+1)  |  pH = 2.34 : 50:50 (+1 & 0)  |  pH ~5.97 : Zwitterion (0)"
   ] },
   "E-C2": { b: [
-    "สอนเทคนิคดูรูปปฏิกิริยา AC81 E6 (Arginase): เห็น H₂O เข้าไปตัดพันธะ → Hydrolase ทันที · เห็น NADPH/NADH → Oxidoreductase ทันที",
-    "แยก 4 คำที่หน้าตาคล้ายกัน: Apoenzyme (ยังไม่จับ cofactor) · Holoenzyme (จับครบ) · Proenzyme/Zymogen (รอตัดสาย) · Isozyme (คนละสูตรแต่ทำงานเดียวกัน)"
+    "สอนเทคนิคดูรูปปฏิกิริยา AC81 E6 (Arginase):\n- เห็น H₂O เข้าไปตัดพันธะ → Hydrolase ทันที\n- เห็น NADPH/NADH → Oxidoreductase ทันที",
+    "แยก 4 คำที่หน้าตาคล้ายกัน:\n- Apoenzyme (ยังไม่จับ cofactor)\n- Holoenzyme (จับครบ)\n- Proenzyme/Zymogen (รอตัดสาย)\n- Isozyme (คนละสูตรแต่ทำงานเดียวกัน)"
   ] },
   "E-C3": { b: [
     "เปิด Flowchart <b>kinetics</b> ให้ดูทั้ง AC81 ([E]=3 → 1,000 s⁻¹) และ AC82 ([E]=5 → 600 s⁻¹) น้องจะเห็นว่าข้อสอบเปลี่ยนแค่เลข [E]total แต่อย่าหลงเอา 2,970 มาหารแล้วหาช้อยส์ไม่เจอ — ใช้ Vmax = 3,000 จาก 2 × 1,500"
   ] },
   "E-C4": { b: [
-    "จำตาราง 3 แถวแบบสั้นที่สุด: Comp = Km ↑ · Noncomp = Vmax ↓ · Uncomp = <b>ทั้งคู่ ↓</b> (จับ ES ตัวเดียว)"
+    "จำตาราง 3 แถวแบบสั้นที่สุด:\n- Comp = Km ↑\n- Noncomp = Vmax ↓\n- Uncomp = <b>ทั้งคู่ ↓</b> (จับ ES ตัวเดียว)"
   ] },
   "E-C5": { b: [
     "ชี้ให้เห็นว่าความต่าง Km ของ Hexokinase (ต่ำ) กับ Glucokinase (สูง) จะถูกใช้ต่อใน Part II Metabolism บทคาร์โบไฮเดรตด้วย"
   ] },
 
   "O-C1": { b: [
-    "อธิบาย Cholesterol ด้วยคำว่า 'ตัวกันหนาวและกันร้อน': เย็นจัดแทรกไม่ให้ไขมันแข็งตัว · ร้อนจัดรั้งไม่ให้ไขมันเหลวเกินไป"
+    "อธิบาย Cholesterol ด้วยคำว่า 'ตัวกันหนาวและกันร้อน':\n- เย็นจัดแทรกไม่ให้ไขมันแข็งตัว\n- ร้อนจัดรั้งไม่ให้ไขมันเหลวเกินไป"
   ] },
   "O-C2": { b: [
     "เตือนว่าไมโทคอนเดรียไม่ได้มีแค่สร้าง ATP แต่เป็นศูนย์บัญชาการ <b>Intrinsic apoptosis</b> ด้วย (ปล่อย cytochrome c ไปสร้าง apoptosome)"
@@ -56,7 +56,8 @@ window.TUTOR_NOTES = {
   ] },
 
   "B-C1": { b: [
-    "ช่วยน้องจำ Flippase vs Floppase: Fl<b>i</b>ppase = <b>I</b>nward (เอา PS เข้าข้างใน) · Fl<b>o</b>ppase = <b>O</b>utward · Scramblase = ปนกันสองทางตอนเซลล์ตาย"
+    "ช่วยน้องจำ Flippase vs Floppase:\n- Fl<b>i</b>ppase = <b>I</b>nward (เอา PS เข้าข้างใน)\n- Fl<b>o</b>ppase = <b>O</b>utward",
+    "Scramblase = ปนกันสองทางตอนเซลล์ตาย"
   ] },
   "B-C2": { b: [
     "กดเดิน Flowchart <b>transport</b> ให้ครบ 4 เคส (Omeprazole, ORS/GLUT2, TTX, Cholera) น้องจะเห็นภาพรวมบท Membrane Pt.2 และ Case 1 ในแผ่นเดียว"
@@ -102,7 +103,7 @@ window.TUTOR_NOTES = {
   ] },
 
   "A-C1": { b: [
-    "จำคู่โรคให้แม่น: <b>Pemphigus vulgaris</b> = Desmosome (Desmoglein/Cadherin) · <b>Gastrocarcinoma metastasis</b> = Adherens junction (E-cadherin–catenin–actin)"
+    "จำคู่โรคให้แม่น:\n- <b>Pemphigus vulgaris</b> = Desmosome (Desmoglein/Cadherin)\n- <b>Gastrocarcinoma metastasis</b> = Adherens junction (E-cadherin–catenin–actin)"
   ] },
   "A-C2": { b: [
     "เล่าจุดระวังของ AC81 A3: หลายคนเห็นคำว่า 'Paracellular junction' ในช้อยส์ A แล้วรีบกา แต่เฉลย PS82 ตอบ B (Cell-cell adhesion) เพราะ Tight junction คุม paracellular permeability ไม่ได้เรียกว่า 'paracellular junction'"
@@ -113,7 +114,7 @@ window.TUTOR_NOTES = {
     "Selectin (weak rolling) --> Chemokine --> Integrin LFA-1 + ICAM-1 (FIRM adhesion) --> Diapedesis"
   ] },
   "A-C4": { b: [
-    "ชี้จุดเด่นแต่ละตัวใน ECM: Basal lamina = Laminin + Type IV · Scurvy = ขาด Vit C → คอลลาเจนไม่เสถียร · Marfan = Fibrillin-1"
+    "ชี้จุดเด่นแต่ละตัวใน ECM:\n- Basal lamina = Laminin + Type IV\n- Scurvy = ขาด Vit C → คอลลาเจนไม่เสถียร\n- Marfan = Fibrillin-1"
   ] },
   "A-C5": { b: [
     "อธิบายเลข <b>1/8</b> ใน Case 2 บนกระดาน: เหมือนโยนเหรียญ 3 เหรียญ (สาย α1(III) 3 สาย) ให้ขึ้นหัว (ปกติ) พร้อมกันทั้ง 3 เหรียญ = ½ × ½ × ½ = 1/8!"
@@ -123,10 +124,11 @@ window.TUTOR_NOTES = {
     "ทวนเลขโครโมโซม Down = 47 และคู่คำตรงข้าม Euchromatin (เปิด) vs Heterochromatin (แน่น, ปิดยีน)"
   ] },
   "G-C2": { b: [
-    "แยกทิศ exonuclease ให้ขาด: <b>3'→5' = ถอยหลังแก้คำผิด (proofreading)</b> · <b>5'→3' = เดินหน้าลบ RNA primer</b> · เหลือเป็น fragment = ขาด <b>DNA ligase</b>"
+    "แยกทิศ exonuclease ให้ขาด:\n- <b>3'→5' = ถอยหลังแก้คำผิด (proofreading)</b>\n- <b>5'→3' = เดินหน้าลบ RNA primer</b>",
+    "เหลือเป็น fragment = ขาด <b>DNA ligase</b>"
   ] },
   "G-C3": { b: [
-    "เชื่อมโยง Telomerase กับ 2 ฝั่ง: ปิดในเซลล์ปกติ (fibroblast แก่และหยุดแบ่งตัว) · เปิดใหม่ในเซลล์มะเร็ง (แบ่งตัวเป็นอมตะ)"
+    "เชื่อมโยง Telomerase กับ 2 ฝั่ง:\n- ปิดในเซลล์ปกติ (fibroblast แก่และหยุดแบ่งตัว)\n- เปิดใหม่ในเซลล์มะเร็ง (แบ่งตัวเป็นอมตะ)"
   ] },
   "G-C4": { b: [
     "เปิด Flowchart <b>repair</b> ไล่เคส AC81 G6 (G→A deamination → BER), AC82 G7 (เบสหาย depurination → BER), UV dimer (NER) และ AC82 G9 (รังสีไอออไนซ์ใน S/G2 → HR)"
@@ -148,7 +150,7 @@ window.TUTOR_NOTES = {
     "แอบชี้จุดพิมพ์ผิดในเฉลย PS82 ข้อ R9: คำอธิบายพิมพ์คำว่า Ubiquinone (CoQ) แทนที่จะเป็น <b>Ubiquitin</b> แต่ตัวเลือก A (polyubiquitinated proteins) ถูกต้องแน่นอน"
   ] },
   "R-C5": { b: [
-    "สอนสูตรคิดเลข Case 3.2 Gap-PCR ภายใน 15 วินาที: extension 2.5 นาที → ขยายได้แค่ ≤2.5 kb! ปกติ 1,800 bp · ลบ 3.7 kb จาก 5,722 → ~2,000 bp · ลบ 4.2 kb จาก 5,828 → ~1,700 bp → ดู Lane 4 แถบเดี่ยว 2,000 bp = สามี (−α³·⁷/−α³·⁷)"
+    "สอนสูตรคิดเลข Case 3.2 Gap-PCR ภายใน 15 วินาที: extension 2.5 นาที → ขยายได้แค่ ≤2.5 kb!\n- ปกติ 1,800 bp\n- ลบ 3.7 kb จาก 5,722 → ~2,000 bp\n- ลบ 4.2 kb จาก 5,828 → ~1,700 bp\n- → ดู Lane 4 แถบเดี่ยว 2,000 bp = สามี (−α³·⁷/−α³·⁷)"
   ], d: [
     "Lane 1: 2000 + 1700 (-a3.7/-a4.2) | Lane 2: 2000 + 1800 (-a3.7/aa)",
     "Lane 3: 1800 only   (aa/aa)       | Lane 4: 2000 only   (-a3.7/-a3.7 = Husband!)"
@@ -158,7 +160,7 @@ window.TUTOR_NOTES = {
     "AC82 C1 เป็นข้อที่สวยมาก: น้องมักรีบไปตอบเรื่อง lac repressor แต่ทั้ง Broth A และ C มี lactose ทั้งคู่! ตัวที่ต่างจริง ๆ คือ <b>glucose ใน Broth A ที่กด adenylate cyclase</b>"
   ] },
   "C-C2": { b: [
-    "จำง่าย ๆ 2 คู่ตรงข้าม: <b>Methylation = Mute (ปิดยีน)</b> · <b>Acetylation = Activate (เปิดยีน)</b>"
+    "จำง่าย ๆ 2 คู่ตรงข้าม:\n- <b>Methylation = Mute (ปิดยีน)</b>\n- <b>Acetylation = Activate (เปิดยีน)</b>"
   ] },
   "C-C3": { b: [
     "ชี้ให้น้องเห็นภาพสไลด์ tropomyosin (c-splice) ว่า alternative splicing คือเหตุผลที่มนุษย์มียีนแค่ ~20,000 ยีนแต่สร้างโปรตีนได้นับแสนชนิด"
@@ -177,13 +179,13 @@ window.TUTOR_NOTES = {
     "กดเดิน Flowchart <b>sorting</b> ครบ 5 เคส (PEX, TOM, COPII, PCSK9/CME, Retrograde) จะกวาดคะแนนบทนี้ได้เกือบเต็ม"
   ] },
   "P-C3": { b: [
-    "จำทิศ COP แบบคำพ้อง: <b>COPII = Two = To Golgi (ER → Golgi)</b> · <b>COPI = One = Back to square one (Golgi → ER)</b>"
+    "จำทิศ COP แบบคำพ้อง:\n- <b>COPII = Two = To Golgi (ER → Golgi)</b>\n- <b>COPI = One = Back to square one (Golgi → ER)</b>"
   ] },
   "P-C4": { b: [
     "เชื่อม PCSK9 กับบท Lipid Part II: ยาต้าน PCSK9 (เช่น evolocumab) ช่วยรักษา LDLR ให้ดูด LDL กลับเข้าตับผ่าน Clathrin-mediated endocytosis"
   ] },
   "P-C5": { b: [
-    "α1-antitrypsin deficiency (Z variant) เกิดโรค 2 อวัยวะจากกลไกคนละแบบ: ตับแข็งจากโปรตีนคั่งใน ER (toxic gain) · ถุงลมโป่งพองจากขาดตัวกัน elastase ในปอด (loss of function)"
+    "α1-antitrypsin deficiency (Z variant) เกิดโรค 2 อวัยวะจากกลไกคนละแบบ:\n- ตับแข็งจากโปรตีนคั่งใน ER (toxic gain)\n- ถุงลมโป่งพองจากขาดตัวกัน elastase ในปอด (loss of function)"
   ] },
 
   "Y-C1": { b: [
@@ -196,17 +198,19 @@ window.TUTOR_NOTES = {
     "จำยา Taxol ง่าย ๆ: Taxol = 'ติดกาว' microtubule → พอถึง Anaphase ที่ต้องหดสายดึงโครมาทิดแยกกันเลยหดไม่ได้!"
   ] },
   "Y-C4": { b: [
-    "ย้ำความต่าง Nondisjunction: พลาด <b>Meiosis I</b> = พังหมด 100% (2 ตัวเกิน + 2 ตัวขาด) · พลาด <b>Meiosis II</b> = รอดครึ่งหนึ่ง (ปกติ 2, เกิน 1, ขาด 1)"
+    "ย้ำความต่าง Nondisjunction:\n- พลาด <b>Meiosis I</b> = พังหมด 100% (2 ตัวเกิน + 2 ตัวขาด)\n- พลาด <b>Meiosis II</b> = รอดครึ่งหนึ่ง (ปกติ 2, เกิน 1, ขาด 1)"
   ] },
   "Y-C5": { b: [
     "แจ้งน้องว่าสารบัญเฉลย PS82 รุ่น 82 ขีดฆ่าบท Cell Death ออก แต่ทวน DISC (Fas) กับ Necrosis ไว้แค่ 2 นาทีเผื่อโผล่เชื่อมกับบท Organelles"
   ] },
 
   "T-C1": { b: [
-    "สอนวิธีเลือกเทคนิคตามจำนวนยีน: 1–10 ยีน (เช่น 3 ยีนใน AC81 T1) → <b>Real-time RT-PCR</b> · นับพันยีนพร้อมกัน → <b>Microarray</b>"
+    "สอนวิธีเลือกเทคนิคตามจำนวนยีน:\n- 1–10 ยีน (เช่น 3 ยีนใน AC81 T1) → <b>Real-time RT-PCR</b>\n- นับพันยีนพร้อมกัน → <b>Microarray</b>"
   ] },
   "T-C2": { b: [
-    "จำสี Microarray: <b>Red (Cy5) = มะเร็ง · Green (Cy3) = ปกติ</b> · ส่วน Sanger หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b> · PacBio เด่นทั้งยาวและแม่น"
+    "จำสี Microarray:\n- <b>Red (Cy5) = มะเร็ง</b>\n- <b>Green (Cy3) = ปกติ</b>",
+    "ส่วน Sanger หยุดสายเพราะ ddNTP <b>ไม่มี 3'-OH</b>",
+    "PacBio เด่นทั้งยาวและแม่น"
   ] },
   "T-C3": { b: [
     "กดเดิน Flowchart <b>moltech</b> ไล่ทวน 5 เคสออกสอบบ่อย และเตือนจุดพิมพ์ผิดในเฉลย PS82 ข้อ T7 (บรรทัดบนพิมพ์ข้อ B แต่ตารางและเนื้อหาคือ <b>C: Ion exchange</b>)",
