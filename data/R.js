@@ -34,7 +34,7 @@ CVS.add({
       ],
       a: 0,
       ex: "AAUAAA is the conserved 3' polyadenylation signal sequence recognized by cleavage and polyadenylation specificity factor (CPSF) to cleave the transcript and recruit poly(A) polymerase (GE III slide p.15)." },
-    { t: "q", id: "R3", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "R3", src: "AC78 · AC82 draft", core: false, keep: true,
       q: "Defects of 5' Capping lead to which consequence?",
       o: [
         "Impaired initiation of translation (and reduced mRNA stability)",
@@ -44,7 +44,7 @@ CVS.add({
       ],
       a: 0,
       flag: "Recall note: AC82 draft typed 'Infected of initiation of translation' (likely recall typo for 'Impaired / Defective initiation of translation'). The 5' 7-methylguanosine cap protects mRNA from 5'→3' exonucleases and recruits the 40S ribosome via eIF4E.",
-      ex: "The 5' 7-methylguanosine (m⁷G) cap is essential for nuclear export, protection against 5' exonuclease degradation, and recruitment of the translation initiation complex (eIF4E / 40S subunit; GE III slide p.14 & GE IV slide p.9)." },
+      ex: "The 5' 7-methylguanosine (m⁷G) cap is essential for nuclear export, protection against 5' exonuclease degradation, and recruitment of the translation initiation complex (eIF4E / 40S subunit; GE III slide p.14 & GE IV slide p.9). AC78 asked the role of the 5′ 7-methylguanosine cap: protecting the RNA against degradation by cellular exonucleases." },
     { t: "q", id: "R4", src: "AC82 draft", core: true, keep: true,
       q: "mutation at codon 19 / upstream of splice site ... เหมือนที่จารย์สอน thalassemia <span class=\"muted\">(A point mutation inside Exon 1 activates an abnormal cryptic splice site, as in the HbE thalassemia slide — what happens to the spliced mRNA?)</span>",
       o: [
@@ -71,7 +71,7 @@ CVS.add({
       a: 1,
       flag: "Note: AC81 listed this item under Ch X (GE III), though Kozak sequence is taught in GE IV slide p.9.",
       ex: "In eukaryotes, the 5' cap recruits the 40S small ribosomal subunit, which then scans downstream until it recognizes the AUG start codon embedded in the Kozak consensus sequence (5'-GCCACCAUGG-3'); a defective Kozak sequence causes leaky scanning / incorrect start-codon recognition (GE IV slide p.9)." },
-    { t: "q", id: "R6", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "R6", src: "AC79 · AC82 draft", core: false, keep: true,
       q: "aminoacyl-tRNA synthetase เติม amino acid ผิดตัวบน tRNA ในขั้นตอน translation จะเกิดอะไรขึ้น <span class=\"muted\">(If an aminoacyl-tRNA synthetase charges a tRNA with the wrong amino acid, what happens during translation?)</span>",
       o: [
         "Translation proceeds and inserts the wrong amino acid according to the tRNA anticodon",
@@ -81,8 +81,8 @@ CVS.add({
       ],
       a: 0,
       flag: "AC82 draft recalled 'amino acyl transfer เติม amino ผิดตัวบน tRNA → แปลต่อใส่ผิดตัว'; distractors B–D added from GE IV slides p.4–10.",
-      ex: "Accuracy of amino-acid selection depends on aminoacyl-tRNA synthetase (charging). Once charged, the ribosome only verifies base pairing between the mRNA codon and the tRNA anticodon — so a mischarged tRNA is incorporated normally, inserting the wrong amino acid." },
-    { t: "q", id: "R7", src: "AC82 draft", core: false, keep: true,
+      ex: "Accuracy of amino-acid selection depends on aminoacyl-tRNA synthetase (charging). Once charged, the ribosome only verifies base pairing between the mRNA codon and the tRNA anticodon — so a mischarged tRNA is incorporated normally, inserting the wrong amino acid. An undated AC75–79 item charged tRNA^Cys with alanine (it still binds the cysteine codon), and AC79 used an E. coli tRNA carrying isoleucine instead of leucine (the protein sequence changes)." },
+    { t: "q", id: "R7", src: "AC79 · AC82 draft", core: false, keep: true,
       q: "ข้อใดพบทั้งใน prokaryotes และ eukaryotes <span class=\"muted\">(Which translation feature occurs in BOTH prokaryotes and eukaryotes?)</span>",
       o: [
         "Translocation of peptidyl-tRNA from the A site to the P site",
@@ -92,7 +92,7 @@ CVS.add({
         "Nuclear export of mature mRNA before translation"
       ],
       a: 0,
-      ex: "Both prokaryotic (70S) and eukaryotic (80S) ribosomes translocate peptidyl-tRNA from the A site to the P site along mRNA (5'→3') during elongation. fMet and Shine-Dalgarno are prokaryotic; 5' cap scanning and nuclear export are eukaryotic (GE IV slides p.8–11)." },
+      ex: "Both prokaryotic (70S) and eukaryotic (80S) ribosomes translocate peptidyl-tRNA from the A site to the P site along mRNA (5'→3') during elongation. fMet and Shine-Dalgarno are prokaryotic; 5' cap scanning and nuclear export are eukaryotic (GE IV slides p.8–11). AC79 asked what is essential for protein synthesis in all cells: translocation of peptidyl-tRNA from the A site to the P site." },
 
     { t: "c", id: "R-C4", title: "Elongation, Termination, Folding & Proteasome", src: "Gene Expression IV slides p.10–20",
       html: CVS.fig("r-elong", "Sequential codon decoding, peptide bond formation, and 3-nucleotide ribosomal shift", "ge4", 10) },

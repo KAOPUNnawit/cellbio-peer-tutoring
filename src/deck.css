@@ -19,6 +19,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chk input { accent-color: var(--art); width: 16px; height: 16px; margin: 0; }
 .icon { display: inline-grid; place-items: center; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 8px; height: 32px; width: 34px; padding: 0; cursor: pointer; }
 .icon svg { width: 16px; height: 16px; }
+.resetbtn { height: 32px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink2); border-radius: 8px; padding: 0 10px; font: 500 .8em var(--f-body); cursor: pointer; white-space: nowrap; }
+.resetbtn:hover { color: var(--art); border-color: var(--art); }
 main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 0; }
 #present { max-width: 1180px; margin: 0 auto; }
 #present .card { font-size: clamp(15px, .5vw + 11.5px, 20px); }

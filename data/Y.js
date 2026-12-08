@@ -29,7 +29,7 @@ CVS.add({
       html: CVS.fig("y-check", "Three major surveillance stops governing entry into S phase, mitosis, and chromatid separation", "cyc", 20) +
             CVS.fig("y-rb", "Phosphorylation of a tumor suppressor releasing the S-phase transcription factor", "cyc", 24) +
             CVS.fig("y-p53", "DNA-damage sensor inducing a Cdk inhibitor to halt progression", "cyc", 28) },
-    { t: "q", id: "Y3", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y3", src: "AC77 · AC81", core: true, keep: true,
       q: "Palbociclib is a selective Cdk4/6 inhibitor used in breast cancer. Which of the following is NOT a result of palbociclib treatment?",
       o: [
         "Hypophosphorylation of Rb protein",
@@ -39,7 +39,7 @@ CVS.add({
         "Decreased progression into S phase"
       ],
       a: 2,
-      ex: "Cyclin D–Cdk4/6 phosphorylates Rb at the G1/S restriction point. Inhibiting Cdk4/6 keeps Rb hypophosphorylated and bound to E2F, causing G1/S arrest (not G2/M arrest, which is controlled by Cyclin B–Cdk1; Cell Cycle slides p.22–25)." },
+      ex: "Cyclin D–Cdk4/6 phosphorylates Rb at the G1/S restriction point. Inhibiting Cdk4/6 keeps Rb hypophosphorylated and bound to E2F, causing G1/S arrest (not G2/M arrest, which is controlled by Cyclin B–Cdk1; Cell Cycle slides p.22–25). AC77 asked the same with E2F inactivation, blocked DNA replication, no S-cyclin transcription and no G1-Cdk complex as results, and keyed “phosphorylation of Rb” as the one that does not happen." },
     { t: "q", id: "Y4", src: "AC82 draft", core: true, keep: true,
       q: "Rb–E2F ถ้าผิดปกติทำให้ Rb แยกจาก E2F ไม่ได้ จะเกิดอะไรขึ้น <span class=\"muted\">(If a mutation prevents Rb from dissociating from E2F, what happens to the cell?)</span>",
       o: [
@@ -66,7 +66,7 @@ CVS.add({
 
     { t: "c", id: "Y-C4", title: "Mitosis vs Meiosis & Chromosomal Nondisjunction", src: "Cell Cycle slides p.33–36",
       html: CVS.fig("y-meiosis", "Comparison of somatic equational division and reductional germ-cell divisions", "cyc", 33) },
-    { t: "q", id: "Y7", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y7", src: "AC78 · AC81", core: true, keep: true,
       q: "Which of the following is a similarity between mitosis and meiosis?",
       o: [
         "Number of daughter cells produced",
@@ -76,7 +76,7 @@ CVS.add({
         "Ploidy of final daughter cells"
       ],
       a: 2,
-      ex: "Both mitosis and meiosis use the same 3 core cell-cycle checkpoints (G1/S, G2/M, and Metaphase/Anaphase spindle checkpoint), whereas daughter cell count (2 vs 4), crossing over, genetic identity, and final ploidy (2n vs n) all differ (Cell Cycle slides p.20, 33)." },
+      ex: "Both mitosis and meiosis use the same 3 core cell-cycle checkpoints (G1/S, G2/M, and Metaphase/Anaphase spindle checkpoint), whereas daughter cell count (2 vs 4), crossing over, genetic identity, and final ploidy (2n vs n) all differ (Cell Cycle slides p.20, 33). AC78 asked the same and keyed “number of DNA replications” (one S phase before both; Cell Cycle slide p.33), with homologous separation, parental cell type, daughter chromosome number and number of daughter cells as distractors." },
     { t: "q", id: "Y8", src: "AC82 draft", core: true, keep: true,
       q: "Nondisjunction of chromosome 21 occurs during Meiosis I. What are the chromosome-21 contents of the 4 resulting gametes?",
       o: [
@@ -91,12 +91,12 @@ CVS.add({
 
     { t: "c", id: "Y-C5", title: "Cell Death: Apoptosis (DISC vs Apoptosome) & Necrosis", src: "Organelles p.20 & AC81 Ch XV (struck out in MDCU82 PS82 TOC)",
       html: "" },
-    { t: "q", id: "Y9", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y9", src: "AC76 · AC81", core: true, keep: true,
       q: "Which of the following is a component of the Death-Inducing Signaling Complex (DISC)?",
       o: ["Apaf-1", "Procaspase-9", "Cytochrome c", "Fas", "Bcl-2"],
       a: 3,
       flag: "Curriculum note: Cell Death was struck out in the MDCU82 PS82 key TOC and has no standalone PDF in the folder, but is kept here for AC81 completeness. DISC = Fas (CD95 death receptor) + FADD adaptor + procaspase-8.",
-      ex: "Extrinsic apoptosis forms DISC at the plasma membrane from the death receptor Fas (activated by FasL), adaptor FADD, and procaspase-8. Apaf-1, cytochrome c, and procaspase-9 form the intrinsic apoptosome." },
+      ex: "Extrinsic apoptosis forms DISC at the plasma membrane from the death receptor Fas (activated by FasL), adaptor FADD, and procaspase-8. Apaf-1, cytochrome c, and procaspase-9 form the intrinsic apoptosome. AC76 asked the same with BID, BAX, FasL and procaspase-9 as distractors." },
     { t: "q", id: "Y10", src: "AC81", core: false, keep: true,
       q: "A patient suffers an acetaminophen overdose. Liver biopsy shows swollen hepatocytes, ruptured plasma membranes, and marked surrounding inflammation. Which type of cell death is this?",
       o: ["Necrosis", "Apoptosis", "Autophagy", "Senescence", "Anoikis"],

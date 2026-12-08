@@ -1,16 +1,18 @@
 #!/bin/sh
 # Download the web fonts once into dist/fonts/ so the PDF build does not depend on headless Chrome reaching Google Fonts.
 # Writes dist/fonts/fonts.css with local url()s. Fonts: Bai Jamjuree, IBM Plex Sans / Sans Thai / Mono (SIL OFL).
+# Google Fonts now serves IBM Plex Sans to current browsers as a variable font, which Chrome embeds in a PDF as unnamed
+# Type3 glyphs; asking as an older browser returns the static instances, which embed as named fonts (IBMPlexSans-Regular …).
 set -e
 cd "$(dirname "$0")/.."
 [ -s dist/fonts/fonts.css ] && exit 0
 mkdir -p dist/fonts
-UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+UA="Mozilla/5.0 (Windows NT 6.1; WOW64; rv:40.0) Gecko/20100101 Firefox/40.0"
 CSS="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+sha() { if command -v sha1sum >/dev/null; then sha1sum; else shasum; fi; }
 curl -fsS -A "$UA" "$CSS" -o dist/fonts/remote.css
-i=0
 grep -o 'https://fonts.gstatic.com/[^)]*\.woff2' dist/fonts/remote.css | sort -u | while read -r u; do
-  f="f$(printf '%s' "$u" | shasum | cut -c1-12).woff2"
+  f="f$(printf '%s' "$u" | sha | cut -c1-12).woff2"
   [ -s "dist/fonts/$f" ] || curl -fsS "$u" -o "dist/fonts/$f"
   printf 's#%s#%s#g\n' "$u" "$f"
 done > dist/fonts/rewrite.sed

@@ -225,3 +225,10 @@ button, input { font: inherit; color: inherit; }
 .lt-tbl th { text-align: left; font: 600 .78em var(--f-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); border-bottom: 1.5px solid var(--rule); padding: 4px 8px; }
 .lt-tbl td { border-bottom: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
 .lt .eqn { font-size: 1.15em; padding: 2px 0; }
+
+/* AC-based learning PDF page badges (src/pdf-pages.js) */
+.chip.pdfpg { background: var(--ven-soft); color: var(--ven); border: 1px solid var(--ven); font-weight: 600; text-decoration: none; }
+.chip.pdfpg:hover { background: var(--ven); color: var(--sheet); }
+.pos .pos-pdf { color: var(--ven); font-weight: 600; text-decoration: none; }
+.pos .pos-pdf:hover { text-decoration: underline; }
+.toc .tpg { font-family: var(--f-mono); font-size: .8em; color: var(--ink2); margin-left: 6px; white-space: nowrap; }

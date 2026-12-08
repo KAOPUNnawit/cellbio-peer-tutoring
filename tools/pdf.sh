@@ -1,51 +1,68 @@
 #!/bin/sh
-# Build the student handout PDF: node print.js -> dist/print.html -> student.pdf (two passes for page numbers).
-# CHROME can point at any Chrome/Chromium binary; defaults to the usual macOS locations.
+# Build BOTH PDFs with headless Chrome, re-printing until every page number in them settles:
+#   cell-biology-part1-ac-based-learning.pdf  (AC-based learning: blanks empty, all lecture slides open, answers at the back)
+#   cell-biology-part1-tutor.pdf              (Tutor guide: every blank, answer, SAY line and tutor note revealed)
+# Runs in Git Bash on Windows, and on macOS / Linux. Needs node, Chrome and Python with PyMuPDF (tools/pdftool.py).
+# CHROME / PYTHON can point at a specific binary.
 set -e
 cd "$(dirname "$0")/.."
+SLUG="cellbio-peer-tutoring"
+AC_PDF="cell-biology-part1-ac-based-learning.pdf"
+TUTOR_PDF="cell-biology-part1-tutor.pdf"
 CHROME="${CHROME:-}"
-for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$HOME/Desktop/Google Chrome.app/Contents/MacOS/Google Chrome" "$HOME/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
+for c in "/c/Program Files/Google/Chrome/Application/chrome.exe" "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" \
+         "${LOCALAPPDATA:-/nonexistent}/Google/Chrome/Application/chrome.exe" \
+         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$HOME/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         "$(command -v google-chrome || true)" "$(command -v chromium || true)" "$(command -v chromium-browser || true)"; do
   [ -z "$CHROME" ] && [ -x "$c" ] && CHROME="$c"
 done
 [ -x "$CHROME" ] || { echo "Chrome not found: set CHROME=/path/to/chrome" >&2; exit 1; }
-[ tools/pdftext -nt tools/pdftext.swift ] || CLANG_MODULE_CACHE_PATH=/tmp/swift-cache TMPDIR=/tmp swiftc -module-cache-path /tmp/swift-cache -O -o tools/pdftext tools/pdftext.swift
-TMP="${TMPDIR:-/tmp}/cellbiopeer-print.$$"; mkdir -p "$TMP"
-print() {
-  "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=15000 \
-    --print-to-pdf="$1" "file://$PWD/dist/print.html" 2>/dev/null
-}
+PYTHON="${PYTHON:-}"
+for p in python python3 py; do   # the first one that has PyMuPDF (on Windows, python3 may be the Store stub)
+  [ -z "$PYTHON" ] && command -v $p >/dev/null && $p -c "import fitz" 2>/dev/null && PYTHON="$p"
+done
+[ -n "$PYTHON" ] || { echo "need Python with PyMuPDF (pip install pymupdf)" >&2; exit 1; }
+# Windows Chrome wants Windows paths; Git Bash has cygpath
+if command -v cygpath >/dev/null; then winpath() { cygpath -m "$1"; }; else winpath() { printf '%s' "$1"; }; fi
+url() { printf 'file:///%s' "$(winpath "$PWD/$1" | sed 's#^/##')"; }
+sha() { if command -v sha1sum >/dev/null; then sha1sum "$@"; else shasum "$@"; fi; }
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+NOSANDBOX=""; [ "$(id -u)" = 0 ] && NOSANDBOX="--no-sandbox"
+chrome() { "$CHROME" --headless=new $NOSANDBOX --disable-gpu --no-pdf-header-footer --virtual-time-budget=30000 "$@" 2>/dev/null; }
+pdftext() { "$PYTHON" tools/pdftool.py text "$1"; }
+
 tools/fonts.sh
-# print-sized figure copies for the PDF (dist/pimg/, git-ignored): 900 px, the PFT case reports 2000 px
-mkdir -p dist/pimg
-for f in img/*.jpg; do
-  o="dist/pimg/${f#img/}"
-  [ "$o" -nt "$f" ] && continue
-  cp "$f" "$o"; lim=900; case "$f" in img/pft-case*) lim=2000;; esac
-  m=$(sips -g pixelWidth -g pixelHeight "$o" | awk '/pixel/{if($2>m)m=$2} END{print m}')
-  [ "$m" -gt "$lim" ] && sips -Z "$lim" "$o" >/dev/null
-  sips -s formatOptions 75 "$o" >/dev/null
-done
-node print.js
-print "$TMP/pass1.pdf"
-tools/pdftext "$TMP/pass1.pdf" > "$TMP/pass1.txt"
-node tools/pages.js "$TMP/pass1.txt" > "$TMP/pages.json"
-node print.js "$TMP/pages.json"
-print student.pdf
-tools/pdftext student.pdf > "$TMP/final.txt"
-node tools/pages.js "$TMP/final.txt" --check "$TMP/pages.json"
-# tables must fit their column: list the concept pages where print.js stacked or shrank a table; fail if one is still cut off
-"$CHROME" --headless=new --disable-gpu --virtual-time-budget=15000 --dump-dom "file://$PWD/dist/print.html" 2>/dev/null > "$TMP/dom.html"
-grep -q 'data-fitted="1"' "$TMP/dom.html" || { echo "print.html fit script did not run" >&2; exit 5; }
-perl -ne 'while (/<section class="cpage" ([^>]*)>/g) { my $a = $1; my ($id) = $a =~ /data-id="([^"]+)"/; my $r = "";
-  $r .= " stacked" if $a =~ /data-tstack/; $r .= " shrunk to $1" if $a =~ /data-tscale="([^"]+)"/; $r .= " STILL CUT OFF" if $a =~ /data-tclip/;
-  print "table too wide for its column, $id:$r\n" if $r }' "$TMP/dom.html"
-if grep -q 'data-tclip="' "$TMP/dom.html"; then echo "a table is still cut off in print.html" >&2; exit 5; fi
-# the PDF must embed the real fonts, not system fallbacks
-for f in BaiJamjuree IBMPlexSans IBMPlexSansThai IBMPlexMono; do
-  strings -n 6 student.pdf | grep -q "/BaseFont */[A-Z]*+$f" || { echo "font $f not embedded: web fonts failed to load" >&2; exit 4; }
-done
-# stamp the live link with the PDF hash so browsers fetch the new file instead of a cached one
-V=$(shasum student.pdf | cut -c1-8)
-sed -i '' -E "s#(cellbio-peer-tutoring/student\.pdf)(\?v=[0-9a-f]+)?#\1?v=$V#g" README.md
-echo "student.pdf version $V"
-rm -rf "$TMP"
+
+build_one() {
+  PDF="$1"; HTML="$2"; FLAG="$3"
+  node print.js $FLAG
+  chrome --print-to-pdf="$(winpath "$TMP/pass1.pdf")" "$(url "$HTML")"
+  pdftext "$TMP/pass1.pdf" > "$TMP/pass1.txt"
+  node tools/pages.js "$TMP/pass1.txt" $FLAG > "$TMP/pages.json"
+  ok=""
+  for round in 1 2 3 4; do
+    node print.js $FLAG "$TMP/pages.json"
+    chrome --print-to-pdf="$(winpath "$PWD/$PDF")" "$(url "$HTML")"
+    pdftext "$PDF" > "$TMP/final.txt"
+    if node tools/pages.js "$TMP/final.txt" $FLAG --check "$TMP/pages.json"; then ok=1; break; fi
+    node tools/pages.js "$TMP/final.txt" $FLAG > "$TMP/pages.json"
+  done
+  [ -n "$ok" ] || { echo "$PDF: page numbers did not settle" >&2; exit 2; }
+  # the fit script must have run; no table may be cut off; report pages where a slide moved under the text or stays under 80 mm
+  chrome --dump-dom "$(url "$HTML")" > "$TMP/dom.html"
+  grep -q 'data-fitted="1"' "$TMP/dom.html" || { echo "$HTML fit script did not run" >&2; exit 5; }
+  if grep -q 'data-tclip="' "$TMP/dom.html"; then echo "a table is still cut off in $HTML" >&2; exit 5; fi
+  perl -ne 'while (/<section class="cpage" ([^>]*)>/g) { my $a = $1; my ($id) = $a =~ /data-id="([^"]+)"/; my ($z) = $a =~ /data-zoom="([^"]+)"/;
+    push @s, $id if $a =~ /data-fstack/; push @n, "$id(zoom $z)" if $a =~ /data-narrow/; }
+    END { print "  slides moved full width under the text: ", scalar(@s), "\n"; print "  slides still under 80 mm wide: ", (@n ? join(" ", @n) : "none"), "\n"; }' "$TMP/dom.html"
+  "$PYTHON" tools/pdftool.py fonts "$PDF" BaiJamjuree IBMPlexSans IBMPlexSansThai IBMPlexMono
+  "$PYTHON" tools/pdftool.py images "$PDF" data/figs.js
+  if [ -z "$FLAG" ]; then node tools/pdf-pages.js "$TMP/final.txt"; fi
+  # stamp the README links with the PDF hash so browsers fetch the new file instead of a cached one
+  V=$(sha "$PDF" | cut -c1-8)
+  perl -pi -e "s#($SLUG/$PDF)(\?v=[0-9a-f]+)?#\$1?v=$V#g" README.md
+  echo "$PDF: $(grep -c . "$TMP/final.txt") pages, version $V"
+}
+
+build_one "$AC_PDF" "dist/print.html" ""
+build_one "$TUTOR_PDF" "dist/print-tutor.html" "--tutor"

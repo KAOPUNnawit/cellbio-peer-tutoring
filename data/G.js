@@ -23,7 +23,7 @@ CVS.add({
     { t: "c", id: "G-C2", title: "DNA Replication Machinery & Exonuclease Activities", src: "Gene Expression II slides p.1–15",
       html: CVS.fig("g-replisome", "Semi-discontinuous synthesis on leading and lagging strands at the replication fork", "ge2", 6) +
             CVS.fig("g-exo", "Incorrect nucleotide removal on the newly synthesized strand before extension resumes", "ge2", 13) },
-    { t: "q", id: "G3", src: "AC81", core: true, keep: true,
+    { t: "q", id: "G3", src: "AC79 · AC81", core: true, keep: true,
       q: "A mutation in DNA polymerase eliminates its 3'→5' exonuclease activity. What is the most likely consequence?",
       o: [
         "Inability to initiate DNA synthesis",
@@ -33,7 +33,7 @@ CVS.add({
         "Failure to remove RNA primers during replication"
       ],
       a: 3,
-      ex: "3'→5' exonuclease activity mediates proofreading (excising misincorporated nucleotides in the reverse direction), so losing it markedly raises the mutation rate. Removing RNA primers (E) uses 5'→3' exonuclease activity (GE II slide p.13)." },
+      ex: "3'→5' exonuclease activity mediates proofreading (excising misincorporated nucleotides in the reverse direction), so losing it markedly raises the mutation rate. Removing RNA primers (E) uses 5'→3' exonuclease activity (GE II slide p.13). AC79 asked what is crucial for the high fidelity of DNA replication: the 3′ exonuclease of DNA polymerase." },
     { t: "q", id: "G4", src: "AC82 draft", core: true, keep: true,
       q: "กินยาแล้ว DNA replication เกิดได้แต่ตอนสุดท้ายเป็น DNA fragment ยาทำปฏิกิริยากับเอนไซม์ไหน <span class=\"muted\">(After taking a drug, DNA synthesis proceeds but ends up as unjoined DNA fragments — which enzyme does the drug inhibit?)</span>",
       o: ["DNA ligase", "DNA helicase", "DNA primase", "Topoisomerase II", "Telomerase"],
@@ -43,7 +43,7 @@ CVS.add({
 
     { t: "c", id: "G-C3", title: "End-Replication Problem & Telomerase", src: "Gene Expression II slides p.16–19",
       html: CVS.fig("g-telomere", "Ribonucleoprotein reverse transcriptase extending the 3' overhang at chromosome ends", "ge2", 18) },
-    { t: "q", id: "G5", src: "AC81", core: true, keep: true,
+    { t: "q", id: "G5", src: "AC77 · AC78 · AC81", core: true, keep: true,
       q: "Fibroblasts cultured in vitro divide normally at first, but after repeated divisions they enter permanent cell cycle arrest (replicative senescence). What is the most likely mechanism?",
       o: [
         "Inactive telomerase leads to telomere attrition",
@@ -54,7 +54,7 @@ CVS.add({
       ],
       a: 0,
       flag: "Recall note: AC81 only recalled the correct option (A); distractors B–E were added from GE II slides p.16–19.",
-      ex: "Most somatic cells (like fibroblasts) have little or no telomerase activity, so removal of the terminal RNA primer on the lagging strand shortens chromosome ends each cycle until critical telomere attrition triggers senescence (GE II slides p.17–19)." },
+      ex: "Most somatic cells (like fibroblasts) have little or no telomerase activity, so removal of the terminal RNA primer on the lagging strand shortens chromosome ends each cycle until critical telomere attrition triggers senescence (GE II slides p.17–19). AC77 asked which factor induces cell senescence (telomere shortening; distractors Rb activation, p16 activation, pro-apoptotic proteins, growth-factor receptors); in the AC78 version the key highlights Rb activation, p16 activation and telomere shortening together." },
 
     { t: "c", id: "G-C4", title: "DNA Damage & Single-Strand Repair (BER, NER, MMR)", src: "Gene Expression II slides p.20–25",
       html: CVS.fig("g-damage", "Major endogenous and exogenous DNA lesions matched with their repair pathways", "ge2", 20) +

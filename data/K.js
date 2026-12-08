@@ -20,7 +20,7 @@ CVS.add({
       ],
       a: 0,
       ex: "Motor proteins (myosin on actin; kinesin/dynein on microtubules) convert ATP hydrolysis into mechanical force (Cytoskeleton p.15, 31). Swimming uses microtubules (cilia/flagella), and Arp2/3 branches ACTIN filaments, not intermediate filaments." },
-    { t: "q", id: "K2", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "K2", src: "AC76 · AC82 draft", core: false, keep: true,
       q: "What is correct about molecular motors?",
       o: [
         "Can be activated by GTP",
@@ -30,7 +30,7 @@ CVS.add({
         "Generate energy for the cell"
       ],
       a: 2,
-      ex: "Molecular motors hydrolyze ATP (not GTP) to convert chemical energy into mechanical movement along cytoskeletal tracks, transporting vesicles and organelles (kinesin toward + end, dynein toward − end; Cytoskeleton p.15, 31)." },
+      ex: "Molecular motors hydrolyze ATP (not GTP) to convert chemical energy into mechanical movement along cytoskeletal tracks, transporting vesicles and organelles (kinesin toward + end, dynein toward − end; Cytoskeleton p.15, 31). AC76 asked for the incorrect statement about motor proteins and keyed “helps in actin polymerization”; motors use ATP to move along filaments (Cytoskeleton p.15)." },
 
     { t: "c", id: "K-C2", title: "Microtubules: MTOC, Cilia/Flagella, Motors & Drugs", src: "Cytoskeleton slides p.18–34",
       html: CVS.fig("k-cilia", "9+2 motile axoneme anchored by a 9+0 basal body", "cyto", 28) },
@@ -48,7 +48,7 @@ CVS.add({
 
     { t: "c", id: "K-C3", title: "Intermediate Filaments: Keratin (EBS) & Nuclear Lamins", src: "Cytoskeleton slides p.35–43",
       html: "" },
-    { t: "q", id: "K4", src: "AC81", core: true, keep: true,
+    { t: "q", id: "K4", src: "AC76 · AC78 · AC81", core: true, keep: true,
       q: "Laminopathies are a group of diseases with defects in nuclear lamin. Which of the following is LEAST likely to be affected?",
       o: [
         "Nuclear envelope formation",
@@ -58,7 +58,7 @@ CVS.add({
         "Intracellular transport"
       ],
       a: 4,
-      ex: "Nuclear lamins (type V IFs) form the nuclear lamina supporting nuclear shape, chromatin organization, mechanical strength, and nuclear envelope breakdown/reformation. Intracellular vesicle transport occurs in the cytoplasm along microtubules via kinesin/dynein." },
+      ex: "Nuclear lamins (type V IFs) form the nuclear lamina supporting nuclear shape, chromatin organization, mechanical strength, and nuclear envelope breakdown/reformation. Intracellular vesicle transport occurs in the cytoplasm along microtubules via kinesin/dynein. AC76 (nuclear lamin deficiency) and AC78 (Emery–Dreifuss muscular dystrophy from an LMNA mutation) asked what is expected and keyed nuclear distortion." },
     { t: "q", id: "K5", src: "AC82 draft", core: true, keep: true,
       q: "Skin blistering เกิดจากความผิดปกติของอะไร <span class=\"muted\">(Fragile basal epidermal keratinocytes rupturing to cause skin blistering in epidermolysis bullosa simplex result from a defect in which cytoskeletal network?)</span>",
       o: [
@@ -74,12 +74,12 @@ CVS.add({
     { t: "c", id: "K-C4", title: "Actin Arrays, Cell Crawling & Actin Toxins", src: "Cytoskeleton slides p.45–63",
       html: CVS.fig("k-actin", "Four structural arrangements of microfilaments inside animal cells", "cyto", 46) +
             CVS.fig("k-crawl", "Four-step mesenchymal migration cycle from leading-edge protrusion to rear contraction", "cyto", 59) },
-    { t: "q", id: "K6", src: "AC81", core: true, keep: true,
+    { t: "q", id: "K6", src: "AC77 · AC81", core: true, keep: true,
       q: "Scientists use fluorescent phalloidin, which binds to F-actin, to detect intracellular structure. Which of the following is not detectable with fluorescent phalloidin?",
       o: ["Pseudopodium", "Cilia", "Cell cortex", "Stress fiber", "Globular actin"],
       a: 1,
       flag: "PS82 official key chose B (Cilia — built from 9+2 microtubules, not actin). Note also that phalloidin binds the subunit interface of polymeric F-actin rather than monomeric globular actin (G-actin, choice E), so keep B as the intended structural contrast on this exam.",
-      ex: "Pseudopodia, cell cortex, and stress fibers are all F-actin arrays stained by phalloidin, whereas cilia are built from 9+2 microtubules (Cytoskeleton p.28, 46, 62)." },
+      ex: "Pseudopodia, cell cortex, and stress fibers are all F-actin arrays stained by phalloidin, whereas cilia are built from 9+2 microtubules (Cytoskeleton p.28, 46, 62). AC77 asked the same with microvilli, cell cortex, lamellipodia, stress fibre and globular actin as options and keyed globular actin, since phalloidin binds F-actin (Cytoskeleton p.62)." },
     { t: "q", id: "K7", src: "AC82 draft", core: true, keep: true,
       q: "การเคลื่อนที่แบบ Actin-based cell crawling ตรง Leading edge <span class=\"muted\">(Which event drives protrusion at the leading edge during actin-based cell crawling?)</span>",
       o: [

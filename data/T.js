@@ -37,7 +37,7 @@ CVS.add({
       html: CVS.fig("t-array", "Competitive two-color cDNA hybridization comparing tumor and reference expression", "mt1", 24) +
             CVS.fig("t-sanger", "Dideoxynucleotide chain-termination sequencing separated by capillary electrophoresis", "mt1", 25) +
             CVS.fig("t-ngs", "Comparison of short-read and long-read next-generation platforms by length and accuracy", "mt1", 28) },
-    { t: "q", id: "T3", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "T3", src: "AC77 · AC78 · AC82 draft", core: true, keep: true,
       q: "DNA microarray: Cy5 (red) = adenocarcinoma (tumor), Cy3 (green) = normal tissue. A gene spot appears bright RED. What does this indicate?",
       o: [
         "The gene is expressed equally in tumor and normal cells",
@@ -47,13 +47,13 @@ CVS.add({
         "Neither tissue expresses this gene"
       ],
       a: 3,
-      ex: "In a two-color cDNA microarray (MT I slide p.24), red (Cy5) = upregulated in tumor, green (Cy3) = higher in normal, yellow = equal expression, black = no expression in either." },
+      ex: "In a two-color cDNA microarray (MT I slide p.24), red (Cy5) = upregulated in tumor, green (Cy3) = higher in normal, yellow = equal expression, black = no expression in either. AC77 and AC78 showed a Cy3 (normal, green) / Cy5 (tumour, red) image of 40 genes and asked which spots are tumour-suppressor genes (green) or which gene is expressed about equally (yellow)." },
     { t: "q", id: "T4", src: "AC82 draft", core: false, keep: true,
       q: "เทคนิค blot ใดใช้ตรวจ mRNA expression <span class=\"muted\">(Which blotting technique detects specific mRNA transcripts?)</span>",
       o: ["Northern blot", "Southern blot", "Western blot", "Southwestern blot"],
       a: 0,
       ex: "SNoW DRoP mnemonic: Southern = DNA, Northern = RNA (mRNA), Western = Protein (MT I slides p.21, 39)." },
-    { t: "q", id: "T5", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "T5", src: "AC76 · AC78 · AC79 · AC82 draft", core: true, keep: true,
       q: "Sanger sequencing ยับยั้งการต่อสายยังไง โมเลกุลที่ใช้ (ddNTP) มีลักษณะพิเศษยังไง <span class=\"muted\">(How does Sanger sequencing terminate DNA strand elongation — what special feature defines ddNTPs?)</span>",
       o: [
         "Lacks a 3'-OH group (so no phosphodiester bond can form with the next nucleotide)",
@@ -62,7 +62,7 @@ CVS.add({
         "Covalently crosslinks the two DNA strands"
       ],
       a: 0,
-      ex: "Dideoxynucleoside triphosphates (ddNTPs) lack both the 2'-OH and 3'-OH groups on the ribose ring; once incorporated, DNA polymerase cannot form a 3'→5' phosphodiester bond with the next dNTP, terminating chain extension (MT I slide p.25)." },
+      ex: "Dideoxynucleoside triphosphates (ddNTPs) lack both the 2'-OH and 3'-OH groups on the ribose ring; once incorporated, DNA polymerase cannot form a 3'→5' phosphodiester bond with the next dNTP, terminating chain extension (MT I slide p.25). AC76 asked which component Sanger sequencing needs but standard PCR does not (ddNTPs), and AC78 and AC79 showed a dideoxynucleotide structure and asked which method uses it (Sanger sequencing)." },
     { t: "q", id: "T6", src: "AC81", core: true, keep: true,
       q: "Which next-generation sequencing (NGS) method is best for BOTH high accuracy and long read length?",
       o: [
@@ -101,11 +101,11 @@ CVS.add({
       ],
       a: 2,
       ex: "Ion exchangers are named after the charge of the COUNTER-ION (protein) they bind: negatively charged beads bind positively charged proteins (cations) → Cation exchange chromatography (MT I slide p.32)." },
-    { t: "q", id: "T9", src: "AC81", core: true, keep: true,
+    { t: "q", id: "T9", src: "AC76 · AC81", core: true, keep: true,
       q: "A diagnostic lab needs to detect and quantify HIV antigen/antibody across thousands of patient samples within a few hours. Which assay is most appropriate?",
       o: ["ELISA", "Western blot", "Southern blot", "SDS-PAGE", "2D gel electrophoresis"],
       a: 0,
-      ex: "ELISA runs in 96-well (or 384-well) plates with enzymatic colorimetric/fluorescent readout, enabling fast, quantitative, high-throughput screening of thousands of samples (MT I slides p.42–44). Western blot is used for confirmation, not mass screening." },
+      ex: "ELISA runs in 96-well (or 384-well) plates with enzymatic colorimetric/fluorescent readout, enabling fast, quantitative, high-throughput screening of thousands of samples (MT I slides p.42–44). Western blot is used for confirmation, not mass screening. AC76 asked the best method to detect antibodies against SARS-CoV-2: ELISA." },
 
     { t: "c", id: "T-C4", title: "Recombinant DNA Technology & Gene Cloning", src: "Molecular Technology II slides p.1–21",
       html: CVS.fig("t-vector", "Plasmid essentials: origin of replication, selectable antibiotic marker, and multiple cloning site", "mt2", 16) },

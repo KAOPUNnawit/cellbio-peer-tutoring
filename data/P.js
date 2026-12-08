@@ -9,7 +9,7 @@ CVS.add({
     { t: "c", id: "P-C1", title: "Sorting Pathways, Apicoplast & Gated Transport (Nucleus & Peroxisome)", src: "Protein Sorting slides p.1–22, 29",
       html: CVS.fig("p-overview", "Three major intracellular trafficking routes: gated, transmembrane, and vesicular", "sort", 9) +
             CVS.fig("p-nls", "Importin-mediated cargo passage through the nuclear pore complex driven by Ran-GTP", "sort", 15) },
-    { t: "q", id: "P1", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "P1", src: "AC78 · AC82 draft", core: true, keep: true,
       q: "VLCFA คั่ง เกิดความผิดปกติของ PEX เป็นความผิดปกติของ transport แบบไหน <span class=\"muted\">(Very-long-chain fatty acids accumulate due to a peroxisomal PEX defect — which of the 3 protein-sorting mechanisms is impaired?)</span>",
       o: [
         "Gated transport",
@@ -18,7 +18,7 @@ CVS.add({
         "Co-translational translocation"
       ],
       a: 0,
-      ex: "This course's Protein Sorting slides (p.12, 21–22, 29) explicitly classify BOTH nuclear AND peroxisomal import under Gated transport, because peroxisomal PEX13 forms a nuclear-pore-like YG-repeat phase that imports folded cargo proteins." },
+      ex: "This course's Protein Sorting slides (p.12, 21–22, 29) explicitly classify BOTH nuclear AND peroxisomal import under Gated transport, because peroxisomal PEX13 forms a nuclear-pore-like YG-repeat phase that imports folded cargo proteins. AC78 gave a similar case (very high VLCFA, low plasmalogens, white-matter changes) and asked for the defect: mutation of Pex-encoding genes (Protein Sorting slide p.22)." },
     { t: "q", id: "P2", src: "AC82 draft", core: true, keep: true,
       q: "Fosmidomycin is an antimalarial drug against Plasmodium falciparum that does not harm human RBCs or hepatocytes. Which organelle is targeted?",
       o: ["Apicoplast", "Mitochondria", "Peroxisome", "Lysosome", "Golgi apparatus"],

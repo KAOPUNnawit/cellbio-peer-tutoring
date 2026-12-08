@@ -8,7 +8,7 @@ CVS.add({
   items: [
     { t: "c", id: "M-C1", title: "Prokaryotic vs Eukaryotic Cells & Central Dogma", src: "Macro slides p.9–14",
       html: CVS.fig("m-prokeuk", "Genetic information flow in bacteria versus nucleated cells", "macro", 12) },
-    { t: "q", id: "M1", src: "AC81", core: true, keep: true,
+    { t: "q", id: "M1", src: "AC78 · AC81", core: true, keep: true,
       q: "Which of the following is NOT found in prokaryote?",
       o: [
         "Circular DNA",
@@ -19,7 +19,7 @@ CVS.add({
       ],
       a: 4,
       ex: "Prokaryotes have circular naked DNA, polyribosomes, coupled transcription–translation, and polycistronic mRNA, but lack true histone-packaged chromatin and membrane-bound nuclei (Macro slides p.10–14)." },
-    { t: "q", id: "M2", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "M2", src: "AC79 · AC82 draft", core: true, keep: true,
       q: "prokaryote มี eukaryote ไม่มี <span class=\"muted\">(Which feature is present in prokaryotes but absent in eukaryotes?)</span>",
       o: [
         "Coupling of transcription and translation",
@@ -29,8 +29,8 @@ CVS.add({
       ],
       a: 0,
       flag: "AC82 draft recalled choices 1–2 ('coupling transcription translation', '5' cap'); distractors C–D were added from Macro slides p.11–14.",
-      ex: "Because prokaryotes lack a nuclear envelope, ribosomes translate mRNA simultaneously as RNA polymerase transcribes it (coupled transcription–translation). 5' capping, splicing, and histones belong to eukaryotes." },
-    { t: "q", id: "M3", src: "AC82 draft", core: false, keep: true,
+      ex: "Because prokaryotes lack a nuclear envelope, ribosomes translate mRNA simultaneously as RNA polymerase transcribes it (coupled transcription–translation). 5' capping, splicing, and histones belong to eukaryotes. AC79 asked the reverse (which structure isn’t found in eukaryotic cells?), keyed coupling of transcription and translation, with monocistronic mRNA, circular DNA, polysome and 70S ribosome as distractors." },
+    { t: "q", id: "M3", src: "AC76 · AC77 · AC82 draft", core: false, keep: true,
       q: "Which process occurs in both eukaryote and prokaryote?",
       o: [
         "Polycistronic DNA",
@@ -40,7 +40,7 @@ CVS.add({
         "RNA Splicing"
       ],
       a: 1,
-      ex: "Polyribosomes (polysomes — strings of multiple ribosomes translating one mRNA simultaneously) occur in BOTH prokaryotes and eukaryotes (Macro slide p.13). Coupling is prokaryotic; RNA splicing and extensive ER/Golgi glycosylation are eukaryotic." },
+      ex: "Polyribosomes (polysomes — strings of multiple ribosomes translating one mRNA simultaneously) occur in BOTH prokaryotes and eukaryotes (Macro slide p.13). Coupling is prokaryotic; RNA splicing and extensive ER/Golgi glycosylation are eukaryotic. AC76 and AC77 asked the same with coupling of transcription and translation, 7-methylguanosine capping, RNA maturation and glycosylation as distractors." },
 
     { t: "c", id: "M-C2", title: "Chemical Bonds & Protein Folding", src: "Macro slides p.25–36",
       html: CVS.fig("m-bonds", "Strong covalent linkages versus weak non-covalent macromolecular interactions", "macro", 26) +
@@ -77,7 +77,7 @@ CVS.add({
 
     { t: "c", id: "M-C4", title: "Lipids, Protein Functions & Supramolecular Assembly", src: "Macro slides p.37–38, 49–60",
       html: CVS.fig("m-myelin", "Lipid-rich axonal wrapping enabling rapid saltatory nerve conduction", "macro", 53) },
-    { t: "q", id: "M7", src: "AC81 · AC82 draft", core: true, keep: true,
+    { t: "q", id: "M7", src: "AC75 · AC81 · AC82 draft", core: true, keep: true,
       q: "Which of the following is NOT the basic function of proteins?",
       o: [
         "Electrical and mechanical insulator",
@@ -87,7 +87,7 @@ CVS.add({
         "Reserve energy for liver to maintain blood glucose levels"
       ],
       a: 0,
-      ex: "Electrical insulation (myelin sheath lipids) and mechanical/thermal insulation (adipose triacylglycerols) are signature functions of LIPIDS, not proteins (Macro slides p.37, 52–53). During fasting after glycogen runs out, muscle proteins do provide amino acids for hepatic gluconeogenesis to maintain blood glucose." },
+      ex: "Electrical insulation (myelin sheath lipids) and mechanical/thermal insulation (adipose triacylglycerols) are signature functions of LIPIDS, not proteins (Macro slides p.37, 52–53). During fasting after glycogen runs out, muscle proteins do provide amino acids for hepatic gluconeogenesis to maintain blood glucose. AC75 asked the same idea and keyed “primary source of energy”, with cell movement, regulation of metabolism, catalysis and defence against bacteria as true protein functions." },
     { t: "tf", id: "M8", src: "Macro slides p.58–60", core: false,
       q: "Supramolecular complexes such as ribosomes, chromatin, membranes, and cytoskeletal filaments self-assemble primarily via non-covalent interactions.",
       a: true,

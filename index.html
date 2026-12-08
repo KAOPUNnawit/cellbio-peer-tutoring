@@ -237,6 +237,13 @@ button, input { font: inherit; color: inherit; }
 .lt-tbl td { border-bottom: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
 .lt .eqn { font-size: 1.15em; padding: 2px 0; }
 
+/* AC-based learning PDF page badges (src/pdf-pages.js) */
+.chip.pdfpg { background: var(--ven-soft); color: var(--ven); border: 1px solid var(--ven); font-weight: 600; text-decoration: none; }
+.chip.pdfpg:hover { background: var(--ven); color: var(--sheet); }
+.pos .pos-pdf { color: var(--ven); font-weight: 600; text-decoration: none; }
+.pos .pos-pdf:hover { text-decoration: underline; }
+.toc .tpg { font-family: var(--f-mono); font-size: .8em; color: var(--ink2); margin-left: 6px; white-space: nowrap; }
+
 /* ---------- interactive flowcharts (src/flows.js): PFT on P-C4, acid-base on A-C5 ---------- */
 .flowx { border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); padding: 14px; display: grid; gap: 12px; min-width: 0; }
 .fx-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
@@ -349,6 +356,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chk input { accent-color: var(--art); width: 16px; height: 16px; margin: 0; }
 .icon { display: inline-grid; place-items: center; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 8px; height: 32px; width: 34px; padding: 0; cursor: pointer; }
 .icon svg { width: 16px; height: 16px; }
+.resetbtn { height: 32px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink2); border-radius: 8px; padding: 0 10px; font: 500 .8em var(--f-body); cursor: pointer; white-space: nowrap; }
+.resetbtn:hover { color: var(--art); border-color: var(--art); }
 main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 0; }
 #present { max-width: 1180px; margin: 0 auto; }
 #present .card { font-size: clamp(15px, .5vw + 11.5px, 20px); }
@@ -429,6 +438,7 @@ kbd { font: .82em var(--f-mono); border: 1px solid var(--rule); border-bottom-wi
       <button type="button" id="vBrowse" aria-pressed="false">Browse</button>
     </div>
     <label class="chk" for="coreOnly"><input type="checkbox" id="coreOnly"> Core only</label>
+    <button type="button" class="resetbtn" id="resetBtn" title="Clear revealed blanks, answers and your place in the deck">Reset progress</button>
     <button type="button" class="icon" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8,1.5 A6.5,6.5 0 0 1 8,14.5 Z" fill="currentColor"/></svg></button>
     <button type="button" class="icon" id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5,5.5 V1.5 H5.5 M10.5,1.5 H14.5 V5.5 M14.5,10.5 V14.5 H10.5 M5.5,14.5 H1.5 V10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
@@ -486,7 +496,8 @@ window.CVS = {
     case1: 'Case Discussion 1 (TTX & Cholera)',
     case2: 'Case Discussion 2 (Ehlers-Danlos)',
     case3: 'Case Discussion 3 (Thalassemia)',
-    ac81: 'ACetaldehyde81 Part I (AC81)'
+    ac81: 'ACetaldehyde81 Part I (AC81)',
+    ac7579: 'AC75–79 Cell Biology recall (MDCU 75–79)'
   },
   cloze: function (h) { return String(h).replace(/\{\{([\s\S]*?)\}\}/g, '<span class="cz">$1</span>'); },
   fig: function (name, cap, pdf, page, cls) {
@@ -495,6 +506,8 @@ window.CVS = {
     var alt = String(cap).replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
     return '<figure class="scan' + (cls ? ' ' + cls : '') + '"><div class="paperimg"><img src="img/' + name + '.jpg" width="' + d[0] + '" height="' + d[1] + '" alt="' + alt + '" loading="lazy" decoding="async"></div><figcaption>' + cap + ' <span class="src">' + (this.SRC[pdf] || pdf) + ', p.' + page + '</span></figcaption></figure>';
   },
+  /* A figure that gives away the card's blanks: collapsed under a summary line in the decks (shown open in both PDFs). */
+  ans: function (fig, label) { return '<details class="figans"><summary>' + (label || 'The slide (shows the answers)') + '</summary>' + fig + '</details>'; },
   shuffle: function (it) {
     if (it.t !== 'q' || it.keep) return;
     var h = 2166136261, i;
@@ -508,98 +521,108 @@ window.CVS = {
     it.o = ord.map(function (k) { return it.o[k]; });
     it.a = Array.isArray(it.a) ? it.a.map(function (k) { return ord.indexOf(k); }).sort(function (a, b) { return a - b; }) : ord.indexOf(it.a);
   },
-  add: function (s) { s.items.forEach(this.shuffle); this.sections.push(s); }
+  add: function (s) { s.items.forEach(this.shuffle); this.sections.push(s); },
+  /* Past-paper questions (data/past75.js): insert items after concept card cid and any questions already placed after it.
+     Past-paper options keep the recalled order (keep: true by default); a is the index of the key. */
+  after: function (cid, items) {
+    var S = this.sections, s, i, j;
+    for (s = 0; s < S.length; s++) { i = S[s].items.map(function (x) { return x.id; }).indexOf(cid); if (i >= 0) break; }
+    if (s === S.length) throw new Error('CVS.after: no card ' + cid);
+    for (j = i + 1; j < S[s].items.length && S[s].items[j].t !== 'c'; j++);
+    items.forEach(function (it) { if (it.t === undefined) it.t = 'q'; if (it.keep === undefined) it.keep = true; window.CVS.shuffle(it); });
+    S[s].items.splice.apply(S[s].items, [j, 0].concat(items));
+  }
 };
 
-/* Generated by tools/dims.sh from img/*.jpg. */
+/* Generated by tools/dims.js from img/*.jpg. */
 CVS.dims = {
-  "a-anchor": [1092, 398],
-  "a-collagen": [1056, 452],
-  "a-pemphigus": [1044, 439],
-  "a-selectin": [1104, 364],
-  "a-table": [1044, 472],
-  "a-tight": [1068, 284],
-  "b-cftr": [852, 527],
-  "b-chol": [1116, 603],
-  "b-cholera": [672, 452],
-  "b-eatme": [840, 648],
-  "b-flip": [1056, 540],
-  "b-glut2": [624, 473],
-  "b-hk": [672, 554],
-  "b-modes": [696, 466],
-  "b-mosaic": [1128, 702],
-  "b-ttx": [936, 466],
-  "c-cap": [900, 504],
-  "c-ferritin": [864, 432],
-  "c-lacop": [1032, 450],
-  "c-meth": [1128, 630],
-  "c-splice": [1020, 468],
-  "c-tfr": [864, 432],
+  "a-anchor": [1772, 955],
+  "a-collagen": [1833, 976],
+  "a-pemphigus": [1802, 1005],
+  "a-selectin": [1788, 945],
+  "a-table": [1707, 879],
+  "a-tight": [1761, 974],
+  "b-cftr": [1886, 1050],
+  "b-chol": [1378, 863],
+  "b-cholera": [1649, 1034],
+  "b-eatme": [1072, 1010],
+  "b-flip": [1225, 891],
+  "b-glut2": [1610, 1068],
+  "b-hk": [1293, 1028],
+  "b-modes": [1178, 993],
+  "b-mosaic": [1359, 1046],
+  "b-ttx": [1388, 849],
+  "c-cap": [1218, 1000],
+  "c-ferritin": [1266, 1006],
+  "c-lacop": [1241, 741],
+  "c-meth": [1434, 983],
+  "c-splice": [1244, 1007],
+  "c-tfr": [1380, 1006],
   "e-ac81arg": [420, 255],
-  "e-acten": [1032, 459],
-  "e-inhib": [816, 493],
-  "e-inhibtbl": [1080, 500],
-  "e-ph": [996, 472],
-  "g-ber": [552, 819],
-  "g-damage": [1140, 738],
-  "g-dsb": [756, 639],
-  "g-exo": [984, 558],
-  "g-ner": [576, 819],
-  "g-replisome": [1116, 648],
-  "g-telomere": [1044, 486],
-  "k-actin": [1092, 475],
-  "k-cilia": [480, 509],
-  "k-crawl": [1008, 568],
-  "k-force": [1080, 560],
-  "k-table": [1152, 644],
-  "m-bonds": [1032, 506],
-  "m-myelin": [936, 506],
-  "m-prokeuk": [888, 506],
-  "m-secstr": [648, 365],
+  "e-acten": [1920, 1039],
+  "e-inhib": [1920, 979],
+  "e-inhibtbl": [1920, 976],
+  "e-ph": [1920, 979],
+  "g-ber": [1364, 1045],
+  "g-damage": [1346, 1064],
+  "g-dsb": [1396, 1034],
+  "g-exo": [1347, 1028],
+  "g-ner": [1370, 1056],
+  "g-replisome": [1399, 1039],
+  "g-telomere": [1358, 1009],
+  "k-actin": [1632, 924],
+  "k-cilia": [1632, 924],
+  "k-crawl": [1632, 924],
+  "k-force": [1632, 924],
+  "k-table": [1632, 924],
+  "m-bonds": [1778, 946],
+  "m-myelin": [1680, 879],
+  "m-prokeuk": [1478, 1041],
+  "m-secstr": [1673, 996],
   "o-ac81cell": [372, 306],
-  "o-apop": [1056, 322],
-  "o-chrom": [768, 577],
-  "o-er": [456, 441],
-  "o-lyso": [528, 619],
-  "o-m6p": [360, 628],
-  "o-mem": [1104, 483],
-  "o-mito": [456, 492],
-  "o-perox": [432, 492],
-  "p-coats": [840, 365],
-  "p-mito": [876, 365],
-  "p-nls": [912, 405],
-  "p-overview": [672, 500],
-  "p-retro": [780, 365],
-  "p-srp": [780, 446],
+  "o-apop": [1628, 890],
+  "o-chrom": [1683, 902],
+  "o-er": [1333, 895],
+  "o-lyso": [1554, 915],
+  "o-m6p": [1633, 918],
+  "o-mem": [1545, 894],
+  "o-mito": [1662, 882],
+  "o-perox": [1625, 913],
+  "p-coats": [1920, 1080],
+  "p-mito": [1920, 1080],
+  "p-nls": [1920, 1080],
+  "p-overview": [1920, 1080],
+  "p-retro": [1920, 1080],
+  "p-srp": [1920, 1080],
   "r-case3gel": [540, 497],
-  "r-elong": [648, 603],
-  "r-init": [504, 720],
-  "r-mrnaproc": [1104, 612],
-  "r-thal": [1176, 648],
+  "r-elong": [1420, 1066],
+  "r-init": [1395, 1037],
+  "r-mrnaproc": [1336, 1051],
+  "r-thal": [1422, 1014],
   "s-ac81gpcr": [408, 662],
-  "s-gpcrgef": [600, 449],
-  "s-nuclear": [840, 390],
-  "s-ras": [840, 305],
-  "s-receptors": [648, 543],
-  "s-rtk": [852, 407],
-  "t-array": [1128, 738],
-  "t-chrom": [1152, 666],
-  "t-crispr": [384, 432],
-  "t-elisa": [1104, 612],
-  "t-ngs": [1032, 594],
-  "t-pcr": [1152, 738],
-  "t-qpcr": [696, 612],
-  "t-rflp": [1092, 522],
-  "t-sanger": [1104, 666],
-  "t-sds": [1104, 720],
-  "t-therapy": [984, 297],
-  "t-vector": [1080, 365],
-  "y-check": [504, 560],
-  "y-meiosis": [552, 644],
-  "y-onco": [600, 407],
-  "y-p53": [576, 644],
-  "y-phases": [528, 543],
-  "y-rb": [528, 407],
+  "s-gpcrgef": [1601, 924],
+  "s-nuclear": [1625, 924],
+  "s-ras": [1601, 924],
+  "s-receptors": [1606, 924],
+  "s-rtk": [1601, 924],
+  "t-array": [1401, 1070],
+  "t-chrom": [1440, 1073],
+  "t-crispr": [1858, 1001],
+  "t-elisa": [1399, 1047],
+  "t-ngs": [1291, 948],
+  "t-pcr": [1423, 1064],
+  "t-qpcr": [1421, 1076],
+  "t-rflp": [1422, 1058],
+  "t-sanger": [1440, 1076],
+  "t-sds": [1419, 1077],
+  "t-therapy": [1725, 920],
+  "t-vector": [1696, 970],
+  "y-check": [1499, 887],
+  "y-meiosis": [1509, 913],
+  "y-onco": [1511, 900],
+  "y-p53": [1511, 901],
+  "y-phases": [1512, 900],
+  "y-rb": [1554, 896],
 };
 
 /* Section M: Macromolecules of Life (170869 Macromolecules of life lecture-Aug26.pdf, 61 pp.) */
@@ -612,7 +635,7 @@ CVS.add({
   items: [
     { t: "c", id: "M-C1", title: "Prokaryotic vs Eukaryotic Cells & Central Dogma", src: "Macro slides p.9–14",
       html: CVS.fig("m-prokeuk", "Genetic information flow in bacteria versus nucleated cells", "macro", 12) },
-    { t: "q", id: "M1", src: "AC81", core: true, keep: true,
+    { t: "q", id: "M1", src: "AC78 · AC81", core: true, keep: true,
       q: "Which of the following is NOT found in prokaryote?",
       o: [
         "Circular DNA",
@@ -623,7 +646,7 @@ CVS.add({
       ],
       a: 4,
       ex: "Prokaryotes have circular naked DNA, polyribosomes, coupled transcription–translation, and polycistronic mRNA, but lack true histone-packaged chromatin and membrane-bound nuclei (Macro slides p.10–14)." },
-    { t: "q", id: "M2", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "M2", src: "AC79 · AC82 draft", core: true, keep: true,
       q: "prokaryote มี eukaryote ไม่มี <span class=\"muted\">(Which feature is present in prokaryotes but absent in eukaryotes?)</span>",
       o: [
         "Coupling of transcription and translation",
@@ -633,8 +656,8 @@ CVS.add({
       ],
       a: 0,
       flag: "AC82 draft recalled choices 1–2 ('coupling transcription translation', '5' cap'); distractors C–D were added from Macro slides p.11–14.",
-      ex: "Because prokaryotes lack a nuclear envelope, ribosomes translate mRNA simultaneously as RNA polymerase transcribes it (coupled transcription–translation). 5' capping, splicing, and histones belong to eukaryotes." },
-    { t: "q", id: "M3", src: "AC82 draft", core: false, keep: true,
+      ex: "Because prokaryotes lack a nuclear envelope, ribosomes translate mRNA simultaneously as RNA polymerase transcribes it (coupled transcription–translation). 5' capping, splicing, and histones belong to eukaryotes. AC79 asked the reverse (which structure isn’t found in eukaryotic cells?), keyed coupling of transcription and translation, with monocistronic mRNA, circular DNA, polysome and 70S ribosome as distractors." },
+    { t: "q", id: "M3", src: "AC76 · AC77 · AC82 draft", core: false, keep: true,
       q: "Which process occurs in both eukaryote and prokaryote?",
       o: [
         "Polycistronic DNA",
@@ -644,7 +667,7 @@ CVS.add({
         "RNA Splicing"
       ],
       a: 1,
-      ex: "Polyribosomes (polysomes — strings of multiple ribosomes translating one mRNA simultaneously) occur in BOTH prokaryotes and eukaryotes (Macro slide p.13). Coupling is prokaryotic; RNA splicing and extensive ER/Golgi glycosylation are eukaryotic." },
+      ex: "Polyribosomes (polysomes — strings of multiple ribosomes translating one mRNA simultaneously) occur in BOTH prokaryotes and eukaryotes (Macro slide p.13). Coupling is prokaryotic; RNA splicing and extensive ER/Golgi glycosylation are eukaryotic. AC76 and AC77 asked the same with coupling of transcription and translation, 7-methylguanosine capping, RNA maturation and glycosylation as distractors." },
 
     { t: "c", id: "M-C2", title: "Chemical Bonds & Protein Folding", src: "Macro slides p.25–36",
       html: CVS.fig("m-bonds", "Strong covalent linkages versus weak non-covalent macromolecular interactions", "macro", 26) +
@@ -681,7 +704,7 @@ CVS.add({
 
     { t: "c", id: "M-C4", title: "Lipids, Protein Functions & Supramolecular Assembly", src: "Macro slides p.37–38, 49–60",
       html: CVS.fig("m-myelin", "Lipid-rich axonal wrapping enabling rapid saltatory nerve conduction", "macro", 53) },
-    { t: "q", id: "M7", src: "AC81 · AC82 draft", core: true, keep: true,
+    { t: "q", id: "M7", src: "AC75 · AC81 · AC82 draft", core: true, keep: true,
       q: "Which of the following is NOT the basic function of proteins?",
       o: [
         "Electrical and mechanical insulator",
@@ -691,7 +714,7 @@ CVS.add({
         "Reserve energy for liver to maintain blood glucose levels"
       ],
       a: 0,
-      ex: "Electrical insulation (myelin sheath lipids) and mechanical/thermal insulation (adipose triacylglycerols) are signature functions of LIPIDS, not proteins (Macro slides p.37, 52–53). During fasting after glycogen runs out, muscle proteins do provide amino acids for hepatic gluconeogenesis to maintain blood glucose." },
+      ex: "Electrical insulation (myelin sheath lipids) and mechanical/thermal insulation (adipose triacylglycerols) are signature functions of LIPIDS, not proteins (Macro slides p.37, 52–53). During fasting after glycogen runs out, muscle proteins do provide amino acids for hepatic gluconeogenesis to maintain blood glucose. AC75 asked the same idea and keyed “primary source of energy”, with cell movement, regulation of metabolism, catalysis and defence against bacteria as true protein functions." },
     { t: "tf", id: "M8", src: "Macro slides p.58–60", core: false,
       q: "Supramolecular complexes such as ribosomes, chromatin, membranes, and cytoskeletal filaments self-assemble primarily via non-covalent interactions.",
       a: true,
@@ -744,17 +767,17 @@ CVS.add({
       o: ["Proenzyme", "Coenzyme", "Prosthetic group", "Apoenzyme", "Isozyme"],
       a: 1,
       ex: "Organic vitamin-derived cofactors (like thiamine pyrophosphate from vitamin B1) are coenzymes that activate an inactive apoenzyme into a functional holoenzyme (Enzyme slides p.10–11). Prosthetic groups are tightly/covalently bound (e.g., heme)." },
-    { t: "q", id: "E5", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "E5", src: "AC77 · AC78 · AC82 draft", core: false, keep: true,
       q: "enzyme ก่อนจับ cofactor เรียกว่า <span class=\"muted\">(An inactive enzyme before binding its cofactor is called what?)</span>",
       o: ["Apoenzyme", "Proenzyme", "Holoenzyme", "Isozyme"],
       a: 0,
-      ex: "Apoenzyme (inactive protein alone) + cofactor/coenzyme → Holoenzyme (active). Proenzyme/zymogen is an inactive precursor requiring proteolytic cleavage." },
-    { t: "q", id: "E6", src: "AC81", core: true, keep: true,
+      ex: "Apoenzyme (inactive protein alone) + cofactor/coenzyme → Holoenzyme (active). Proenzyme/zymogen is an inactive precursor requiring proteolytic cleavage. AC77 and AC78 framed it as an enzyme that needs tightly bound biotin to carboxylate pyruvate to oxaloacetate (the recall names it “pyruvate dehydrogenase”; biotin → carboxylation, Enzyme slide p.11): without biotin it is the apoenzyme." },
+    { t: "q", id: "E6", src: "AC77 · AC81", core: true, keep: true,
       q: "From the given reaction, what type of enzyme is arginase?",
       fig: CVS.fig("e-ac81arg", "Arginase reaction from AC81 showing cleavage of arginine with H₂O into urea and ornithine", "ac81", 6),
       o: ["Lyase", "Hydrolase", "Transferase", "Oxidoreductase", "Synthase"],
       a: 1,
-      ex: "Arginase uses H₂O to cleave a C–N bond in arginine to yield urea + ornithine — cleavage using water defines a Hydrolase (EC 3, Enzyme slide p.12)." },
+      ex: "Arginase uses H₂O to cleave a C–N bond in arginine to yield urea + ornithine — cleavage using water defines a Hydrolase (EC 3, Enzyme slide p.12). AC77 asked the class of Cas9, a bacterial RNA-guided enzyme that cleaves DNA strands: also a hydrolase." },
     { t: "q", id: "E7", src: "AC82 draft", core: false, keep: true,
       q: "Glutathione + NADPH + H⁺ เป็นปฏิกิริยาเอนไซม์ชนิดไหน <span class=\"muted\">(Glutathione reduction using NADPH + H⁺ is catalyzed by which enzyme class?)</span>",
       o: ["Oxidoreductase", "Lyase", "Hydrolase", "Transferase"],
@@ -808,11 +831,11 @@ CVS.add({
     { t: "c", id: "O-C1", title: "Organelle Classification, Plasma Membrane & Nucleus", src: "Organelle slides p.8–15",
       html: CVS.fig("o-mem", "Distribution of double- and single-membrane eukaryotic organelles", "org", 9) +
             CVS.fig("o-chrom", "Chromatin compaction states from DNA double helix to metaphase chromosome", "org", 12) },
-    { t: "q", id: "O1", src: "AC81", core: true, keep: true,
+    { t: "q", id: "O1", src: "AC76 · AC77 · AC78 · AC81", core: true, keep: true,
       q: "Which molecule is essential for maintaining the fluidity of the cell membrane, by increasing the fluidity when the temperature is low and decreasing the fluidity when the temperature is high?",
       o: ["Cholesterol", "Membrane protein", "Phospholipid", "Glycolipid", "Sphingolipid"],
       a: 0,
-      ex: "Cholesterol buffers membrane fluidity bidirectionally: at low temperature it prevents tight phospholipid packing (antifreeze → ↑ fluidity), and at high temperature its rigid ring restrains tail motion (coolant → ↓ fluidity)." },
+      ex: "Cholesterol buffers membrane fluidity bidirectionally: at low temperature it prevents tight phospholipid packing (antifreeze → ↑ fluidity), and at high temperature its rigid ring restrains tail motion (coolant → ↓ fluidity). AC77 asked how cholesterol affects membrane properties (↑ fluidity at low, ↓ at high temperature), AC76 what happens when cholesterol rises (fluidity decreases at high temperature) and AC78 when it falls (fluidity decreases at low temperature) (Membrane Pt.1 p.17). In the AC78 version “increased ion permeability” is also defensible, since cholesterol reduces membrane permeability (p.17)." },
 
     { t: "c", id: "O-C2", title: "Mitochondria: Energy & Intrinsic Apoptosis", src: "Organelle slides p.16–20",
       html: CVS.fig("o-mito", "Four structural compartments of the energy-producing double-membrane organelle", "org", 16) +
@@ -841,11 +864,11 @@ CVS.add({
     { t: "c", id: "O-C4", title: "Lysosomes, M6P Targeting & Gaucher Disease", src: "Organelle slides p.28–35",
       html: CVS.fig("o-lyso", "Acidic digestive compartment maintained by an ATP-driven proton pump", "org", 28) +
             CVS.fig("o-m6p", "Vesicular delivery of acid hydrolases from cis/trans cisternae to late endosomes", "org", 30) },
-    { t: "q", id: "O5", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "O5", src: "AC78 · AC82 draft", core: true, keep: true,
       q: "M6P สร้างจาก??? <span class=\"muted\">(In which organelle is the mannose 6-phosphate tag added to precursor lysosomal hydrolases?)</span>",
       o: ["Lysosome", "Golgi", "Peroxisome", "ER", "Mitochondria"],
       a: 1,
-      ex: "Precursor lysosomal hydrolases are synthesized in the RER and receive their mannose 6-phosphate (M6P) tag in the cis-Golgi before binding M6P receptors in the trans-Golgi network for lysosomal delivery (Organelles slide p.30). Defect in M6P tagging causes I-cell disease." },
+      ex: "Precursor lysosomal hydrolases are synthesized in the RER and receive their mannose 6-phosphate (M6P) tag in the cis-Golgi before binding M6P receptors in the trans-Golgi network for lysosomal delivery (Organelles slide p.30). Defect in M6P tagging causes I-cell disease. AC78 asked which organelle lets lysosomal enzymes be packed correctly into lysosomes (Golgi body), and gave an I-cell-type case with lysosomal enzymes in the extracellular matrix asking which organelle is affected (Golgi apparatus)." },
     { t: "q", id: "O6", src: "Organelle slides p.33–35", core: false,
       q: "A 35-year-old man has hepatosplenomegaly, easy bruising, pancytopenia, and bone marrow macrophages with a 'crinkled tissue paper' cytoplasm. Which lysosomal enzyme is deficient?",
       o: [
@@ -879,11 +902,11 @@ CVS.add({
             CVS.fig("b-flip", "ATP-dependent inward/outward translocators versus Ca²⁺-dependent bidirectional scrambling", "mem1", 8) +
             CVS.fig("b-eatme", "Outer-leaflet lipid exposure recognized by macrophage Tim4 receptors", "mem1", 9) +
             CVS.fig("b-chol", "Sterol buffering of lipid tail packing at low and high temperatures", "mem1", 17) },
-    { t: "q", id: "B1", src: "AC81", core: true, keep: true,
+    { t: "q", id: "B1", src: "AC76 · AC81", core: true, keep: true,
       q: "Radiolabeled annexin V is used to detect an apoptotic “Eat Me” signal on the outer leaflet of plasma membrane. What phospholipid is responsible for this phenomenon?",
       o: ["Cholesterol", "Sphingomyelin", "Phosphatidylcholine", "Phosphatidylinositol", "Phosphatidylserine"],
       a: 4,
-      ex: "In healthy cells, phosphatidylserine (PS) is restricted to the inner (cytosolic) leaflet by flippase. During apoptosis (or platelet activation), scramblase flips PS to the outer leaflet as an 'Eat Me' signal detected by annexin V or macrophage Tim4 (Membrane Pt.1 p.8–10)." },
+      ex: "In healthy cells, phosphatidylserine (PS) is restricted to the inner (cytosolic) leaflet by flippase. During apoptosis (or platelet activation), scramblase flips PS to the outer leaflet as an 'Eat Me' signal detected by annexin V or macrophage Tim4 (Membrane Pt.1 p.8–10). AC76 asked which technique shows the distribution of phosphatidylserine in the membrane: fluorescent annexin V." },
     { t: "q", id: "B2", src: "AC82 draft", core: true, keep: true,
       q: "อะไร regulate ให้ PS อยู่ด้านใน <span class=\"muted\">(Which lipid transporter keeps phosphatidylserine confined to the inner cytosolic leaflet?)</span>",
       o: ["Flippase", "Floppase", "Scramblase", "Ankyrin", "Phospholipase C"],
@@ -912,7 +935,7 @@ CVS.add({
       o: ["SGLT1", "SGLT2", "GLUT2", "Na⁺/K⁺ ATPase", "H⁺/K⁺ ATPase"],
       a: 2,
       ex: "Glucose enters enterocytes across the apical brush border via SGLT1 (secondary active Na⁺-glucose symport) and exits across the basolateral membrane into the bloodstream via GLUT2 (facilitated uniport; Membrane Pt.2 p.13)." },
-    { t: "q", id: "B5", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "B5", src: "AC78 · AC82 draft", core: false, keep: true,
       q: "(อธิบายการขนส่งของ glucose ว่าเข้าพร้อมกับ sodium และเมื่อกลูโคสในเซลล์ลำไส้มากขึ้นเรื่อยๆ) Which process is used in the transportation of glucose through the basolateral membrane to the concentration gradient?",
       o: [
         "Simple diffusion through cell membrane",
@@ -922,13 +945,13 @@ CVS.add({
         "Receptor mediated"
       ],
       a: 2,
-      ex: "Because apical SGLT1 concentrates glucose inside the enterocyte, basolateral exit down its concentration gradient requires no ATP — facilitated diffusion (uniport) via GLUT2." },
+      ex: "Because apical SGLT1 concentrates glucose inside the enterocyte, basolateral exit down its concentration gradient requires no ATP — facilitated diffusion (uniport) via GLUT2. AC78 showed the intestinal glucose-absorption figure and asked what glucose transport across GLUT2 is called: passive, facilitated diffusion (Membrane Pt.2 p.13)." },
 
     { t: "c", id: "B-C4", title: "Bulk Transport, PCSK9 & Clinical Channelopathies", src: "Membrane Pt.2 p.15–36",
       html: CVS.fig("b-ttx", "Voltage-gated sodium blockade preventing nerve depolarization", "mem2", 30) +
             CVS.fig("b-cholera", "GM1 ganglioside entry elevating cAMP and locking open apical chloride secretion", "mem2", 31) +
             CVS.fig("b-cftr", "Airway chloride channel dysfunction leading to thick dehydrated mucus", "mem2", 33) },
-    { t: "q", id: "B6", src: "AC81 · Case 1", core: true, keep: true,
+    { t: "q", id: "B6", src: "AC77 · AC81 · Case 1", core: true, keep: true,
       q: "(Case 1 – Tetrodotoxin and Cholera toxin poisoning) A 45-year-old man is presented with tingling and numbness after ingesting grilled pufferfish sticks. A certain toxin present in the fish is responsible for the symptoms. Which type of transport is affected by this toxin?",
       o: [
         "Simple diffusion",
@@ -938,7 +961,7 @@ CVS.add({
         "Endocytosis"
       ],
       a: 1,
-      ex: "Tetrodotoxin (TTX, from pufferfish or horseshoe crab) blocks voltage-gated Na⁺ channels on nerve membranes. Ion channels mediate passive downhill ion flow = facilitated diffusion (Membrane Pt.2 p.6, 30)." },
+      ex: "Tetrodotoxin (TTX, from pufferfish or horseshoe crab) blocks voltage-gated Na⁺ channels on nerve membranes. Ion channels mediate passive downhill ion flow = facilitated diffusion (Membrane Pt.2 p.6, 30). AC77 asked “which of the following is simple diffusion?” and keyed the voltage-gated Na⁺ channel; by Membrane Pt.2 p.6 ion flow through a channel is facilitated diffusion, not simple diffusion, so that recalled key is loose." },
 
     { t: "c", id: "B-C5", title: "Case 1: TTX, Cholera Toxin, ORS & Cystic Fibrosis", src: "Case 1 p.1 & Membrane Pt.2 p.29–33",
       html: "" },
@@ -952,7 +975,7 @@ CVS.add({
       ],
       a: 0,
       ex: "Cholera toxin constitutively activates Gsα → adenylyl cyclase → ↑ cAMP → PKA phosphorylates and opens CFTR, an apical Cl⁻ channel mediating passive Cl⁻ efflux (uniport) into the gut lumen, pulling Na⁺ and H₂O osmotically to cause rice-water diarrhea." },
-    { t: "q", id: "B8", src: "AC82 draft · Case 1", core: false, keep: true,
+    { t: "q", id: "B8", src: "AC77 · AC78 · AC82 draft · Case 1", core: false, keep: true,
       q: "tetrodotoxin <span class=\"muted\">(How does tetrodotoxin cause perioral tingling, numbness, and paralysis?)</span>",
       o: [
         "Blocks voltage-gated Na⁺ channels → inhibits depolarization & action potential",
@@ -962,7 +985,7 @@ CVS.add({
       ],
       a: 0,
       flag: "AC82 draft recalled the topic ('tetrodotoxin' → 'ปิด depolarization / Action potential'); full choices were written from Case 1 & Membrane Pt.2 p.30.",
-      ex: "TTX plugs the outer pore of voltage-gated Na⁺ channels, preventing Na⁺ influx needed for membrane depolarization and action potential propagation." },
+      ex: "TTX plugs the outer pore of voltage-gated Na⁺ channels, preventing Na⁺ influx needed for membrane depolarization and action potential propagation. AC77 and AC78 asked the same in MCQ form: TTX binds voltage-gated Na⁺ channels and stops the firing of action potentials (distractors swapped in more frequent firing or K⁺ channels)." },
     { t: "open", id: "B9", src: "Case 1 Q3–Q7", core: true,
       q: "(Case 1) Explain (1) why ORS uses equimolar NaCl + glucose (and why 50 g glucose, sports drinks, or pure water fail), and (2) why the Irish tourist with cystic fibrosis (CFTR mutation) did NOT develop cholera diarrhea.",
       ans: "(1) Cholera leaves apical SGLT1 intact: equimolar Na⁺ + glucose drives Na⁺/glucose cotransport into enterocytes, pulling water osmotically back into blood. Pure water lacks Na⁺/glucose so absorption is poor; excessive glucose (50 g) or sugary sports drinks make the gut lumen hyperosmotic, pulling MORE water out (osmotic diarrhea). (2) Cholera causes secretory diarrhea by locking CFTR Cl⁻ channels open via ↑ cAMP; a patient with mutated/absent CFTR (CF) cannot secrete Cl⁻ into the gut lumen, protecting against cholera-induced fluid loss (heterozygote advantage)." }
@@ -991,7 +1014,7 @@ CVS.add({
       ],
       a: 0,
       ex: "Motor proteins (myosin on actin; kinesin/dynein on microtubules) convert ATP hydrolysis into mechanical force (Cytoskeleton p.15, 31). Swimming uses microtubules (cilia/flagella), and Arp2/3 branches ACTIN filaments, not intermediate filaments." },
-    { t: "q", id: "K2", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "K2", src: "AC76 · AC82 draft", core: false, keep: true,
       q: "What is correct about molecular motors?",
       o: [
         "Can be activated by GTP",
@@ -1001,7 +1024,7 @@ CVS.add({
         "Generate energy for the cell"
       ],
       a: 2,
-      ex: "Molecular motors hydrolyze ATP (not GTP) to convert chemical energy into mechanical movement along cytoskeletal tracks, transporting vesicles and organelles (kinesin toward + end, dynein toward − end; Cytoskeleton p.15, 31)." },
+      ex: "Molecular motors hydrolyze ATP (not GTP) to convert chemical energy into mechanical movement along cytoskeletal tracks, transporting vesicles and organelles (kinesin toward + end, dynein toward − end; Cytoskeleton p.15, 31). AC76 asked for the incorrect statement about motor proteins and keyed “helps in actin polymerization”; motors use ATP to move along filaments (Cytoskeleton p.15)." },
 
     { t: "c", id: "K-C2", title: "Microtubules: MTOC, Cilia/Flagella, Motors & Drugs", src: "Cytoskeleton slides p.18–34",
       html: CVS.fig("k-cilia", "9+2 motile axoneme anchored by a 9+0 basal body", "cyto", 28) },
@@ -1019,7 +1042,7 @@ CVS.add({
 
     { t: "c", id: "K-C3", title: "Intermediate Filaments: Keratin (EBS) & Nuclear Lamins", src: "Cytoskeleton slides p.35–43",
       html: "" },
-    { t: "q", id: "K4", src: "AC81", core: true, keep: true,
+    { t: "q", id: "K4", src: "AC76 · AC78 · AC81", core: true, keep: true,
       q: "Laminopathies are a group of diseases with defects in nuclear lamin. Which of the following is LEAST likely to be affected?",
       o: [
         "Nuclear envelope formation",
@@ -1029,7 +1052,7 @@ CVS.add({
         "Intracellular transport"
       ],
       a: 4,
-      ex: "Nuclear lamins (type V IFs) form the nuclear lamina supporting nuclear shape, chromatin organization, mechanical strength, and nuclear envelope breakdown/reformation. Intracellular vesicle transport occurs in the cytoplasm along microtubules via kinesin/dynein." },
+      ex: "Nuclear lamins (type V IFs) form the nuclear lamina supporting nuclear shape, chromatin organization, mechanical strength, and nuclear envelope breakdown/reformation. Intracellular vesicle transport occurs in the cytoplasm along microtubules via kinesin/dynein. AC76 (nuclear lamin deficiency) and AC78 (Emery–Dreifuss muscular dystrophy from an LMNA mutation) asked what is expected and keyed nuclear distortion." },
     { t: "q", id: "K5", src: "AC82 draft", core: true, keep: true,
       q: "Skin blistering เกิดจากความผิดปกติของอะไร <span class=\"muted\">(Fragile basal epidermal keratinocytes rupturing to cause skin blistering in epidermolysis bullosa simplex result from a defect in which cytoskeletal network?)</span>",
       o: [
@@ -1045,12 +1068,12 @@ CVS.add({
     { t: "c", id: "K-C4", title: "Actin Arrays, Cell Crawling & Actin Toxins", src: "Cytoskeleton slides p.45–63",
       html: CVS.fig("k-actin", "Four structural arrangements of microfilaments inside animal cells", "cyto", 46) +
             CVS.fig("k-crawl", "Four-step mesenchymal migration cycle from leading-edge protrusion to rear contraction", "cyto", 59) },
-    { t: "q", id: "K6", src: "AC81", core: true, keep: true,
+    { t: "q", id: "K6", src: "AC77 · AC81", core: true, keep: true,
       q: "Scientists use fluorescent phalloidin, which binds to F-actin, to detect intracellular structure. Which of the following is not detectable with fluorescent phalloidin?",
       o: ["Pseudopodium", "Cilia", "Cell cortex", "Stress fiber", "Globular actin"],
       a: 1,
       flag: "PS82 official key chose B (Cilia — built from 9+2 microtubules, not actin). Note also that phalloidin binds the subunit interface of polymeric F-actin rather than monomeric globular actin (G-actin, choice E), so keep B as the intended structural contrast on this exam.",
-      ex: "Pseudopodia, cell cortex, and stress fibers are all F-actin arrays stained by phalloidin, whereas cilia are built from 9+2 microtubules (Cytoskeleton p.28, 46, 62)." },
+      ex: "Pseudopodia, cell cortex, and stress fibers are all F-actin arrays stained by phalloidin, whereas cilia are built from 9+2 microtubules (Cytoskeleton p.28, 46, 62). AC77 asked the same with microvilli, cell cortex, lamellipodia, stress fibre and globular actin as options and keyed globular actin, since phalloidin binds F-actin (Cytoskeleton p.62)." },
     { t: "q", id: "K7", src: "AC82 draft", core: true, keep: true,
       q: "การเคลื่อนที่แบบ Actin-based cell crawling ตรง Leading edge <span class=\"muted\">(Which event drives protrusion at the leading edge during actin-based cell crawling?)</span>",
       o: [
@@ -1279,7 +1302,7 @@ CVS.add({
     { t: "c", id: "G-C2", title: "DNA Replication Machinery & Exonuclease Activities", src: "Gene Expression II slides p.1–15",
       html: CVS.fig("g-replisome", "Semi-discontinuous synthesis on leading and lagging strands at the replication fork", "ge2", 6) +
             CVS.fig("g-exo", "Incorrect nucleotide removal on the newly synthesized strand before extension resumes", "ge2", 13) },
-    { t: "q", id: "G3", src: "AC81", core: true, keep: true,
+    { t: "q", id: "G3", src: "AC79 · AC81", core: true, keep: true,
       q: "A mutation in DNA polymerase eliminates its 3'→5' exonuclease activity. What is the most likely consequence?",
       o: [
         "Inability to initiate DNA synthesis",
@@ -1289,7 +1312,7 @@ CVS.add({
         "Failure to remove RNA primers during replication"
       ],
       a: 3,
-      ex: "3'→5' exonuclease activity mediates proofreading (excising misincorporated nucleotides in the reverse direction), so losing it markedly raises the mutation rate. Removing RNA primers (E) uses 5'→3' exonuclease activity (GE II slide p.13)." },
+      ex: "3'→5' exonuclease activity mediates proofreading (excising misincorporated nucleotides in the reverse direction), so losing it markedly raises the mutation rate. Removing RNA primers (E) uses 5'→3' exonuclease activity (GE II slide p.13). AC79 asked what is crucial for the high fidelity of DNA replication: the 3′ exonuclease of DNA polymerase." },
     { t: "q", id: "G4", src: "AC82 draft", core: true, keep: true,
       q: "กินยาแล้ว DNA replication เกิดได้แต่ตอนสุดท้ายเป็น DNA fragment ยาทำปฏิกิริยากับเอนไซม์ไหน <span class=\"muted\">(After taking a drug, DNA synthesis proceeds but ends up as unjoined DNA fragments — which enzyme does the drug inhibit?)</span>",
       o: ["DNA ligase", "DNA helicase", "DNA primase", "Topoisomerase II", "Telomerase"],
@@ -1299,7 +1322,7 @@ CVS.add({
 
     { t: "c", id: "G-C3", title: "End-Replication Problem & Telomerase", src: "Gene Expression II slides p.16–19",
       html: CVS.fig("g-telomere", "Ribonucleoprotein reverse transcriptase extending the 3' overhang at chromosome ends", "ge2", 18) },
-    { t: "q", id: "G5", src: "AC81", core: true, keep: true,
+    { t: "q", id: "G5", src: "AC77 · AC78 · AC81", core: true, keep: true,
       q: "Fibroblasts cultured in vitro divide normally at first, but after repeated divisions they enter permanent cell cycle arrest (replicative senescence). What is the most likely mechanism?",
       o: [
         "Inactive telomerase leads to telomere attrition",
@@ -1310,7 +1333,7 @@ CVS.add({
       ],
       a: 0,
       flag: "Recall note: AC81 only recalled the correct option (A); distractors B–E were added from GE II slides p.16–19.",
-      ex: "Most somatic cells (like fibroblasts) have little or no telomerase activity, so removal of the terminal RNA primer on the lagging strand shortens chromosome ends each cycle until critical telomere attrition triggers senescence (GE II slides p.17–19)." },
+      ex: "Most somatic cells (like fibroblasts) have little or no telomerase activity, so removal of the terminal RNA primer on the lagging strand shortens chromosome ends each cycle until critical telomere attrition triggers senescence (GE II slides p.17–19). AC77 asked which factor induces cell senescence (telomere shortening; distractors Rb activation, p16 activation, pro-apoptotic proteins, growth-factor receptors); in the AC78 version the key highlights Rb activation, p16 activation and telomere shortening together." },
 
     { t: "c", id: "G-C4", title: "DNA Damage & Single-Strand Repair (BER, NER, MMR)", src: "Gene Expression II slides p.20–25",
       html: CVS.fig("g-damage", "Major endogenous and exogenous DNA lesions matched with their repair pathways", "ge2", 20) +
@@ -1401,7 +1424,7 @@ CVS.add({
       ],
       a: 0,
       ex: "AAUAAA is the conserved 3' polyadenylation signal sequence recognized by cleavage and polyadenylation specificity factor (CPSF) to cleave the transcript and recruit poly(A) polymerase (GE III slide p.15)." },
-    { t: "q", id: "R3", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "R3", src: "AC78 · AC82 draft", core: false, keep: true,
       q: "Defects of 5' Capping lead to which consequence?",
       o: [
         "Impaired initiation of translation (and reduced mRNA stability)",
@@ -1411,7 +1434,7 @@ CVS.add({
       ],
       a: 0,
       flag: "Recall note: AC82 draft typed 'Infected of initiation of translation' (likely recall typo for 'Impaired / Defective initiation of translation'). The 5' 7-methylguanosine cap protects mRNA from 5'→3' exonucleases and recruits the 40S ribosome via eIF4E.",
-      ex: "The 5' 7-methylguanosine (m⁷G) cap is essential for nuclear export, protection against 5' exonuclease degradation, and recruitment of the translation initiation complex (eIF4E / 40S subunit; GE III slide p.14 & GE IV slide p.9)." },
+      ex: "The 5' 7-methylguanosine (m⁷G) cap is essential for nuclear export, protection against 5' exonuclease degradation, and recruitment of the translation initiation complex (eIF4E / 40S subunit; GE III slide p.14 & GE IV slide p.9). AC78 asked the role of the 5′ 7-methylguanosine cap: protecting the RNA against degradation by cellular exonucleases." },
     { t: "q", id: "R4", src: "AC82 draft", core: true, keep: true,
       q: "mutation at codon 19 / upstream of splice site ... เหมือนที่จารย์สอน thalassemia <span class=\"muted\">(A point mutation inside Exon 1 activates an abnormal cryptic splice site, as in the HbE thalassemia slide — what happens to the spliced mRNA?)</span>",
       o: [
@@ -1438,7 +1461,7 @@ CVS.add({
       a: 1,
       flag: "Note: AC81 listed this item under Ch X (GE III), though Kozak sequence is taught in GE IV slide p.9.",
       ex: "In eukaryotes, the 5' cap recruits the 40S small ribosomal subunit, which then scans downstream until it recognizes the AUG start codon embedded in the Kozak consensus sequence (5'-GCCACCAUGG-3'); a defective Kozak sequence causes leaky scanning / incorrect start-codon recognition (GE IV slide p.9)." },
-    { t: "q", id: "R6", src: "AC82 draft", core: false, keep: true,
+    { t: "q", id: "R6", src: "AC79 · AC82 draft", core: false, keep: true,
       q: "aminoacyl-tRNA synthetase เติม amino acid ผิดตัวบน tRNA ในขั้นตอน translation จะเกิดอะไรขึ้น <span class=\"muted\">(If an aminoacyl-tRNA synthetase charges a tRNA with the wrong amino acid, what happens during translation?)</span>",
       o: [
         "Translation proceeds and inserts the wrong amino acid according to the tRNA anticodon",
@@ -1448,8 +1471,8 @@ CVS.add({
       ],
       a: 0,
       flag: "AC82 draft recalled 'amino acyl transfer เติม amino ผิดตัวบน tRNA → แปลต่อใส่ผิดตัว'; distractors B–D added from GE IV slides p.4–10.",
-      ex: "Accuracy of amino-acid selection depends on aminoacyl-tRNA synthetase (charging). Once charged, the ribosome only verifies base pairing between the mRNA codon and the tRNA anticodon — so a mischarged tRNA is incorporated normally, inserting the wrong amino acid." },
-    { t: "q", id: "R7", src: "AC82 draft", core: false, keep: true,
+      ex: "Accuracy of amino-acid selection depends on aminoacyl-tRNA synthetase (charging). Once charged, the ribosome only verifies base pairing between the mRNA codon and the tRNA anticodon — so a mischarged tRNA is incorporated normally, inserting the wrong amino acid. An undated AC75–79 item charged tRNA^Cys with alanine (it still binds the cysteine codon), and AC79 used an E. coli tRNA carrying isoleucine instead of leucine (the protein sequence changes)." },
+    { t: "q", id: "R7", src: "AC79 · AC82 draft", core: false, keep: true,
       q: "ข้อใดพบทั้งใน prokaryotes และ eukaryotes <span class=\"muted\">(Which translation feature occurs in BOTH prokaryotes and eukaryotes?)</span>",
       o: [
         "Translocation of peptidyl-tRNA from the A site to the P site",
@@ -1459,7 +1482,7 @@ CVS.add({
         "Nuclear export of mature mRNA before translation"
       ],
       a: 0,
-      ex: "Both prokaryotic (70S) and eukaryotic (80S) ribosomes translocate peptidyl-tRNA from the A site to the P site along mRNA (5'→3') during elongation. fMet and Shine-Dalgarno are prokaryotic; 5' cap scanning and nuclear export are eukaryotic (GE IV slides p.8–11)." },
+      ex: "Both prokaryotic (70S) and eukaryotic (80S) ribosomes translocate peptidyl-tRNA from the A site to the P site along mRNA (5'→3') during elongation. fMet and Shine-Dalgarno are prokaryotic; 5' cap scanning and nuclear export are eukaryotic (GE IV slides p.8–11). AC79 asked what is essential for protein synthesis in all cells: translocation of peptidyl-tRNA from the A site to the P site." },
 
     { t: "c", id: "R-C4", title: "Elongation, Termination, Folding & Proteasome", src: "Gene Expression IV slides p.10–20",
       html: CVS.fig("r-elong", "Sequential codon decoding, peptide bond formation, and 3-nucleotide ribosomal shift", "ge4", 10) },
@@ -1596,7 +1619,7 @@ CVS.add({
     { t: "c", id: "P-C1", title: "Sorting Pathways, Apicoplast & Gated Transport (Nucleus & Peroxisome)", src: "Protein Sorting slides p.1–22, 29",
       html: CVS.fig("p-overview", "Three major intracellular trafficking routes: gated, transmembrane, and vesicular", "sort", 9) +
             CVS.fig("p-nls", "Importin-mediated cargo passage through the nuclear pore complex driven by Ran-GTP", "sort", 15) },
-    { t: "q", id: "P1", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "P1", src: "AC78 · AC82 draft", core: true, keep: true,
       q: "VLCFA คั่ง เกิดความผิดปกติของ PEX เป็นความผิดปกติของ transport แบบไหน <span class=\"muted\">(Very-long-chain fatty acids accumulate due to a peroxisomal PEX defect — which of the 3 protein-sorting mechanisms is impaired?)</span>",
       o: [
         "Gated transport",
@@ -1605,7 +1628,7 @@ CVS.add({
         "Co-translational translocation"
       ],
       a: 0,
-      ex: "This course's Protein Sorting slides (p.12, 21–22, 29) explicitly classify BOTH nuclear AND peroxisomal import under Gated transport, because peroxisomal PEX13 forms a nuclear-pore-like YG-repeat phase that imports folded cargo proteins." },
+      ex: "This course's Protein Sorting slides (p.12, 21–22, 29) explicitly classify BOTH nuclear AND peroxisomal import under Gated transport, because peroxisomal PEX13 forms a nuclear-pore-like YG-repeat phase that imports folded cargo proteins. AC78 gave a similar case (very high VLCFA, low plasmalogens, white-matter changes) and asked for the defect: mutation of Pex-encoding genes (Protein Sorting slide p.22)." },
     { t: "q", id: "P2", src: "AC82 draft", core: true, keep: true,
       q: "Fosmidomycin is an antimalarial drug against Plasmodium falciparum that does not harm human RBCs or hepatocytes. Which organelle is targeted?",
       o: ["Apicoplast", "Mitochondria", "Peroxisome", "Lysosome", "Golgi apparatus"],
@@ -1695,7 +1718,7 @@ CVS.add({
       html: CVS.fig("y-check", "Three major surveillance stops governing entry into S phase, mitosis, and chromatid separation", "cyc", 20) +
             CVS.fig("y-rb", "Phosphorylation of a tumor suppressor releasing the S-phase transcription factor", "cyc", 24) +
             CVS.fig("y-p53", "DNA-damage sensor inducing a Cdk inhibitor to halt progression", "cyc", 28) },
-    { t: "q", id: "Y3", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y3", src: "AC77 · AC81", core: true, keep: true,
       q: "Palbociclib is a selective Cdk4/6 inhibitor used in breast cancer. Which of the following is NOT a result of palbociclib treatment?",
       o: [
         "Hypophosphorylation of Rb protein",
@@ -1705,7 +1728,7 @@ CVS.add({
         "Decreased progression into S phase"
       ],
       a: 2,
-      ex: "Cyclin D–Cdk4/6 phosphorylates Rb at the G1/S restriction point. Inhibiting Cdk4/6 keeps Rb hypophosphorylated and bound to E2F, causing G1/S arrest (not G2/M arrest, which is controlled by Cyclin B–Cdk1; Cell Cycle slides p.22–25)." },
+      ex: "Cyclin D–Cdk4/6 phosphorylates Rb at the G1/S restriction point. Inhibiting Cdk4/6 keeps Rb hypophosphorylated and bound to E2F, causing G1/S arrest (not G2/M arrest, which is controlled by Cyclin B–Cdk1; Cell Cycle slides p.22–25). AC77 asked the same with E2F inactivation, blocked DNA replication, no S-cyclin transcription and no G1-Cdk complex as results, and keyed “phosphorylation of Rb” as the one that does not happen." },
     { t: "q", id: "Y4", src: "AC82 draft", core: true, keep: true,
       q: "Rb–E2F ถ้าผิดปกติทำให้ Rb แยกจาก E2F ไม่ได้ จะเกิดอะไรขึ้น <span class=\"muted\">(If a mutation prevents Rb from dissociating from E2F, what happens to the cell?)</span>",
       o: [
@@ -1732,7 +1755,7 @@ CVS.add({
 
     { t: "c", id: "Y-C4", title: "Mitosis vs Meiosis & Chromosomal Nondisjunction", src: "Cell Cycle slides p.33–36",
       html: CVS.fig("y-meiosis", "Comparison of somatic equational division and reductional germ-cell divisions", "cyc", 33) },
-    { t: "q", id: "Y7", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y7", src: "AC78 · AC81", core: true, keep: true,
       q: "Which of the following is a similarity between mitosis and meiosis?",
       o: [
         "Number of daughter cells produced",
@@ -1742,7 +1765,7 @@ CVS.add({
         "Ploidy of final daughter cells"
       ],
       a: 2,
-      ex: "Both mitosis and meiosis use the same 3 core cell-cycle checkpoints (G1/S, G2/M, and Metaphase/Anaphase spindle checkpoint), whereas daughter cell count (2 vs 4), crossing over, genetic identity, and final ploidy (2n vs n) all differ (Cell Cycle slides p.20, 33)." },
+      ex: "Both mitosis and meiosis use the same 3 core cell-cycle checkpoints (G1/S, G2/M, and Metaphase/Anaphase spindle checkpoint), whereas daughter cell count (2 vs 4), crossing over, genetic identity, and final ploidy (2n vs n) all differ (Cell Cycle slides p.20, 33). AC78 asked the same and keyed “number of DNA replications” (one S phase before both; Cell Cycle slide p.33), with homologous separation, parental cell type, daughter chromosome number and number of daughter cells as distractors." },
     { t: "q", id: "Y8", src: "AC82 draft", core: true, keep: true,
       q: "Nondisjunction of chromosome 21 occurs during Meiosis I. What are the chromosome-21 contents of the 4 resulting gametes?",
       o: [
@@ -1757,12 +1780,12 @@ CVS.add({
 
     { t: "c", id: "Y-C5", title: "Cell Death: Apoptosis (DISC vs Apoptosome) & Necrosis", src: "Organelles p.20 & AC81 Ch XV (struck out in MDCU82 PS82 TOC)",
       html: "" },
-    { t: "q", id: "Y9", src: "AC81", core: true, keep: true,
+    { t: "q", id: "Y9", src: "AC76 · AC81", core: true, keep: true,
       q: "Which of the following is a component of the Death-Inducing Signaling Complex (DISC)?",
       o: ["Apaf-1", "Procaspase-9", "Cytochrome c", "Fas", "Bcl-2"],
       a: 3,
       flag: "Curriculum note: Cell Death was struck out in the MDCU82 PS82 key TOC and has no standalone PDF in the folder, but is kept here for AC81 completeness. DISC = Fas (CD95 death receptor) + FADD adaptor + procaspase-8.",
-      ex: "Extrinsic apoptosis forms DISC at the plasma membrane from the death receptor Fas (activated by FasL), adaptor FADD, and procaspase-8. Apaf-1, cytochrome c, and procaspase-9 form the intrinsic apoptosome." },
+      ex: "Extrinsic apoptosis forms DISC at the plasma membrane from the death receptor Fas (activated by FasL), adaptor FADD, and procaspase-8. Apaf-1, cytochrome c, and procaspase-9 form the intrinsic apoptosome. AC76 asked the same with BID, BAX, FasL and procaspase-9 as distractors." },
     { t: "q", id: "Y10", src: "AC81", core: false, keep: true,
       q: "A patient suffers an acetaminophen overdose. Liver biopsy shows swollen hepatocytes, ruptured plasma membranes, and marked surrounding inflammation. Which type of cell death is this?",
       o: ["Necrosis", "Apoptosis", "Autophagy", "Senescence", "Anoikis"],
@@ -1810,7 +1833,7 @@ CVS.add({
       html: CVS.fig("t-array", "Competitive two-color cDNA hybridization comparing tumor and reference expression", "mt1", 24) +
             CVS.fig("t-sanger", "Dideoxynucleotide chain-termination sequencing separated by capillary electrophoresis", "mt1", 25) +
             CVS.fig("t-ngs", "Comparison of short-read and long-read next-generation platforms by length and accuracy", "mt1", 28) },
-    { t: "q", id: "T3", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "T3", src: "AC77 · AC78 · AC82 draft", core: true, keep: true,
       q: "DNA microarray: Cy5 (red) = adenocarcinoma (tumor), Cy3 (green) = normal tissue. A gene spot appears bright RED. What does this indicate?",
       o: [
         "The gene is expressed equally in tumor and normal cells",
@@ -1820,13 +1843,13 @@ CVS.add({
         "Neither tissue expresses this gene"
       ],
       a: 3,
-      ex: "In a two-color cDNA microarray (MT I slide p.24), red (Cy5) = upregulated in tumor, green (Cy3) = higher in normal, yellow = equal expression, black = no expression in either." },
+      ex: "In a two-color cDNA microarray (MT I slide p.24), red (Cy5) = upregulated in tumor, green (Cy3) = higher in normal, yellow = equal expression, black = no expression in either. AC77 and AC78 showed a Cy3 (normal, green) / Cy5 (tumour, red) image of 40 genes and asked which spots are tumour-suppressor genes (green) or which gene is expressed about equally (yellow)." },
     { t: "q", id: "T4", src: "AC82 draft", core: false, keep: true,
       q: "เทคนิค blot ใดใช้ตรวจ mRNA expression <span class=\"muted\">(Which blotting technique detects specific mRNA transcripts?)</span>",
       o: ["Northern blot", "Southern blot", "Western blot", "Southwestern blot"],
       a: 0,
       ex: "SNoW DRoP mnemonic: Southern = DNA, Northern = RNA (mRNA), Western = Protein (MT I slides p.21, 39)." },
-    { t: "q", id: "T5", src: "AC82 draft", core: true, keep: true,
+    { t: "q", id: "T5", src: "AC76 · AC78 · AC79 · AC82 draft", core: true, keep: true,
       q: "Sanger sequencing ยับยั้งการต่อสายยังไง โมเลกุลที่ใช้ (ddNTP) มีลักษณะพิเศษยังไง <span class=\"muted\">(How does Sanger sequencing terminate DNA strand elongation — what special feature defines ddNTPs?)</span>",
       o: [
         "Lacks a 3'-OH group (so no phosphodiester bond can form with the next nucleotide)",
@@ -1835,7 +1858,7 @@ CVS.add({
         "Covalently crosslinks the two DNA strands"
       ],
       a: 0,
-      ex: "Dideoxynucleoside triphosphates (ddNTPs) lack both the 2'-OH and 3'-OH groups on the ribose ring; once incorporated, DNA polymerase cannot form a 3'→5' phosphodiester bond with the next dNTP, terminating chain extension (MT I slide p.25)." },
+      ex: "Dideoxynucleoside triphosphates (ddNTPs) lack both the 2'-OH and 3'-OH groups on the ribose ring; once incorporated, DNA polymerase cannot form a 3'→5' phosphodiester bond with the next dNTP, terminating chain extension (MT I slide p.25). AC76 asked which component Sanger sequencing needs but standard PCR does not (ddNTPs), and AC78 and AC79 showed a dideoxynucleotide structure and asked which method uses it (Sanger sequencing)." },
     { t: "q", id: "T6", src: "AC81", core: true, keep: true,
       q: "Which next-generation sequencing (NGS) method is best for BOTH high accuracy and long read length?",
       o: [
@@ -1874,11 +1897,11 @@ CVS.add({
       ],
       a: 2,
       ex: "Ion exchangers are named after the charge of the COUNTER-ION (protein) they bind: negatively charged beads bind positively charged proteins (cations) → Cation exchange chromatography (MT I slide p.32)." },
-    { t: "q", id: "T9", src: "AC81", core: true, keep: true,
+    { t: "q", id: "T9", src: "AC76 · AC81", core: true, keep: true,
       q: "A diagnostic lab needs to detect and quantify HIV antigen/antibody across thousands of patient samples within a few hours. Which assay is most appropriate?",
       o: ["ELISA", "Western blot", "Southern blot", "SDS-PAGE", "2D gel electrophoresis"],
       a: 0,
-      ex: "ELISA runs in 96-well (or 384-well) plates with enzymatic colorimetric/fluorescent readout, enabling fast, quantitative, high-throughput screening of thousands of samples (MT I slides p.42–44). Western blot is used for confirmation, not mass screening." },
+      ex: "ELISA runs in 96-well (or 384-well) plates with enzymatic colorimetric/fluorescent readout, enabling fast, quantitative, high-throughput screening of thousands of samples (MT I slides p.42–44). Western blot is used for confirmation, not mass screening. AC76 asked the best method to detect antibodies against SARS-CoV-2: ELISA." },
 
     { t: "c", id: "T-C4", title: "Recombinant DNA Technology & Gene Cloning", src: "Molecular Technology II slides p.1–21",
       html: CVS.fig("t-vector", "Plasmid essentials: origin of replication, selectable antibiotic marker, and multiple cloning site", "mt2", 16) },
@@ -1923,6 +1946,750 @@ CVS.add({
       ex: "True. Ex vivo CRISPR editing removes patient HSCs, edits them to switch HbF back on (bypassing defective βˢ-globin), and re-infuses them after myeloablation (MT II slides p.32–36). SHERLOCK uses Cas13a collateral cleavage of a fluorescent RNA reporter (MT II slide p.39)." }
   ]
 });
+
+/* AC75–79 past-paper items (MDCU 75–79 recall, compiled with key): placed after the concept each tests by CVS.after.
+   Only items whose topic the current lectures surely teach; repeats of existing deck questions are merged into those questions' src instead. */
+
+CVS.after("M-C1", [
+    { id: "M9", src: "AC76 · AC77", core: false,
+      q: "What makes eukaryotic cells vary in their functions?",
+      o: ["Size", "Cell morphology", "Expression of genes", "Pattern of DNA sequences", "Plasma membrane compositions"],
+      a: 2,
+      ex: "All cells of one organism carry the same genetic information (identical DNA); which genes are expressed decides the cellular phenotype, i.e. shape, function and behaviour (Macro slides p.9). Size, morphology and membrane composition are results of gene expression, and the DNA sequence pattern is the same in every cell." },
+    { id: "M10", src: "AC78 · AC79", core: false,
+      q: "Which of the following characteristics is common for all cells?",
+      o: ["DNA is the only genetic material", "Genetic material is surrounded by nuclear membrane", "Protein is produced by transcription", "Cytoplasm is surrounded by plasma membrane", "Energy production relies on mitochondria"],
+      a: [0, 3],
+      ex: "Common features of all cells are a plasma membrane around the cytoplasm, DNA, and ribosomes; prokaryotes and eukaryotes both have DNA as their genetic material and are both membrane bound (Macro slides p.10, 14). Prokaryotes have no nucleus or membrane-bound organelles such as mitochondria, and protein is made by translation, not transcription.",
+      flag: "AC79 key marks D only and AC78 key marked B. B is wrong: prokaryotes lack a nucleus (Macro slides p.10, 14). Macro slide p.14 also lists \"they both have DNA as their genetic material\", so A is accepted together with D." }
+]);
+
+CVS.after("M-C2", [
+    { id: "M11", src: "AC76 · AC77 · AC78 · AC79", core: false,
+      q: "Which of the following is NOT found in all amino acids?",
+      o: ["Amino group", "Methyl group", "Carboxyl group", "Alpha carbon", "Alpha hydrogen"],
+      a: 1,
+      ex: "Every amino acid has an alpha carbon carrying an amino group, a carboxyl group, a hydrogen and a side chain (R group); amino acids differ only in their R groups (Macro slides p.33–34). A methyl group is just one possible R group (alanine), so it is not universal. AC76 asked the reverse (\"found in all amino acids\") and keyed carboxyl group." },
+    { id: "M12", src: "AC75 · AC76", core: false,
+      q: "An enzyme used in hydrolysis from C terminus with Lysine and Arginine residue. What is the most likely amino acid in binding site pocket of this enzyme?",
+      o: ["Alanine", "Histidine", "Tyrosine", "Asparagine", "Glutamic acid"],
+      a: 4,
+      ex: "Lys and Arg carry positively charged (basic) side chains, so the pocket that holds them needs a negatively charged (acidic) side chain to form an ionic bond, i.e. glutamic acid (Macro slides p.26–27 ionic bonds, p.34 amino acid classes). Histidine is basic, alanine nonpolar, and tyrosine and asparagine are uncharged polar." },
+    { id: "M13", src: "AC76", core: false,
+      q: "If mutation occurs, Arg is changed to which amino acid that will be considered to be least harmful?",
+      o: ["Histidine", "Leucine", "Serine", "Valine", "Threonine"],
+      a: 0,
+      ex: "The least harmful change keeps the same side-chain class. Arg is a basic, positively charged amino acid, and histidine is the only other basic amino acid in the list (Macro slides p.34). Leu and Val are nonpolar; Ser and Thr are uncharged polar." },
+    { id: "M14", src: "AC76", core: false,
+      q: "Which group in Glutathione gives its antioxidant property?",
+      o: ["Methyl", "Amides", "Sulfhydryl", "Hydril group", "Carboxyl group"],
+      a: 2,
+      ex: "Glutathione is a tripeptide with a cysteine whose sulfhydryl (–SH) group can be oxidised: two reduced glutathione molecules give up electrons and join by a disulfide bond to form oxidised glutathione, GSSG (Macro slides p.36)." },
+    { id: "M15", src: "AC77 · AC78 · AC79", core: false,
+      q: "The SARS-CoV-2 Omicron variant has rapidly displaced the Delta variant and spread across the world. It has been reported that L452R mutation in the spike protein increases SARS-CoV-2 infectivity. Which of the following properties of amino acid side chain is altered by L452R mutation, causing changes in the receptor-binding domain of SARS-CoV-2 spike protein?",
+      o: ["Side chain charge", "Chirality", "Reactivity with Ninhydrin", "Reactivity with Xanthoproteic test", "Solubility"],
+      a: 0,
+      ex: "Leucine (L) has a nonpolar side chain, while arginine (R) has a basic, positively charged side chain, so L452R adds a positive charge to the receptor-binding domain (Macro slides p.33–34: amino acids differ only in their R groups). Both are L-amino acids, so chirality does not change, and both still react with ninhydrin. An undated AC75–79 variant used E484K (Glu → Lys, negative to positive) with the same key." }
+]);
+
+CVS.after("M-C3", [
+    { id: "M16", src: "AC78", core: false,
+      q: "Why can humans digest starch but not cellulose?",
+      o: ["The branching subunits", "The number of monosaccharides in the chains", "The type of glycosidic bond", "The functional group of carbohydrate", "The type of attached protein to polysaccharide"],
+      a: 2,
+      ex: "Starch is a polymer of α-glucose and cellulose is an unbranched polymer of β-glucose; human digestive enzymes can hydrolyze the α-glycosidic bonds in starch but not the β-glycosidic bonds in cellulose (Macro slides p.42)." },
+    { id: "M17", src: "AC77", core: false,
+      q: "How is glycogen different from amylose?",
+      o: ["Glycogen is found only in plants.", "β-1,4-glycosidic bond is found only in amylose.", "α-1,6-glycosidic bond is found only in glycogen.", "α-1,4-glycosidic bond is found only in amylose.", "β-1,6-glycosidic bond is found only in glycogen."],
+      a: 2,
+      ex: "Glycogen is a very long, highly branched α-glucose polymer, the storage carbohydrate of animal cells; amylose is the unbranched form of plant starch (Macro slides p.42). Branch points are α-1,6 bonds, so only glycogen has them, while both use α-1,4 bonds in their chains. Neither contains β bonds." },
+    { id: "M18", src: "AC78", core: false,
+      q: "Which of the following reactions joins two glucose molecules to form maltose?",
+      o: ["Glycation synthesis", "Dehydration synthesis", "Hydration synthesis", "Hybridization synthesis", "Glycosylation synthesis"],
+      a: 1,
+      ex: "Macromolecules are built from monomers by condensation (dehydration) reactions; two glucoses join by an O-glycosidic bond and release one H₂O to form maltose (Macro slides p.25, 41). Adding water (hydrolysis) is the reverse reaction." }
+]);
+
+CVS.after("M-C4", [
+    { id: "M19", src: "AC75 · AC76", core: false,
+      q: "Which of the following protein pairs has the same function?",
+      o: ["Actin – keratin", "Thrombin – ovalbumin", "Immunoglobulin – prion", "Rhodopsin – Na⁺/K⁺ pump", "Epidermal growth factor receptor – insulin"],
+      a: 0,
+      ex: "Actin and keratin are both structural proteins: actin forms actin filaments and keratin forms intermediate filaments (Macro slides p.37 structural function; Cytoskeleton slides p.12–13). The other pairs mix functions: enzyme vs storage, defence vs misfolded protein, receptor vs pump, receptor vs ligand." },
+    { id: "M20", src: "AC77 · AC78", core: false,
+      q: "Which are the components of sphingomyelin?",
+      o: ["Sphingosine, fatty acids, alcohol", "Sphingosine, fatty acids, phosphoric acid, alcohol", "Sphingosine, fatty acids, phosphoric acid, choline", "Glycerol, fatty acids, phosphoric acid", "Glycerol, fatty acids"],
+      a: 2,
+      ex: "Sphingomyelin is built on sphingosine: sphingosine + one fatty acid gives ceramide, and adding phosphate + choline gives sphingomyelin (Macro slides p.54–55; Membrane Pt.1 p.6–7). Glycerol is the backbone of glycerophospholipids and triglycerides. AC77 asked the components of a (glycero)phospholipid, keyed glycerol, fatty acid, phosphoric acid." }
+]);
+
+CVS.after("E-C1", [
+    { id: "E12", src: "AC75 · AC76 · AC77", core: false,
+      q: "Which property is NOT belonged to water?",
+      o: ["Increasing fluidity in plasma membrane", "Dipole-dipole force", "Separating hydrophobic substance and hydrophilic substance", "Creating H-bond with high EN elements", "Form aqueous environment and hydrolysis"],
+      a: 0,
+      ex: "Water is a polar molecule held together by hydrogen bonds (dipole–dipole interaction), dissolves polar molecules, is the aqueous medium for most reactions and drives hydrophobic molecules together (Chem slides p.3–4; Macro slides p.26–28). Membrane fluidity is set by fatty-acid tails and cholesterol, not by water." },
+    { id: "E13", src: "AC76 · AC79", core: false,
+      q: "Which of the following acid can be diffused to the blood and excreted through the respiratory system?",
+      o: ["Hydrochloric acid", "Carbonic acid", "Lactic acid", "Beta-hydroxybutyric acid", "Phosphoric acid"],
+      a: 1,
+      ex: "Carbonic acid is in equilibrium with CO₂ via carbonic anhydrase (CO₂ + H₂O ⇌ H₂CO₃ ⇌ HCO₃⁻ + H⁺), so it can leave the body as CO₂ through the lungs (Chem slides p.15). Lactic, beta-hydroxybutyric, phosphoric and hydrochloric acids cannot be turned into a gas and must be buffered or excreted by the kidney." }
+]);
+
+CVS.after("E-C2", [
+    { id: "E14", src: "AC76 · AC77 · AC78", core: false,
+      q: "Which of the following regarding enzyme catalytic mechanism is incorrect?",
+      o: ["Enzyme can reduce Ea of the reaction.", "The reaction reaches equilibrium point faster.", "The reaction has higher initial rate.", "Reaction with enzyme can produce more product at the equilibrium.", "Reaction with enzyme has the same level of Gibbs free energy as the one without enzyme."],
+      a: 3,
+      ex: "An enzyme lowers the activation energy of the transition state, so the reaction starts faster and reaches equilibrium sooner, but the free energy of reactants and products (ΔG) is unchanged (Enzyme slides p.4–5). Since ΔG is the same, the equilibrium position and the amount of product at equilibrium are the same. AC76 asked the \"correct\" version, keyed \"increase rate of the reaction without altering the equilibrium\".",
+      flag: "AC75–79 key marks E (\"same Gibbs free energy as without enzyme\"), but that statement is true (Enzyme slide p.5: ΔG released by the reaction is unchanged; only the activation energy falls). The incorrect statement is D, so a is set to D." },
+    { id: "E15", src: "AC76", core: false,
+      q: "Carbonic anhydrase (CA) enzyme catalyzes the following reversible reaction: H₂CO₃ ⇌ CO₂ + H₂O. Add an equal amount of CO₂ and H₂CO₃ into two sealed test tubes labeled 1 and 2. CA enzyme is added into tube 2 and the tubes are left to equilibrate in the same conditions. What is the result when both tubes are in equilibrium?",
+      o: ["Tube 1 has no CO₂ left", "Tube 2 has no H₂CO₃ left", "Two tubes are identical", "Tube 1 has CO₂ left but in a smaller amount than that of in tube 2", "Tube 2 has H₂CO₃ left but in a smaller amount than that of in tube 1"],
+      a: 2,
+      ex: "An enzyme only lowers the activation energy; the free-energy difference between reactants and products is unchanged (Enzyme slides p.4–5). So CA lets tube 2 reach equilibrium faster, but once both tubes are at equilibrium their compositions are identical." },
+    { id: "E16", src: "AC76", core: false,
+      q: "Which enzyme requires energy to combine molecules in the process?",
+      o: ["Lyase", "Oxidoreductase", "Ligase", "Isomerase", "Transferase"],
+      a: 2,
+      ex: "Ligases (synthetases) form a bond between two molecules using energy from ATP, e.g. DNA ligase and DNA polymerase (Enzyme slide p.12). Synthases also join molecules but without ATP, and are grouped as transferases or lyases." },
+    { id: "E17", src: "AC78", core: false,
+      q: "The breakdown of fructose-1,6-bisphosphate into DHAP and PGAL requires the use of an enzyme. Which type of enzyme is used in this reaction?",
+      o: ["Oxidoreductase", "Hydrolase", "Lyase", "Ligase", "Synthase"],
+      a: 2,
+      ex: "Splitting fructose-1,6-bisphosphate into DHAP and glyceraldehyde-3-phosphate (PGAL) breaks a C–C bond without water and without oxidation, which defines a lyase (Enzyme slide p.12)." }
+]);
+
+CVS.after("E-C3", [
+    { id: "E18", src: "AC76", core: false,
+      q: "What is the turnover number?",
+      o: ["k₋₁", "k₁", "kcat", "Vmax", "Km"],
+      a: 2,
+      ex: "kcat, the turnover number, shows how fast the active site turns ES into product; kcat = Vmax/[E]total, unit s⁻¹ (Enzyme slide p.18). AC76 also asked which constant reflects the catalytic mechanism of the enzyme, with the same answer, kcat." },
+    { id: "E19", src: "AC76", core: false,
+      q: "At a fixed concentration of enzyme, if the substrate concentration is increased to 50 times the Km value, how is the apparent Vmax affected?",
+      o: ["Unaffected", "Increase 25 folds", "Increase 50 folds", "Decrease 50 folds", "Increase 100 folds"],
+      a: 0,
+      ex: "Vmax is set by the amount of enzyme (kcat = Vmax/[E]total; Vmax doubles only when [E] doubles, Enzyme slide p.18). Raising [S] to 50 × Km just brings v₀ close to Vmax; Vmax itself does not change.",
+      flag: "Stem recalled garbled (\"what if the substrate concentration increases as 50-time as Km value affects the apparent Vmax?\"). It is read here as raising [S] to 50 × Km at fixed [E]." }
+]);
+
+CVS.after("E-C4", [
+    { id: "E20", src: "AC75–79", core: false,
+      q: "Oseltamivir is a drug for treating influenza virus as an analog of which molecule?",
+      o: ["Glucocerebroside", "Hemagglutinin", "N-acetylmuramic acid", "Neuraminidase", "N-acetylneuraminic acid"],
+      a: 4,
+      ex: "Influenza neuraminidase (sialidase) cleaves N-acetylneuraminic acid (sialic acid) from glycosides; neuraminidase inhibitors are competitive inhibitors that mimic this substrate (Enzyme slides p.28, zanamivir example; oseltamivir works the same way). Neuraminidase is the enzyme being blocked, not the molecule copied; N-acetylmuramic acid is a bacterial cell-wall sugar." },
+    { id: "E21", src: "AC76", core: false,
+      q: "Which of the following is correct regarding competitive enzyme inhibition?",
+      o: ["Bind covalently to the enzyme", "Bind reversibly to the active site", "Bind to several different sites of the enzyme", "Bind to the enzyme-substrate complex", "Bind to both free enzyme and the enzyme-substrate complex"],
+      a: 1,
+      ex: "A competitive inhibitor is a reversible inhibitor that competes with the substrate for the active site, so high [S] can outcompete it (Vmax same, Km up) (Enzyme slides p.26–27, 35). Binding only ES is uncompetitive, binding E and ES is noncompetitive/mixed, and covalent binding is irreversible inhibition." },
+    { id: "E22", src: "AC77 · AC78", core: false,
+      q: "A chemical from plant is shown to be an inhibitor of α-glucosidase. This chemical doesn’t look like disaccharide, substrate for glucosidase. Upon Michaelis-Menten curve, higher substrate concentration can’t bring Vmax to the same level as Vmax in the reaction without inhibitor. In addition, higher inhibitor can’t change Km level. Based on this information, what is type of this inhibitor?",
+      o: ["Mixed-type inhibitor", "Irreversible inhibitor", "Competitive inhibitor", "Uncompetitive inhibitor", "Non-competitive inhibitor"],
+      a: 4,
+      ex: "Vmax down with Km unchanged, and no rescue by more substrate, is noncompetitive inhibition: the inhibitor binds E and ES equally at a site other than the active site, so it does not resemble the substrate (Enzyme slides p.32, 35). Uncompetitive lowers both Vmax and Km; mixed changes Km as well. AC78 used the same data with cyanide as the inhibitor." }
+]);
+
+CVS.after("O-C1", [
+    { id: "O8", src: "AC78 · AC79", core: false,
+      q: "Which of the following individuals have X-inactivation? <span class=\"muted\">(1) 46,XY male · 2) 47,XXY male · 3) 47,XXX female · 4) 47,XX+21 female · 5) 45,X female)</span>",
+      o: ["2 3 4", "2 3 5", "1 2 3", "2 3", "3 4"],
+      a: 0,
+      ex: "All X chromosomes beyond one are inactivated as Barr bodies (facultative heterochromatin): an XX female has one, Klinefelter 47,XXY shows a Barr body, Turner 45,X shows none and 49,XXXXY has three (Organelles slide p.13). So 47,XXY, 47,XXX and 47,XX+21 (two X) all have X-inactivation, while 46,XY and 45,X do not. AC79 asked the same item but without the karyotypes, so everyone got the point." },
+    { id: "O9", src: "AC76", core: false,
+      q: "Which organelle has a double unit membrane?",
+      o: ["Nucleus", "Nucleolus", "Golgi apparatus", "Peroxisome", "Lysosome"],
+      a: 0,
+      ex: "The nucleus is surrounded by the nuclear envelope, two lipid bilayers (inner and outer nuclear membranes) with nuclear pores and a perinuclear space between them (Organelles slide p.11). The nucleolus has no membrane, and the Golgi, peroxisomes and lysosomes have a single membrane." }
+]);
+
+CVS.after("O-C2", [
+    { id: "O10", src: "AC76", core: false,
+      q: "Which of the following molecules regulate mitochondrial outer membrane permeabilization?",
+      o: ["Bak/Bid", "Bax/Bak", "Bak/Bad", "Bax/Bcl2", "Bid/Bcl2"],
+      a: 1,
+      ex: "Bax and Bak are the death-promoting Bcl2-family proteins that, once activated, release cytochrome c from the mitochondrial intermembrane space to build the apoptosome with procaspase-9 (Organelles slide p.20)." }
+]);
+
+CVS.after("O-C3", [
+    { id: "O11", src: "AC77 · AC79", core: false,
+      q: "Which organelle is involved in glycosylation?",
+      o: ["Mitochondria", "Golgi body", "RER", "SER", "Free ribosome"],
+      a: [1, 2],
+      ex: "N-linked glycosylation is initiated in the RER, together with lipid anchors and disulfide bonds (Organelles slide p.22), and the Golgi then modifies the oligosaccharides, adding complex branched chains (Organelles slide p.27; Protein Sorting slide p.35).",
+      flag: "AC75–79 key marks B (Golgi body) only. Organelles slide p.22 states that initiation of N-linked glycosylation occurs in the RER, so C is accepted too." }
+]);
+
+CVS.after("O-C4", [
+    { id: "O12", src: "AC77 · AC79", core: false,
+      q: "A baby boy was born with coarse facial features, abnormal skeletal development, and restricted joint movement. A lysosomal protein was present in high concentrations in blood. What is the cause of the defect?",
+      o: ["Defect in Pex receptor synthesis", "Defect in the Phenylalanine-Glycine repeat synthesis", "Mutation in Lysine-Aspartic acid-Glutamic acid-Leucine coding sequence", "Mutation in Asparagine-X-Serine glycosylation", "Mannose 6-phosphate glycan enzyme deficiency"],
+      a: 4,
+      ex: "This is I-cell disease: the enzyme that adds mannose-6-phosphate to lysosomal enzymes in the Golgi is defective, so the enzymes are not sorted to lysosomes and are secreted instead, giving high serum lysosomal enzyme activity (Protein Sorting slides p.35–37). AC79 gave the same case and asked where acid hydrolase ends up in cultured cells: it is secreted into the culture medium." }
+]);
+
+CVS.after("B-C1", [
+    { id: "B10", src: "AC76 · AC77 · AC78 · AC79", core: false,
+      q: "Based on their solubility, which of the following is an amphipathic molecule in the cell?",
+      o: ["Sphingomyelin", "Sodium ion", "Hyaluronic acid", "Cholesterol ester", "tRNA"],
+      a: 0,
+      ex: "Phospholipids, including the sphingolipid sphingomyelin, are amphipathic: a hydrophilic head plus hydrophobic tails (Membrane Pt.1 p.5–6). Na⁺, hyaluronic acid and tRNA are hydrophilic, and cholesterol ester is fully hydrophobic because its only polar –OH is esterified to a fatty acid (Macro slides p.55)." },
+    { id: "B11", src: "AC76", core: false,
+      q: "What are substances that are soluble in both polar and nonpolar solvent called?",
+      o: ["Zwitterion", "Buffer", "Amphipathic", "Amphoteric", "Nucleophilic"],
+      a: 2,
+      ex: "Amphipathic molecules contain both hydrophobic and hydrophilic regions, like membrane phospholipids (Membrane Pt.1 p.5; Macro slides p.26). Amphoteric/zwitterion describe molecules that act as both acid and base or carry both charges (e.g., amino acids). AC76 also asked which property of bile salt helps emulsify lipids into droplets, with the same answer: amphipathic." },
+    { id: "B12", src: "AC76 · AC78", core: false,
+      q: "Why does cell membrane with higher unsaturated fatty acid content have higher fluidity?",
+      o: ["Unsaturated fatty acids have higher polarity than saturated fatty acids.", "Unsaturated fatty acids have a kink structure which prevents tight packing.", "Double bonds in unsaturated fatty acids block hydrophilic head interaction.", "Unsaturated fatty acids have more cholesterol content.", "Unsaturated fatty acids have shorter tails, so the cell membrane is thinner."],
+      a: 1,
+      ex: "A cis double bond puts a kink (about a 30° bend) in the hydrocarbon tail, so the tails cannot pack tightly and the membrane stays fluid; saturated tails pack straight and make it viscous (Membrane Pt.1 p.16; Macro slides p.56). AC76 asked the same idea (\"how do unsaturated fatty acids increase fluidity?\") with distractors about shorter tails, tighter packing and lower molecular weight." },
+    { id: "B13", src: "AC77 · AC78 · AC79", core: false,
+      q: "Which of following carbohydrates are involved in cell-to-cell recognition?",
+      o: ["Glycoproteins and glycolipid", "Glycoproteins and cellulose", "Glycoproteins and starch", "Peptidoglycan and proteoglycan", "Peptidoglycan and glycosaminoglycan"],
+      a: 0,
+      ex: "Membrane carbohydrates sit on the extracellular face as glycoproteins and glycolipids, and serve as attachment and recognition points for other cells and particles (Membrane Pt.1 p.19–20, e.g. CD4/CCR5 for HIV). Cellulose and starch are plant polysaccharides and peptidoglycan is a bacterial cell-wall polymer. AC77 asked which carbohydrates are found on the cell membrane (glycoprotein, glycolipid) and AC79 asked which is most important for cell-to-cell communication (glycoprotein)." },
+    { id: "B14", src: "AC76", core: false,
+      q: "Which one is correct about the mosaic model?",
+      o: ["Proteins move laterally faster than phospholipids.", "Proteins can have a flip-flop movement but phospholipids can move laterally only.", "Proteins and phospholipids normally move laterally.", "All proteins move laterally, while phospholipids mostly have flip-flop movement.", "Lipid and proteins on the membrane are brought together by both covalent and non-covalent interactions."],
+      a: 2,
+      ex: "Most lipids and some proteins drift laterally within the bilayer (about 10⁷ times per second for lipids), while flip-flop across the membrane is rare, about once per month (Membrane Pt.1 p.15). The membrane is held together by non-covalent interactions, not covalent bonds." },
+    { id: "B15", src: "AC77", core: false,
+      q: "What is the main macromolecule found in the inner leaflet of a cell membrane?",
+      o: ["Hydrocarbon", "N-linked glycan", "Phosphatidylcholine", "Phosphatidylserine", "Glycosylphosphatidylinositol-anchored protein"],
+      a: 3,
+      ex: "Phospholipids are distributed asymmetrically: the outer leaflet holds phosphatidylcholine and sphingomyelin, and the inner leaflet holds phosphatidylserine, phosphatidylethanolamine and phosphatidylinositol (Organelles slide p.10; Membrane Pt.1 p.7–8). Glycans and GPI-anchored proteins face the outside of the cell." }
+]);
+
+CVS.after("B-C2", [
+    { id: "B16", src: "AC75 · AC76 · AC77", core: false,
+      q: "Which of the following can pass through plasma membrane?",
+      o: ["H₂O", "Na⁺", "Insulin", "Estrogen", "Glucose"],
+      a: [0, 3],
+      ex: "Hydrophobic molecules and small uncharged polar molecules dissolve in the lipid bilayer and cross it directly, while ions and polar sugars do not cross easily (Membrane Pt.1 p.26). Estrogen is a lipid-soluble steroid, and water is small, polar and uncharged (water also moves fast through aquaporins, Pt.2 p.5). Na⁺ needs channels, glucose needs carriers, and insulin is a large protein.",
+      flag: "AC75–79 key marks D (estrogen) only. Membrane Pt.1 slide p.26 lists small polar but uncharged molecules as able to pass the bilayer, so H₂O (A) is accepted too." },
+    { id: "B17", src: "AC76", core: false,
+      q: "Which is the similar characteristic between simple diffusion and facilitated diffusion?",
+      o: ["Both require carrier protein.", "Both do not use metabolic energy.", "Both transport chemicals against concentration gradient.", "Both depend on Na⁺ concentration.", "Both have saturation property."],
+      a: 1,
+      ex: "Simple and facilitated diffusion are both passive transport: substances move down their concentration gradient (high → low) with no ATP (Membrane Pt.2 p.2). Only facilitated diffusion needs a transport protein (Pt.2 p.6), so only it can saturate." },
+    { id: "B18", src: "AC77", core: false,
+      q: "Which one is INCORRECT about facilitated diffusion?",
+      o: ["Carrier protein binds to a specific substance.", "Facilitated diffusion has a maximum rate.", "Facilitated diffusion doesn’t use any metabolic energy.", "Carrier protein needs to interact with substance and change conformation.", "Carrier protein is in the same shape when working."],
+      a: 4,
+      ex: "Carrier proteins bind a specific solute and change shape to shuttle it across the membrane (Membrane Pt.1 p.29); facilitated diffusion is passive and uses no metabolic energy (Pt.2 p.2, 6). A carrier that never changes shape could not move the solute." },
+    { id: "B19", src: "AC77", core: false,
+      q: "Solution A is 260 mOsm/L. Given that the red blood cell’s osmotic pressure is greater than Solution A’s osmotic pressure. If we add red blood cells to solution A, which of the following statements is correct?",
+      o: ["No change", "RBC are crenate.", "Water moves into RBC.", "Water flows out of RBC.", "RBC changes to be redder."],
+      a: 2,
+      ex: "Water diffuses from the side with lower solute concentration to the side with higher solute concentration (Membrane Pt.2 p.5). Solution A is hypotonic to the RBC, so water moves into the cells, which swell and may lyse; crenation happens in hypertonic solution." }
+]);
+
+CVS.after("B-C3", [
+    { id: "B20", src: "AC76", core: false,
+      q: "Amino acid is transported through membrane by which of the following processes?",
+      o: ["Primary and secondary active transport", "Facilitated diffusion and primary active transport", "Facilitated diffusion and secondary active transport", "Simple diffusion and facilitated diffusion", "Simple diffusion and primary active transport"],
+      a: 2,
+      ex: "Intestinal amino acid absorption works like glucose absorption: Na⁺-coupled secondary active transport across the apical membrane, then facilitated diffusion (uniport) out across the basolateral membrane into the blood (Membrane Pt.2 p.13, \"same as amino acid absorption\")." },
+    { id: "B21", src: "AC78", core: false,
+      q: "The figure demonstrates a mechanism for glucose absorption in small intestine. What is the transport of Na⁺ and glucose across SGLT2 called?",
+      o: ["Passive, simple diffusion", "Passive, facilitated diffusion", "Active, primary active transport", "Active, secondary active transport", "Active, facilitated diffusion"],
+      a: 3,
+      ex: "The Na⁺–glucose symporter (SGLT) uses the Na⁺ gradient made by the Na⁺/K⁺ pump to move glucose against its gradient without using ATP directly, i.e. secondary active transport (Membrane Pt.2 p.12–13). Glucose then leaves through GLUT2 by facilitated diffusion.",
+      flag: "Recalled stem says SGLT2; the intestinal apical transporter on Membrane Pt.2 slide p.13 is SGLT-1. The answer is the same, since both SGLTs are Na⁺–glucose symporters (p.12)." }
+]);
+
+CVS.after("B-C4", [
+    { id: "B22", src: "AC77", core: false,
+      q: "What do the SARS-CoV-2 viruses do when they enter human body?",
+      o: ["A spike glycoprotein on the viral envelope can bind to ACE2 receptor.", "A spike glycoprotein on the viral envelope can cause gene mutation.", "An ACE2 glycoprotein on the viral envelope can bind to a receptor.", "An ACE2 glycoprotein on the viral envelope can cause gene mutation.", "Penetration"],
+      a: 0,
+      ex: "SARS-CoV-2 enters by receptor-mediated endocytosis: the spike (S) glycoprotein on the viral envelope binds the host-cell receptor ACE2 (Membrane Pt.2 p.25). ACE2 belongs to the host cell, not the virus." },
+    { id: "B23", src: "AC78", core: false,
+      q: "What is the cell transport mechanism that involves changes in cell membrane structure to engulf bacteria called?",
+      o: ["Pinocytosis", "Exocytosis", "Receptor-mediated endocytosis", "Phagocytosis", "Facilitated diffusion"],
+      a: 3,
+      ex: "Phagocytosis (\"cellular eating\") extends pseudopodia around a large particle such as a bacterium and encloses it in a food vacuole (Membrane Pt.2 p.17). Pinocytosis takes in fluid, and receptor-mediated endocytosis takes in specific ligands in coated vesicles." }
+]);
+
+CVS.after("K-C1", [
+    { id: "K8", src: "AC76 · AC77 · AC78", core: false,
+      q: "Which action doesn’t require ATP hydrolysis?",
+      o: ["Vesicle transport", "Binding of actin to myosin", "GTP cap rescue", "Actin polymerization", "Movement of flagella and cilia"],
+      a: 2,
+      ex: "Motor proteins (kinesin, dynein, myosin) run vesicle transport, myosin–actin contraction and ciliary/flagellar beating on ATP hydrolysis (Cytoskeleton slides p.15), and actin subunits carry ATP (p.45). Microtubule growth and \"rescue\" depend on GTP bound to tubulin, not ATP (p.21–22). AC76 asked the same idea as \"microtubule stability doesn’t require ATP\", and AC78 reversed it: cilia and flagella movement is the one that does not involve GTP hydrolysis." },
+    { id: "K9", src: "AC76", core: false,
+      q: "Which are cytoskeleton monomers?",
+      o: ["Myosin, nestin", "Actin, gamma-tubulin", "Actinin, alpha-tubulin", "Beta-tubulin, troponin", "Alpha-tubulin, vimentin"],
+      a: 4,
+      ex: "Microtubules are polymers of α- and β-tubulin (Cytoskeleton slide p.18), and intermediate filaments are built from IF proteins such as keratin, vimentin, desmin, lamins and nestin (p.39). Myosin is a motor, actinin and troponin are actin-binding proteins, and γ-tubulin is part of the MTOC, not the filament wall." },
+    { id: "K10", src: "AC78", core: false,
+      q: "Which of the following is common in every cytoskeleton?",
+      o: ["Cell motility", "The ability to dissociate and form new filament", "Polarity", "Resistance of stretching force", "Cellular migration"],
+      a: 1,
+      ex: "All cytoskeletal polymers are dynamic: filaments form and dissociate within seconds as they gain and lose subunits (Cytoskeleton slides p.8, 20). Intermediate filaments are apolar and not directly involved in cell movement (p.36–37), and resistance to stretching is a property of intermediate filaments (p.38)." }
+]);
+
+CVS.after("K-C2", [
+    { id: "K11", src: "AC77", core: false,
+      q: "What is NOT related to the microtubule?",
+      o: ["Tau", "Dynein", "Myosin", "Centrioles", "Kinesin"],
+      a: 2,
+      ex: "Kinesin and dynein are the microtubule motors, while myosin is the actin motor; intermediate filaments have none (Cytoskeleton slide p.15). Tau is a microtubule-associated protein and centrioles are built from microtubule triplets (p.24)." },
+    { id: "K12", src: "AC77", core: false,
+      q: "What is LEAST likely to be affected by taxol?",
+      o: ["Formation of mitotic spindle", "Neurotransmitter transportation", "Cytokinesis", "Cells in anaphase stage", "Cells in metaphase stage"],
+      a: 2,
+      ex: "Taxol makes microtubules too stable to depolymerize, arresting dividing cells in mitosis (Cytoskeleton slide p.33), so the spindle, chromosome movement and microtubule-based vesicle transport are all hit. Cytokinesis is driven by the actin–myosin contractile ring (Cell Cycle slide p.19), not by microtubules." },
+    { id: "K13", src: "AC78", core: false,
+      q: "A cell is treated with colchicine. Which of the following is most likely to be affected?",
+      o: ["Cells in metaphase", "Cells with vesicular transport", "Cells in cytokinesis", "Cells in G0 phase", "Cells replicating DNA"],
+      a: 0,
+      ex: "Colchicine binds tubulin and blocks polymerization, so the mitotic spindle of dividing cells breaks down (Cytoskeleton slide p.32); cells cannot line chromosomes up at metaphase. Cytokinesis uses actin–myosin, and G0 or S-phase cells have no spindle to lose." },
+    { id: "K14", src: "AC78", core: false,
+      q: "Which of the following cannot be visualized with fluorescent-labeled antibody against α-tubulin?",
+      o: ["Vesicular track", "Neuronal axon", "Cell cortex", "Cilia", "Centrosome"],
+      a: 2,
+      ex: "Microtubules (α/β-tubulin) form vesicle tracks, axonal microtubules, the axoneme of cilia and the centrioles of the centrosome (Cytoskeleton slides p.18, 24, 31). The cell cortex under the plasma membrane is an actin network (p.47), so anti-tubulin does not stain it." }
+]);
+
+CVS.after("K-C4", [
+    { id: "K15", src: "AC76", core: false,
+      q: "To visualize a network of microfilament, scientists add fluorescent phalloidin. Antibody that binds to which protein will be the most helpful in this assay?",
+      o: ["Arp2/3", "Kinesin", "Tubulin", "Dynactin", "Vimentin"],
+      a: 0,
+      ex: "Phalloidin labels F-actin (Cytoskeleton slide p.62), and the Arp2/3 complex nucleates actin and forms branched actin networks (p.48), so an anti-Arp2/3 antibody marks the same microfilament network. Kinesin, dynactin and tubulin belong to microtubules, and vimentin to intermediate filaments." },
+    { id: "K16", src: "AC76", core: false,
+      q: "Which of the following is not associated with the cellular organization of the actin filament?",
+      o: ["Fimbrin", "Filamin", "Fascin", "Nestin", "Spectrin"],
+      a: 3,
+      ex: "Fimbrin and fascin bundle actin, and filamin and spectrin crosslink actin into networks (Cytoskeleton slide p.47). Nestin is an intermediate-filament protein of nerve cells and neuronal stem cells (p.39)." },
+    { id: "K17", src: "AC76", core: false,
+      q: "\"It is one of a member of natural products and toxins family produced by certain sponges, whence the name is derived. Its mechanism of action is that it binds to actin monomers near the nucleotide binding cleft with a 1:1 stoichiometry and prevents them from being polymerized. Administered in vivo, this effect results in disruption of the actin filaments of the cytoskeleton.\" From the text given, what should this toxin be?",
+      o: ["Phalloidin", "Formin", "Cytochalasin", "Latrunculin", "Thymosin"],
+      a: 3,
+      ex: "Latrunculin is a sponge toxin that binds G-actin, stopping it from joining filaments and disrupting actin dynamics (Cytoskeleton slides p.62–63). Phalloidin (mushroom) locks F-actin, and cytochalasin (fungal) caps the plus end of F-actin." },
+    { id: "K18", src: "AC77", core: false,
+      q: "Which of the following is correct according to cytoskeletons?",
+      o: ["Cell contraction is essential in cell crawling.", "Microscopic beads coated with dynein would move toward the plus end of the microtubule.", "The formation of lamellipodia and the attachment of plasma membranes to a surface area are involved in cilia movement.", "A structure containing 2 barrel-shaped centrioles surrounded by amorphous, electron-dense material is called a spindle.", "Intermediate filaments are polymers that have polar properties."],
+      a: 0,
+      ex: "Cells crawl by actin assembly at the front, cell adhesion and myosin contraction that pulls the cell forward (Cytoskeleton slide p.57). Dynein walks toward the minus end (p.31), lamellipodia belong to crawling not cilia, two centrioles in pericentriolar material form the centrosome (p.24), and intermediate filaments are apolar (p.37)." },
+    { id: "K19", src: "AC78", core: false,
+      q: "Which of the following proteins is not associated with cell protrusion?",
+      o: ["Arp2/3", "Filamin", "Dynein", "Spectrin", "Formin"],
+      a: 2,
+      ex: "Protrusion at the leading edge is built by actin assembly: Arp2/3 and formins nucleate filaments, and filamin and spectrin crosslink the actin network (Cytoskeleton slides p.47–48, 57). Dynein is a microtubule motor (p.15)." }
+]);
+
+CVS.after("S-C1", [
+    { id: "S8", src: "AC76", core: false,
+      q: "If we use fluorescent tags to detect cortisol receptors when there is no cortisol in the cell, which of the following areas will have the highest concentration of fluorescent colors?",
+      o: ["Cytosol", "Cell membrane", "Nuclear membrane", "Cell membrane and cytosol", "Cytosol and nuclear membrane"],
+      a: 0,
+      ex: "Steroid hormones are small and hydrophobic and bind intracellular receptors that act as transcription factors; the unbound steroid receptor waits in the cytoplasm held by an inhibitor complex and moves into the nucleus only after hormone binding (Signaling slide p.26)." },
+    { id: "S9", src: "AC76", core: false,
+      q: "Which of the following statements is correct regarding nitric oxide?",
+      o: ["It can be synthesized using asparagine, oxygen, and NADPH.", "It gets into cells by binding to the nitric oxide receptor.", "Endothelial nitric oxide can be induced by cytokines.", "Neuronal nitric oxide is the only type which is calcium-independent.", "It can cause erection of the penis and lowers the blood pressure."],
+      a: 4,
+      ex: "NO from endothelial cells diffuses into neighbouring smooth muscle and relaxes it, widening blood vessels (Signaling slide p.24). NO is made by nitric oxide synthase with Ca²⁺/calmodulin input and acts through cGMP made by guanylyl cyclase (p.52). It crosses membranes by diffusion, not through a surface receptor." }
+]);
+
+CVS.after("S-C2", [
+    { id: "S10", src: "AC76", core: false,
+      q: "Which of the following is the substrate for Gα protein?",
+      o: ["GTP", "GDP", "GMP", "cGMP", "cAMP"],
+      a: 0,
+      ex: "Gα is a GTP-binding switch: the GPCR acts as a GEF to load GTP, GTP-bound Gα binds its effector, and Gα then hydrolyses GTP to GDP to switch off, helped by GAP (Signaling slides p.44, 46)." }
+]);
+
+CVS.after("S-C3", [
+    { id: "S11", src: "AC76 · AC77", core: false,
+      q: "Which of the following is an adaptor protein that binds to a tyrosine kinase receptor to initiate MAP kinase pathway?",
+      o: ["Ras", "Raf", "GEF", "SOS", "Grb2"],
+      a: 4,
+      ex: "The phosphotyrosines of an activated RTK are docked by the adaptor Grb2, which brings SOS (a Ras-GEF) to the membrane to load Ras with GTP; active Ras then starts the Raf → Mek → Erk MAP-kinase cascade (Signaling slides p.62–64)." },
+    { id: "S12", src: "AC77", core: false,
+      q: "Fluorescence is added to visualize phosphorylated Erk. Which area will show the highest fluorescence?",
+      o: ["ER", "Nucleus", "Plasma membrane", "Mitochondria", "Lysosome"],
+      a: 1,
+      ex: "Phosphorylated (active) Erk, the MAP kinase at the end of the Ras–Raf–Mek cascade, phosphorylates transcription regulatory proteins to change gene expression, so it is concentrated in the nucleus (Signaling slide p.64)." },
+    { id: "S13", src: "AC78", core: false,
+      q: "What happens when insulin receptors are stimulated?",
+      o: ["Activation of PKA", "Phosphorylation of tyrosine kinase domain", "Receptor dimerization", "Activation of Gs", "Disulfide bond reduction"],
+      a: 1,
+      ex: "The insulin receptor is an RTK that already exists as a disulfide-linked dimer, so insulin binding triggers trans-autophosphorylation of its tyrosine kinase domains rather than dimerization (Signaling slides p.60, 62). PKA and Gs belong to GPCR–cAMP signalling." }
+]);
+
+CVS.after("S-C4", [
+    { id: "S14", src: "AC76", core: false,
+      q: "Which of the following leads to an increase in the amount of activated protein kinase C?",
+      o: ["Level of IP₃ in cytosol increases", "Level of cAMP in cytosol decreases", "Level of calcium in cytosol decreases", "Level of calcium in ER lumen increases", "Level of DAG in inner leaflet of cell membrane decreases"],
+      a: 0,
+      ex: "Phospholipase C makes IP₃ and DAG; IP₃ opens Ca²⁺ channels to release Ca²⁺ from the ER into the cytosol, and Ca²⁺ with membrane-bound DAG activates PKC (Signaling slides p.52, 65). Less cytosolic Ca²⁺, Ca²⁺ kept in the ER or less DAG would all lower PKC activity." },
+    { id: "S15", src: "AC78", core: false,
+      q: "Which of the following is not involved in the phosphoinositide signaling pathway?",
+      o: ["Phosphorylation of protein", "Increased IP₃ concentration by phosphatase", "Increased Ca²⁺ concentration in cytosol", "Activation of PKC", "Release of DAG from cell membrane"],
+      a: [1, 4],
+      ex: "In the phosphoinositide pathway phospholipase C cleaves PIP₂ into IP₃ (made by PLC and removed by dephosphorylation) and DAG, which stays restricted to the membrane; IP₃ raises cytosolic Ca²⁺ and DAG activates PKC, which phosphorylates proteins (Signaling slide p.52)." },
+    { id: "S16", src: "AC76 · AC77", core: false,
+      q: "Cholera toxin can inhibit phosphatase activity of Gs protein causing diarrhea. Which of the following methods can be used to relieve the symptom?",
+      o: ["Inhibit Gi protein", "Inhibit adenylyl cyclase", "Activate protein kinase A", "Increase function of GPCR", "Increase the process of ADP-ribosylation"],
+      a: 1,
+      ex: "Cholera toxin keeps adenylyl cyclase switched on, so cAMP rises, PKA opens CFTR and Cl⁻ and water pour into the gut (Signaling slides p.53, 67–68). Inhibiting adenylyl cyclase cuts cAMP; activating PKA, boosting GPCRs or more ADP-ribosylation would worsen it. AC77 asked the same about pertussis toxin, also keyed \"inhibit adenylyl cyclase\"." }
+]);
+
+CVS.after("A-C4", [
+    { id: "A9", src: "AC76", core: false,
+      q: "Which of the following is least likely to be found in connective tissues?",
+      o: ["Glycolipid", "Proteoglycan", "Glycoprotein", "Hyaluronan", "Glycosaminoglycan"],
+      a: 0,
+      ex: "The ECM of connective tissue is made of fibrous proteins (collagen, elastin), proteoglycans with their GAGs (including hyaluronan), and glycoproteins such as laminin and fibronectin (Adhesion slides p.22, 33–36). Glycolipids are lipids that stay in the plasma membrane (Membrane Pt.1 p.19), not ECM components. AC76 asked this twice." },
+    { id: "A10", src: "AC76", core: false,
+      q: "Which sugar derivatives have high water absorption property?",
+      o: ["Chondroitin phosphate", "Heparan sulfate", "Glucuronic acid", "D-sorbitol", "L-sorbitol"],
+      a: 1,
+      ex: "Glycosaminoglycans are polyanionic (carboxyl ± sulfate), so they hold large amounts of water, giving lubrication and resistance to compression (Adhesion slides p.33). Heparan sulfate is the only GAG listed (p.34–35); chondroitin is sulfated, not phosphorylated, and glucuronic acid and sorbitol are single sugar derivatives." },
+    { id: "A11", src: "AC76", core: false,
+      q: "Which of the following is correct regarding glycosaminoglycans?",
+      o: ["Hyaluronan is one of the sulfated GAGs.", "Heparin is polyanionic at physiological pH.", "Dermatan sulfate can be used to treat osteoporosis.", "Chondroitin sulfate provides resistance to tensile force.", "Hyaluronan has higher negative charge density than any other known biological compound."],
+      a: 1,
+      ex: "GAGs are polyanionic, and heparin has the highest negative charge, being more sulfated than heparan sulfate (Adhesion slides p.33, 35). Hyaluronan is non-sulfated, so it neither is a sulfated GAG nor has the highest charge density; chondroitin sulfate gives compression resistance and shock absorption (p.35), while tensile strength comes from collagen.",
+      flag: "AC75–79 key highlights both B and D. Adhesion slide p.35 says chondroitin sulfate provides compression resistance and shock absorption, not tensile resistance, so only B (heparin polyanionic, p.33, 35) is kept as the answer." }
+]);
+
+CVS.after("G-C1", [
+    { id: "G10", src: "AC78", core: false,
+      q: "Which of the following is a unique sequence in human genome?",
+      o: ["LINEs", "SINEs", "Intron", "Tandem repeated sequence", "Telomere region"],
+      a: 2,
+      ex: "In the human genome map, about half is repeated sequence (LINEs, SINEs, retroviral-like elements, DNA transposons, simple sequence repeats, segmental duplications), and the unique-sequence half includes introns, protein-coding exons and other nonrepetitive DNA (GE I slide p.7, Fig. 4–63). Telomeres are tandem repeats." },
+    { id: "G11", src: "AC78 · AC79", core: false,
+      q: "What is the correct sequence of the following parts of gene structure? <span class=\"muted\">(1. 3′ UTR · 2. Start codon · 3. Stop codon · 4. Promoter · 5. Exon · 6. Intron · 7. Enhancer)</span>",
+      o: ["4 2 6 5 3 1 7", "4 2 5 6 1 3 7", "7 4 2 5 6 1 3", "7 4 2 5 6 3 1", "7 4 1 2 5 3 6"],
+      a: 3,
+      ex: "A protein-coding gene runs: enhancer → promoter → transcription start site → 5′ UTR → (start codon) exons and introns → stop codon → 3′ UTR → polyadenylation signal (GE I slide p.8). So 7 → 4 → 2 → 5 → 6 → 3 → 1." }
+]);
+
+CVS.after("G-C2", [
+    { id: "G12", src: "AC78", core: false,
+      q: "Which of the following is incorrect about DNA replication?",
+      o: ["It occurs before karyokinesis.", "Initiation requires a promoter.", "Leading strand is synthesized continuously.", "Okazaki fragments are formed in the direction of 5′ to 3′.", "DNA replication is a semiconservative model."],
+      a: 1,
+      ex: "DNA replication is semiconservative, happens in S phase before nuclear division, and starts at an origin of replication (ORI), not a promoter; promoters start transcription (GE II slide p.4; GE III slide p.6). DNA polymerase only works 5′→3′, so the leading strand is continuous and Okazaki fragments are also made 5′→3′." },
+    { id: "G13", src: "AC79", core: false,
+      q: "What is the direct consequence of treatment for viral infection with acyclovir?",
+      o: ["Block RNA replication", "Termination of DNA replication", "Block the initiation of transcription", "Block the elongation of transcription", "Block the movement of RNA polymerase"],
+      a: 1,
+      ex: "Acyclovir is a nucleotide analogue that inhibits viral DNA polymerase (GE II slide p.12 clinical pearl). DNA polymerase can only add onto an existing 3′-OH, so once the analogue (which lacks a 3′-OH) is built in, the chain cannot be extended and viral DNA replication stops." }
+]);
+
+CVS.after("G-C4", [
+    { id: "G14", src: "AC78", core: false,
+      q: "A 5-year-old boy has severe sunburn with blisters, dry skin and freckles in sun-exposed areas. Which of the following repair mechanisms of this boy may be ineffective?",
+      o: ["Mismatch repair", "Base excision repair", "Nucleotide excision repair", "Homology-directed repair", "Non-homologous end joining"],
+      a: 2,
+      ex: "This is the GE II opening case: severe sunburn after little sunlight because DNA repair fails (GE II slide p.2). UV light makes pyrimidine dimers, bulky lesions that are fixed by nucleotide excision repair (p.23). Mismatch repair fixes replication errors (p.24)." },
+    { id: "G15", src: "AC78", core: false,
+      q: "Which of the following is correct about DNA repair?",
+      o: ["DNA damaged by chemicals cannot be repaired.", "Insertion mutation can be repaired using nucleotide excision repair.", "Replication errors can be repaired by mismatch repair.", "Heavily damaged DNA can be repaired in the proofreading by DNA polymerase II.", "Non-homologous end joining has more accuracy than homologous recombination."],
+      a: 2,
+      ex: "Mismatch repair works during DNA replication: it recognises the wrong base on the new (unmethylated, nicked) daughter strand, cuts it out and resynthesises it from the old strand (GE II slide p.24). Chemical damage is repaired (e.g. BER/NER), and NHEJ is fast but error-prone while homologous recombination is accurate (GE I slides p.14–17)." }
+]);
+
+CVS.after("G-C5", [
+    { id: "G16", src: "AC78 · AC79", core: false,
+      q: "Which of the following is true about gene recombination?",
+      o: ["Crossing over during mitosis only.", "Gene recombination is a main part of nucleotide excision repair.", "V(D)J recombination in B lymphocytes creates antibodies.", "A plasmid could be formed by transferring bacterial genes into the human genome.", "Gene recombination makes chromosomes more stable and reactive."],
+      a: 2,
+      ex: "V(D)J recombination in B cells generates B-cell receptors and antibodies (in T cells it generates T-cell receptors, not antibodies) (GE I slide p.16). Crossing over happens in meiosis, and NER is an excision–resynthesis pathway, not recombination." },
+    { id: "G17", src: "AC75–79", core: false,
+      q: "What is the most common cancer resulting from abnormal homologous recombination repair?",
+      o: ["Skin cancer", "Lymphoma", "Colon cancer", "Breast cancer", "Neurological degeneration"],
+      a: 3,
+      ex: "BRCA1/2 help load RAD51 for homologous recombination; loss of BRCA function impairs accurate DSB repair and is associated with breast/ovarian cancer (GE I slide p.12). Skin cancer is the picture of failed UV-damage repair (NER), not HR (GE II slide p.2)." }
+]);
+
+CVS.after("R-C1", [
+    { id: "R11", src: "AC78", core: false,
+      q: "Which of the following incorrectly matches trans-acting factor with its function?",
+      o: ["Repressor has a negative effect on gene expression.", "Activator binds to promoter to turn on gene expression.", "Transcription factors bind to promoter and promote transcription.", "Mediator acts as a transcriptional coactivator that allows activator to communicate with RNA polymerase and transcription factor.", "Repressor binds to an operator sequence to turn off gene expression."],
+      a: 1,
+      ex: "General transcription factors bind the promoter, while activators bind enhancers, which can lie far (~10 kb) from the gene, and reach RNA polymerase through Mediator (GE III slide p.5; GE V slide p.25). Repressors inhibit expression, and in prokaryotes they bind the operator." },
+    { id: "R12", src: "AC79", core: false,
+      q: "A 5-year-old boy has been diagnosed with Duchenne muscular dystrophy. Genetic analysis shows that the gene for muscle dystrophin has a mutation in its promoter region. Which of the following defect is most likely to be affected by this mutation?",
+      o: ["Initiation of transcription", "Termination of transcript", "Capping of mRNA", "Splicing of mRNA", "Tailing of mRNA"],
+      a: 0,
+      ex: "The promoter guides the direction of transcription and is where RNA polymerase and transcription factors bind to initiate it (GE III slides p.5–6). A promoter mutation therefore changes the amount of RNA made (p.17), not capping, splicing or tailing." }
+]);
+
+CVS.after("R-C2", [
+    { id: "R13", src: "AC78", core: false,
+      q: "Which of the following is the component of coding mRNA in cytosol of eukaryotic cells?",
+      o: ["snRNA", "miRNA", "Intron", "Poly A tail", "Anticodon"],
+      a: 3,
+      ex: "Mature eukaryotic mRNA leaving the nucleus carries a 5′ m7G cap and a 3′ poly A tail, which stabilizes it and helps it bind the ribosome; introns have already been spliced out in the nucleus (GE III slides p.13–14). snRNA and miRNA are separate RNAs, and the anticodon belongs to tRNA." },
+    { id: "R14", src: "AC79", core: false,
+      q: "Which statement is correct regarding mRNA processing in eukaryotes?",
+      o: ["Cleaves the 5′ end of the mRNA to add an amino acid corresponding to the bases at the 5′ end", "Adding 5-methylguanosine at the 3′ end of the mRNA", "Cleaving and degradation of transcribed spacers by endonucleases", "The replacement of bases at the 3′ end to be \"CCA\"", "Splicing of introns and joining of exons by spliceosome"],
+      a: 4,
+      ex: "Eukaryotic mRNA processing is 5′ capping with 7-methylguanosine, 3′ polyadenylation and splicing, in which the spliceosome removes introns as a lariat and joins exons (GE III slides p.13–14). The cap goes on the 5′ end; spacer removal is rRNA processing and the CCA end belongs to tRNA." },
+    { id: "R15", src: "AC78", core: false,
+      q: "Which is incorrect about reverse transcription?",
+      o: ["mRNA acts as a template", "gDNA-cDNA hybrid forms intron loops", "Reverse transcriptase requires poly A primer", "Reverse transcription generates complementary DNA", "Reverse transcriptase is an RNA-dependent DNA polymerase"],
+      a: 2,
+      ex: "Reverse transcriptase is an RNA-dependent DNA polymerase that copies mRNA into complementary DNA (cDNA). Its primer is an oligo dT DNA primer that pairs with the mRNA poly A tail, so the primer is not poly A. Because cDNA has no introns, a gDNA–cDNA hybrid leaves the introns as loops (GE III slide p.16)." }
+]);
+
+CVS.after("R-C3", [
+    { id: "R16", src: "AC78", core: false,
+      q: "Which of the following examples best describes degeneracy?",
+      o: ["Inosine (I) can bind with either uracil or cytosine.", "The first two bases of a codon alone can determine the amino acid of the peptide.", "Inosine is the base in the first position of an anticodon.", "One amino acid can pair with more than one codon.", "One codon can pair with more than one amino acid."],
+      a: 3,
+      ex: "Degeneracy means multiple codons can encode the same amino acid: 61 codons specify only 20 amino acids (GE IV slides p.5, 7). Inosine pairing at the anticodon first position is wobble base pairing, which explains how one tRNA reads several codons. One codon never codes for more than one amino acid." },
+    { id: "R17", src: "AC79", core: false,
+      q: "A DNA template strand with the base sequence 5′–TGC–3′ is going through the process of transcription. Which anticodon is able to complement with the mRNA strand transcribed?",
+      o: ["3′–CGT–5′", "3′–CGU–5′", "3′–ACG–5′", "3′–UCG–5′", "3′–UGC–5′"],
+      a: 1,
+      ex: "RNA polymerase reads the template 3′→5′ and makes RNA 5′→3′ (GE III slide p.4): template 5′-TGC-3′ gives mRNA 5′-GCA-3′. The anticodon pairs antiparallel with the codon (GE IV slide p.7), so it reads 3′-CGU-5′ (RNA has U, not T), the same bases as the template strand with U for T." }
+]);
+
+CVS.after("R-C4", [
+    { id: "R18", src: "AC79", core: false,
+      q: "A 30-year-old man comes to the hospital with signs of anemia. After analyzing the amino acid sequence of the beta globin chain of hemoglobin, his beta globin chain has 188 amino acids instead of the usual 147 amino acids. Which mutation may be the cause of this phenotypic change? <span class=\"muted\">(A codon chart was given in the exam.)</span>",
+      o: ["UAA → CAA", "UGA → UAG", "GGA → UGA", "CUU → CUA", "UAU → AAU"],
+      a: 0,
+      ex: "A longer protein means the stop codon was lost. UAA, UAG and UGA are stop codons recognised by release factors (GE IV slides p.5, 11); UAA → CAA (Gln) turns the stop into a sense codon, so translation reads on into the 3′ UTR until the next stop. UGA → UAG is still a stop, GGA → UGA creates an early stop (shorter chain), and the others are missense or silent changes." },
+    { id: "R19", src: "AC76", core: false,
+      q: "Which of the following is incorrect about chaperones?",
+      o: ["Found mainly in heat shock protein families.", "Bind to hydrophobic regions of unfolded protein.", "Quality check mechanism of protein that are misfolded.", "Mostly involve ATPase activity.", "Found only in the ER lumen."],
+      a: 4,
+      ex: "Chaperones are mainly heat-shock proteins: newly made proteins fold with Hsp70 and, if folding goes wrong, Hsp60 helps correct it (GE IV slide p.15). They work wherever proteins are made or imported, so they are not limited to the ER lumen." }
+]);
+
+CVS.after("C-C1", [
+    { id: "C7", src: "AC78", core: false,
+      q: "Which of the following occurs when E. coli is transferred from catabolite repression to a high glucose medium?",
+      o: ["cAMP increase / CAP-cAMP complex increase / transcription activated", "cAMP increase / CAP-cAMP complex increase / transcription repressed", "cAMP increase / CAP-cAMP complex decrease / transcription activated", "cAMP decrease / CAP-cAMP complex decrease / transcription activated", "cAMP decrease / CAP-cAMP complex decrease / transcription repressed"],
+      a: 4,
+      ex: "When glucose is present, cAMP falls, so too little CAP–cAMP forms to help RNA polymerase bind the lac promoter, and transcription stays off or very low (GE V slides p.13–14)." }
+]);
+
+CVS.after("C-C2", [
+    { id: "C8", src: "AC79", core: false,
+      q: "You designed a transgenic human beta-globin gene to be edited into mice. You included all of the exons including the 3′ and 5′-related areas in the designed gene. However, when the gene is edited into mice, the transcriptional activity of the human beta-globin gene is 10-times higher than the endogenous mice beta-globin gene. Which part is mismatch from transgenic gene, thereby explaining the reducing transcription?",
+      o: ["Silencer", "Promoter", "Enhancer", "mRNA splicing", "mRNA capping"],
+      a: 0,
+      ex: "Silencers bind repressors and inhibit transcription, and like enhancers they can sit about 10 kb up- or downstream of the start site (GE V slide p.25). A construct carrying only the exons and nearby 5′/3′ regions can miss this distant silencer, so the transgene is transcribed more than the native gene. Splicing and capping act after transcription.",
+      flag: "Stem wording recalled garbled: the scenario is a 10-times higher transcription, yet the last line says \"explaining the reducing transcription\". Read it as \"which element that normally reduces transcription is missing from the transgene?\", which gives silencer (GE V slide p.25)." },
+    { id: "C9", src: "AC78", core: false,
+      q: "Which of the following is not an outcome of epigenetics?",
+      o: ["Heterochromatin and euchromatin", "DNA repair and recombination", "Histone remodeling", "X inactivation", "DNA methylation"],
+      a: 1,
+      ex: "Epigenetics changes gene expression without changing the DNA sequence, through DNA methylation, noncoding RNA and histone modification, which set chromatin as condensed heterochromatin or open euchromatin; the inactive X (Barr body) is facultative heterochromatin (GE V slides p.27–30; Organelles slides p.13). DNA repair and recombination act on the DNA sequence itself." },
+    { id: "C10", src: "AC79", core: false,
+      q: "Which statement is correct?",
+      o: ["Epigenetics is an irreversible process of DNA modification", "DNA methylation is the process of removing the methyl group from the DNA", "Genes in the euchromatin area are more active than genes in the heterochromatin area", "DNA acetylation always causes gene inactivation", "Epigenetic procedures aren’t involved in cell differentiation"],
+      a: 2,
+      ex: "Euchromatin is less condensed and accessible to transcription factors, so its genes are transcriptionally active; heterochromatin is condensed and inactive (GE V slide p.27). DNA methylation adds methyl groups, and it is histone acetylation that loosens chromatin and turns genes on (GE V slides p.26–30).",
+      flag: "AC75–79 key highlights no answer for this item; C is the only statement that matches GE V slide p.27." }
+]);
+
+CVS.after("C-C3", [
+    { id: "C11", src: "AC78", core: false,
+      q: "A 40-year-old patient had butterfly rash on her face. She complained of having fatigue, fevers and pain in the joints. She was diagnosed with Systemic Lupus Erythematosus (SLE), which is caused by production of autoantibodies to U1 snRNP. Which of the following processes is affected in this patient?",
+      o: ["RNA processing", "Translation", "Transcription", "mRNA degradation", "mRNA transport"],
+      a: 0,
+      ex: "snRNPs (\"snurps\") are the small nuclear ribonucleoproteins of the spliceosome, which removes introns (GE III slide p.14; Protein Sorting slide p.13). GE V slide p.33 lists SLE (autoantibodies to U1 snRNP) under defects of RNA processing." }
+]);
+
+CVS.after("C-C4", [
+    { id: "C12", src: "AC78", core: false,
+      q: "A 20-year-old man had pale skin and brittle nails. He complained of experiencing extreme fatigue, chest pain and fast heartbeat. He was diagnosed with iron deficiency. How will cells in his body respond to iron deficiency?",
+      o: ["Increase transcription of ferritin", "Increase translation of ferritin", "Decrease degradation of transferrin mRNA", "Decrease transcription of transferrin mRNA", "Decrease polyadenylation of transferrin mRNA"],
+      a: 2,
+      ex: "Iron is controlled after transcription by IRE-BP (GE V slides p.41–43). With low iron, IRE-BP binds the IREs of transferrin-receptor (TfR) mRNA and protects it from degradation, so more TfR is made to take up iron; it also blocks translation of ferritin mRNA, so less iron is stored.",
+      flag: "Recalled option C says \"transferrin mRNA\"; GE V slide p.41 regulates transferrin-receptor (TfR) mRNA, so read C as TfR mRNA." },
+    { id: "C13", src: "AC79", core: false,
+      q: "A mutation causes loss of function of the iron regulatory element-binding protein (IRE-BP), which affects the transferrin-receptor mRNA (TfR) in which way?",
+      o: ["Decreases stability of mRNA", "Increases mRNA degradation when high iron", "Decreases mRNA degradation when high iron", "Increases mRNA degradation when low iron", "Decreases mRNA degradation when low iron"],
+      a: 3,
+      ex: "IRE-BP binds TfR mRNA only when iron is low, shielding its AU-rich 3′ UTR from degradation (GE V slide p.41). With IRE-BP lost, TfR mRNA is degraded even when iron is low. At high iron IRE-BP is off anyway, so nothing changes there." }
+]);
+
+CVS.after("P-C1", [
+    { id: "P8", src: "AC76 · AC77", core: false,
+      q: "Which of the following has a nuclear localization signal?",
+      o: ["Ribosome 60S", "Histone deacetylase", "Peptidyl transferase", "Aminoacyl-tRNA synthetase", "Aconitase"],
+      a: 1,
+      ex: "Proteins that work in the nucleus, such as histones and transcription factors, carry an NLS rich in positively charged amino acids and enter through the nuclear pore (Protein Sorting slide p.14). Histone deacetylase acts on histones in the nucleus; peptidyl transferase and aminoacyl-tRNA synthetase work in cytosolic translation, and the 60S subunit is exported from the nucleus. AC77 asked which protein uses the pore with FG-repeat domains, keyed helicase, also a nuclear protein." },
+    { id: "P9", src: "AC76", core: false,
+      q: "Which of the following facilitates the transportation of exportin into nucleus?",
+      o: ["Binding with Ran-GTP", "Binding with Ran-GDP", "Binding with Ran-GAP", "Interacting with FG repeat sequence", "All are incorrect"],
+      a: 3,
+      ex: "Importins and exportins cross the nuclear pore by interacting with the FG-repeat (low-complexity) domains of the channel nucleoporins (Protein Sorting slide p.13). Exportin binds Ran-GTP together with its cargo inside the nucleus for export, and returns to the nucleus empty, without Ran-GTP (p.16)." },
+    { id: "P10", src: "AC77", core: false,
+      q: "Which organelle synthesizes proteins for peroxisomes?",
+      o: ["Mitochondria", "Golgi body", "RER", "SER", "Free ribosome"],
+      a: 4,
+      ex: "Peroxisomal enzymes are made on free ribosomes in the cytosol and imported by gated transport, so when Pex proteins are mutated the newly made enzymes stay in the cytosol and are degraded (Protein Sorting slides p.12, 22, 29)." }
+]);
+
+CVS.after("P-C2", [
+    { id: "P11", src: "AC76 · AC78", core: false,
+      q: "Which of the following proteins is post-translationally transported?",
+      o: ["Lysosomal protein", "Mitochondrial protein", "Extracellular protein", "Integral membrane protein", "Endoplasmic reticulum protein"],
+      a: 1,
+      ex: "Mitochondrial proteins are finished in the cytosol and then imported unfolded through TOM/TIM (Protein Sorting slides p.24–25, 29). Secretory (extracellular), lysosomal, ER and plasma-membrane proteins enter the ER co-translationally via SRP (p.26–28). AC78 asked which transmembrane protein is produced in the cytosol, keyed mitochondrial protein.",
+      flag: "AC75–79 key highlights both B and C. Extracellular (secretory) proteins enter the ER co-translationally (Protein Sorting slides p.26, 28), so only B is kept." },
+    { id: "P12", src: "AC76", core: false,
+      q: "Which of the following is correct about protein targeting to mitochondria?",
+      o: ["It is co-translationally transported.", "Matrix targeting sequence is cleaved by matrix protease.", "It is translocated via preformed pore.", "Protein translocons are only located on outer membrane.", "It is properly folded before transported to mitochondria."],
+      a: 1,
+      ex: "The precursor binds import receptors, crosses TOM in the outer membrane and TIM23 in the inner membrane, and its signal sequence is then cut off by signal peptidase in the matrix (Protein Sorting slide p.25). Import is post-translational and the protein is unfolded; transport of folded proteins through pores is gated transport into the nucleus or peroxisome (p.29)." },
+    { id: "P13", src: "AC77", core: false,
+      q: "Which protein is co-translationally transported?",
+      o: ["Protein related to plasmalogen", "Protein targeting mitochondrial matrix", "Na⁺–glucose cotransport protein", "Protein that carries intermembrane space-targeting sequence", "Extracellular protein that goes through exocytosis"],
+      a: [2, 4],
+      ex: "Proteins that go into the ER lumen (secretory proteins, lysosomal enzymes) or stay in the ER membrane (channels/carriers such as SGLT, receptors) are inserted co-translationally via SRP and the translocon (Protein Sorting slides p.26–28). Plasmalogen synthesis is a peroxisome job and mitochondrial proteins are imported after translation (p.22, 24–25)." }
+]);
+
+CVS.after("P-C3", [
+    { id: "P14", src: "AC78", core: false,
+      q: "Which of the following is not required in transport from cis-Golgi apparatus to endoplasmic reticulum lumen?",
+      o: ["Microtubule", "Vesicle", "Dynein", "KDEL sequence", "COP II"],
+      a: [2, 4],
+      ex: "Golgi → ER (retrograde) vesicles are coated with COPI; COPII coats ER → Golgi vesicles (Protein Sorting slide p.38). Over long distances vesicles ride microtubules with kinesin toward the plus end or dynein toward the minus end (p.42). The Golgi sits near the nucleus at the cell centre (Organelles slide p.26) and dynein moves cargo toward the centre (Cytoskeleton slide p.31), so carriers going out from the Golgi to the ER use kinesin, not dynein." }
+]);
+
+CVS.after("P-C5", [
+    { id: "P15", src: "AC76 · AC77 · AC78", core: false,
+      q: "What is the direct effect of the botulinum toxin?",
+      o: ["Cleave SNARE protein", "Cleave coat protein", "Destroy acetylcholine", "Inhibit sodium channel", "Inhibit ATP hydrolysis"],
+      a: 0,
+      ex: "Botulinum toxin is a protease that cleaves SNARE proteins, so synaptic vesicles cannot dock and fuse to release acetylcholine (Protein Sorting slides p.43–46). AC77 asked which process is directly affected (vesicle tethering and docking) and AC78 recalled the answer as docking of v-SNARE and t-SNARE." }
+]);
+
+CVS.after("Y-C1", [
+    { id: "Y11", src: "AC76", core: false,
+      q: "Which of the following statements is incorrect?",
+      o: ["Contractile ring is composed mainly of microfilament", "Microtubule polymerization/depolymerization are essential for DNA replication process", "To activate Cdk protein, it depends on cyclin interaction and phosphorylation of Cdk complex", "Sister chromatids are formed during the DNA replication process and will be separated from one another only during the early anaphase", "All of the statements are true"],
+      a: 1,
+      ex: "Chromosomes are duplicated in S phase by DNA replication, which needs no microtubules; microtubule dynamics are needed later for the mitotic spindle (Cell Cycle slides p.4, 15). The contractile ring is actin and myosin (p.19), and Cdks need cyclin binding plus activating phosphorylation by CAK (p.22–23)." },
+    { id: "Y12", src: "AC76", core: false,
+      q: "Which of the following will most likely happen if cells undergo continuous mitotic cell division without cytokinesis?",
+      o: ["Cells show cancerous property.", "Cells have fewer chromosomes.", "Cells have multiple nuclei.", "Cells have a large nucleus area.", "Cells will undergo apoptosis."],
+      a: 2,
+      ex: "Mitosis splits the duplicated chromosomes into two daughter nuclei, and cytokinesis then divides the cytoplasm (Cell Cycle slides p.4, 19). Without cytokinesis each round adds nuclei to the same cytoplasm, giving a multinucleated cell." }
+]);
+
+CVS.after("Y-C2", [
+    { id: "Y13", src: "AC76", core: false,
+      q: "What is correct regarding p16?",
+      o: ["It is a normal gene that can slow down the cell division.", "It helps cells escape from the cell cycle when terminally differentiated.", "It can be inhibited by an expression of APC/C gene by the process of ubiquitination.", "It can be stimulated by a phosphorylation of Rb protein by G1-Cdk in response to extracellular mitogens.", "It is essential for transcription of genes that lead to cell cycle arrest or apoptosis in response to cell stress such as DNA damage."],
+      a: 0,
+      ex: "p16 is a CKI that suppresses G1-Cdk activity in G1, so it slows cell division (Cell Cycle slides p.25, 30). The other statements describe other proteins in the p.30 table: p27 (withdrawal on terminal differentiation), E2F (stimulated when G1-Cdk phosphorylates Rb) and p53 (transcription in response to DNA damage).",
+      flag: "AC75–79 key marks E, but E describes p53 (\"promotes transcription of p21 in response to DNA damage or other cell stress\", Cell Cycle slide p.30). The same table lists p16 as a CKI that suppresses G1-Cdk activity, so a is set to A." },
+    { id: "Y14", src: "AC76", core: false,
+      q: "M-cyclin is dramatically reduced during telophase. This event happens because of the activation/inactivation of which of the following proteins?",
+      o: ["Activation of Wee1", "Activation of Cdc20", "Inactivation of securin", "Inactivation of cyclin A", "Phosphorylation of Cdk1"],
+      a: 1,
+      ex: "APC/C ubiquitinates securin and M-cyclins for destruction at the exit from mitosis, and Cdc20 is the APC-activating subunit switched on at the metaphase-to-anaphase transition (Cell Cycle slides p.29–30). Wee1 phosphorylation only inhibits Cdk activity; it does not destroy cyclin." },
+    { id: "Y15", src: "AC78", core: false,
+      q: "Which of the following does not induce cells to enter S-phase?",
+      o: ["Activation of Cdk4/6", "Degradation of p16", "Phosphorylation of Rb", "Ubiquitination of cyclin B", "Mitogen-induced Myc"],
+      a: 3,
+      ex: "Mitogens activate G1-Cdk (Cdk4/6); p16 normally suppresses G1-Cdk, and G1-Cdk phosphorylates Rb to free E2F, which turns on S-phase genes (Cell Cycle slides p.24–27, 30); Myc is a growth-promoting oncogenic protein (p.31). Ubiquitination of cyclin B (M-cyclin) by APC/C happens at the exit from mitosis (p.30)." },
+    { id: "Y16", src: "AC78", core: false,
+      q: "Which of the following inhibits cells from passing the G1/S checkpoint?",
+      o: ["DNA damage", "Unreplicated DNA", "Re-replicated DNA", "Unattached chromosome", "Defect in spindle fiber assembly"],
+      a: 0,
+      ex: "The G1/S checkpoint stops entry into S phase when the environment is unfavourable or DNA is damaged; unreplicated DNA is checked at G2/M, and spindle-assembly defects or unattached chromosomes block the metaphase-to-anaphase transition (Cell Cycle slides p.20, 26)." }
+]);
+
+CVS.after("Y-C3", [
+    { id: "Y17", src: "AC76", core: false,
+      q: "Which protein is overly expressed in malignant tumors?",
+      o: ["Rb protein", "Wee1", "Cyclin D", "CKI", "p21"],
+      a: 2,
+      ex: "Oncogenic proteins that drive division, such as cyclins, Cdks and E2F, are the ones overexpressed in tumours, while Rb, Wee1 and CKIs such as p21 are tumour suppressors that brake the cycle (Cell Cycle slide p.31). Cyclin D is the G1 cyclin." },
+    { id: "Y18", src: "AC77 · AC78", core: false,
+      q: "Mutations that activate __________ cause an excessive increase in normal functions of encoded proteins or completely new functions (gain-of-function) that promote tumorigenesis. Choose the most appropriate word to fill in the blank.",
+      o: ["Oncogene", "Tumor suppressor gene", "Retinoblastoma protein", "Cyclin-dependent kinase inhibitor", "Phosphatase and tensin homolog (PTEN) gene"],
+      a: 0,
+      ex: "Proto-oncogenes become oncogenes through gain-of-function mutations that over-drive division, whereas tumour suppressors (Rb, CKIs, PTEN) cause cancer by loss of function (Cell Cycle slide p.31). AC78 asked the same thing as a direct question." }
+]);
+
+CVS.after("Y-C4", [
+    { id: "Y19", src: "AC77", core: false,
+      q: "Which one is CORRECT about meiosis I?",
+      o: ["Sister chromatids are similar to each other.", "Crossing over occurs during metaphase I.", "This procedure separates sister chromatids.", "This procedure reduces the number of chromosomes from diploid to haploid.", "Chromosomes arrange at the middle of the cell independently of homologous chromosomes."],
+      a: 3,
+      ex: "In meiosis I, homologous maternal and paternal chromosomes pair (with crossing over) before lining up at the metaphase plate and are then separated, halving the chromosome number from diploid to haploid; sister chromatids separate only in meiosis II (Cell Cycle slides p.33–34). Independent line-up of each chromosome is a feature of mitosis." }
+]);
+
+CVS.after("T-C1", [
+    { id: "T14", src: "AC78", core: false,
+      q: "A child presented with symptoms of COVID-19 but tested negative with a SARS-CoV-2 antigen test kit. Her mother, whom she contacted closely for the last few days, already tested positive for COVID-19. The most reliable technique for COVID-19 diagnosis in this patient involves which of the following procedures?",
+      o: ["Detection of protein by fluorescent antibodies", "Cutting of SARS-CoV-2 DNA by restriction enzymes", "Conversion of mRNA to cDNA", "Gel electrophoresis", "Southern blotting"],
+      a: 2,
+      ex: "SARS-CoV-2 is an RNA virus, so it is detected by RT-PCR: reverse transcriptase first converts the RNA into cDNA, which PCR then amplifies (GE III slide p.16 clinical pearl; MT I slide p.11). Antigen tests detect viral protein and missed the infection here; the virus has no DNA to cut, and Southern blotting detects DNA." }
+]);
+
+CVS.after("T-C2", [
+    { id: "T15", src: "AC76 · AC77", core: false,
+      q: "Which of the following is the most proper method to compare 500 genes between normal and cancer cells?",
+      o: ["Microarray", "Quantitative PCR", "Southern blot", "RT-PCR", "ELISA"],
+      a: 0,
+      ex: "DNA microarrays compare expression of many genes at once: cDNA from the two samples is labelled with different fluorophores, hybridized to the spotted slide and scanned (MT I slide p.24). qPCR and RT-PCR suit a few genes, Southern blot detects DNA and ELISA detects proteins. AC76 also asked how to compare the RNA activity from two sources (DNA microarray), and AC77 asked the advantage of DNA microarrays: comparing cDNA under two physiological conditions to see expression patterns." },
+    { id: "T16", src: "AC76", core: false,
+      q: "Which of the following is used to detect novel point mutation?",
+      o: ["Western blot", "Dot blot", "ELISA", "TUNEL assay", "Next-generation sequencing"],
+      a: 4,
+      ex: "A new (unknown) point mutation can only be found by reading the DNA sequence, and NGS sequences DNA at high output (MT I slides p.25–29). Western blot and ELISA detect proteins, a dot blot needs a known probe, and TUNEL detects DNA fragmentation in apoptosis." }
+]);
+
+CVS.after("T-C3", [
+    { id: "T17", src: "AC77 · AC78", core: false,
+      q: "The tissue is frozen and crushed by mortar and pestle. Then the processed tissue is placed in buffer containing proteinase K and SDS. Which are types of cell extract preparation?",
+      o: ["Physical", "Physical and chemical", "Physical and enzymatic", "Chemical and enzymatic", "Physical, chemical and enzymatic"],
+      a: 4,
+      ex: "Cell extract preparation uses physical methods (tissue grinder, homogenizer: here freezing and mortar-and-pestle), chemical methods (detergents such as Triton X or SDS) and enzymatic methods (protease, lipase, etc.: here proteinase K) (MT I slides p.2). This protocol uses all three." },
+    { id: "T18", src: "AC76", core: false,
+      q: "Which is the most cost-effective method to separate nucleus and organelles?",
+      o: ["Differential centrifugation", "Gel filtration", "Ion exchange chromatography", "Liquid gas chromatography", "2D electrophoresis"],
+      a: 0,
+      ex: "Differential centrifugation spins the homogenate repeatedly at stepwise higher speeds, pelleting large, heavy components (nuclei) first and smaller organelles later (MT I slides p.3–4). Chromatography and electrophoresis separate molecules, not organelles." },
+    { id: "T19", src: "AC75 · AC76 · AC78 · AC79", core: false,
+      q: "A partially purified cell extract consists of mitochondria (1.19 g/cm³), lysosome (1.12 g/cm³), and peroxisome (1.23 g/cm³). If a researcher wants to purify lysosome by using density gradient centrifugation, which of the following fractions should be collected? <span class=\"muted\">(Tube in the exam picture: fraction A at the top, B in the middle, C at the bottom.)</span>",
+      o: ["Fraction A", "Fraction B", "Fraction C", "Between fraction A and B", "Between fraction B and C"],
+      a: 0,
+      ex: "In density gradient centrifugation each component moves until it reaches medium of its own density and stops as a band (MT I slides p.5). Lysosomes are the least dense (1.12), so they band highest (fraction A), then mitochondria (1.19, B) and peroxisomes (1.23, C) at the bottom." },
+    { id: "T20", src: "AC75 · AC76 · AC77", core: false,
+      q: "To separate protein B out, which of these processes should be used? <span class=\"muted\">(A: 540 kDa, −4 charged; B: 300 kDa, +3 charged; C: 320 kDa, 0 charged)</span>",
+      o: ["Gas liquid chromatography", "Agarose gel electrophoresis", "Paper chromatography", "Ion exchange chromatography", "Gel filtration chromatography"],
+      a: 3,
+      ex: "B (300 kDa) and C (320 kDa) are too close in size for gel filtration, but B is the only positively charged protein, so it binds a cation exchanger while A (−4) and C (0) flow through (MT I slides p.31 ion-exchange chromatography)." },
+    { id: "T21", src: "AC75 · AC76 · AC78", core: false,
+      q: "Which process differentiates protein by subunits and size?",
+      o: ["Denaturing PAGE", "Isoelectric focusing", "Agarose gel electrophoresis", "Non-denaturing PAGE", "Differential centrifugation"],
+      a: 0,
+      ex: "Denaturing (SDS-) PAGE unfolds proteins and coats them with SDS so they separate by molecular weight; multimeric proteins split into their subunits (MT I slides p.36). Native PAGE keeps shape and charge, isoelectric focusing separates by pI. AC76 and AC78 asked \"which property can be distinguished via SDS-PAGE?\" with the answer molecular weight." }
+]);
+
+CVS.after("T-C4", [
+    { id: "T22", src: "AC76", core: false,
+      q: "In the gene cloning process, if a researcher wants to insert an 8,000 bp DNA fragment into a host cell, which of the following vectors should be used?",
+      o: ["Plasmid", "Bacteriophage", "Cosmid", "Bacterial artificial chromosome vector", "Yeast artificial chromosome vector"],
+      a: 0,
+      ex: "E. coli plasmids (circular dsDNA) are the most frequently used vectors in recombinant DNA work (MT II slide p.9), and an 8 kb fragment fits a plasmid. YACs and BACs are reserved for large DNA fragments (MT II slide p.16)." },
+    { id: "T23", src: "AC77", core: false,
+      q: "Put the procedure of producing recombinant genes in order. <span class=\"muted\">(I. Removing plasmid DNA from bacterial cell · II. Cleaving plasmid DNA using restriction enzyme · III. Transferring the recombinant DNA into bacteria · IV. Binding of target DNA to plasmid DNA by hydrogen bond · V. Forming phosphodiester bond using DNA ligase)</span>",
+      o: ["III, I, II, IV, V", "II, I, V, IV, III", "I, II, IV, V, III", "V, IV, II, III, I", "I, IV, V, II, III"],
+      a: 2,
+      ex: "Isolate the plasmid, cut it with a restriction enzyme, let the target fragment’s sticky ends base-pair with the vector, seal the backbone with DNA ligase, then transform the recombinant plasmid into bacteria and select (MT II slides p.7–9)." }
+]);
 
 /* Short concept cards for 3050108 Part I: Cell Biology (62 concepts across 13 sections).
    Loaded last (data/sections.json), rebuilding every concept card's body around its figures.
@@ -2699,6 +3466,127 @@ window.THAI_Q = {
   T13: ["ถูกต้อง: Casgevy แก้ไข HSC ของผู้ป่วยโรค Sickle cell นอกร่างกายเพื่อปิดตัวกด BCL11A ให้กลับมาสร้าง HbF · SHERLOCK ใช้ Cas13 ตัดตัวรายงาน RNA"]
 };
 
+/* AC75–79 past-paper items (data/past75.js) */
+Object.assign(window.THAI_Q, {
+  M9: ["ทุกเซลล์ในร่างกายมี <b>DNA เหมือนกัน</b> → ที่ต่างคือ <b>gene expression</b> → กำหนด phenotype (รูปร่าง หน้าที่ พฤติกรรม)", "Size / morphology / membrane composition เป็น<b>ผลลัพธ์</b>ของ gene expression ไม่ใช่ต้นเหตุ ส่วน DNA sequence เหมือนกันทุกเซลล์"],
+  M10: ["ทุกเซลล์มี <b>plasma membrane ล้อม cytoplasm</b>, มี DNA เป็นสารพันธุกรรม, มี ribosome", "Prokaryote <b>ไม่มี nucleus</b> และไม่มี mitochondria → B, E ผิด; protein สร้างจาก <b>translation</b> ไม่ใช่ transcription"],
+  M11: ["โครงสร้างร่วมของทุก amino acid: <b>alpha carbon</b> + <b>amino group</b> + <b>carboxyl group</b> + <b>alpha H</b> + R group", "ต่างกันแค่ <b>R group</b> → <b>methyl</b> เป็นแค่ R group ของ alanine จึงไม่ได้มีในทุกตัว"],
+  M12: ["Lys, Arg = <b>basic</b> (ประจุ +) → pocket ต้องมี side chain ประจุ <b>−</b> มาจับด้วย <b>ionic bond</b> → <b>Glutamic acid</b> (acidic)", "His ก็เป็น basic (ประจุ + เหมือนกัน ผลักกัน); Ala nonpolar; Tyr, Asn เป็น polar ไม่มีประจุ"],
+  M13: ["เปลี่ยนแล้วอันตรายน้อยสุด = ได้ amino acid <b>กลุ่มเดียวกัน</b> (conservative)", "Arg = <b>basic</b> → <b>His</b> ก็ basic; Leu/Val nonpolar, Ser/Thr polar uncharged → เปลี่ยนคุณสมบัติ side chain"],
+  M14: ["Glutathione มี <b>Cys</b> → หมู่ <b>–SH (sulfhydryl)</b> ให้ electron ได้ → 2 GSH ถูก oxidize ต่อกันเป็น <b>disulfide</b> = GSSG", "นี่คือที่มาของฤทธิ์ <b>antioxidant</b>"],
+  M15: ["<b>Leu</b> = nonpolar → <b>Arg</b> = basic (ประจุ <b>+</b>) → เปลี่ยน <b>side chain charge</b> ของ receptor-binding domain", "Chirality ไม่เปลี่ยน (เป็น L-amino acid ทั้งคู่), ninhydrin ยังทำปฏิกิริยาได้ทั้งคู่", "ข้อ variant <b>E484K</b>: Glu (−) → Lys (+) ตอบ side chain charge เหมือนกัน"],
+  M16: ["Starch = <b>α</b>-glucose, cellulose = <b>β</b>-glucose → ต่างกันที่<b>ชนิดของ glycosidic bond</b>", "เอนไซม์ย่อยของคนตัด <b>α-glycosidic bond</b> ได้ แต่ตัด β ไม่ได้ (วัว ปลวก ต้องพึ่งแบคทีเรียในลำไส้)"],
+  M17: ["<b>Glycogen</b> (สัตว์) = แตกแขนงมาก → มี <b>α-1,6</b> ที่จุดแตกแขนง; <b>amylose</b> (พืช) = ไม่แตกแขนง มีแต่ α-1,4", "ทั้งคู่มี <b>α-1,4</b> ในสายหลัก และไม่มี β bond เลย"],
+  M18: ["สร้าง <b>glycosidic bond</b> ระหว่าง glucose 2 ตัว → ปล่อยน้ำ 1 โมเลกุล = <b>condensation / dehydration synthesis</b> → maltose", "เติมน้ำ = <b>hydrolysis</b> (ปฏิกิริยาย้อนกลับ, ใช้ย่อย)"],
+  M19: ["<b>Actin</b> กับ <b>keratin</b> = <b>structural protein</b> ทั้งคู่ (actin filament, intermediate filament)", "คู่อื่นหน้าที่ต่างกัน: thrombin (enzyme) vs ovalbumin (storage), EGFR (receptor) vs insulin (ligand), rhodopsin (receptor) vs Na⁺/K⁺ pump (transport)"],
+  M20: ["<b>Sphingomyelin</b> = <b>sphingosine</b> + fatty acid (= ceramide) + <b>phosphate</b> + <b>choline</b>", "มี <b>glycerol</b> = glycerophospholipid/TAG ไม่ใช่ sphingolipid", "ข้อ AC77 (phospholipid): glycerol + fatty acid + phosphoric acid"],
+  E12: ["น้ำ = <b>polar</b> → สร้าง <b>H-bond</b> (dipole–dipole) กับอะตอม EN สูง, เป็นตัวทำละลาย, แยก hydrophobic ออกจาก hydrophilic (<b>hydrophobic effect</b>), ใช้ใน hydrolysis", "<b>Membrane fluidity</b> ขึ้นกับ fatty acid tail และ cholesterol ไม่ใช่น้ำ"],
+  E13: ["<b>H₂CO₃</b> ⇌ CO₂ + H₂O (โดย <b>carbonic anhydrase</b>) → ขับออกทางปอดในรูป <b>CO₂</b> ได้", "กรดอื่น (lactic, β-hydroxybutyric, phosphoric, HCl) เปลี่ยนเป็นแก๊สไม่ได้ → ต้อง buffer/ขับทางไต"],
+  E14: ["Enzyme ลด <b>activation energy (Ea)</b> → rate ↑, ถึง equilibrium เร็วขึ้น", "แต่ <b>ΔG เท่าเดิม</b> → ตำแหน่ง equilibrium เท่าเดิม → <b>ไม่ได้ผลิต product มากขึ้น</b>", "Key เดิมเลือก \"ΔG เท่าเดิม\" แต่ข้อนั้น<b>ถูก</b> ตามสไลด์ p.5"],
+  E15: ["Enzyme ช่วยให้<b>ถึง</b> equilibrium <b>เร็วขึ้น</b> แต่ไม่เปลี่ยน<b>ตำแหน่ง</b> equilibrium (ΔG เท่าเดิม)", "สุดท้ายทั้ง 2 หลอด<b>เหมือนกัน</b> ต่างกันแค่เวลาที่ใช้"],
+  E16: ["<b>Ligase/synthetase</b> = เชื่อม 2 โมเลกุล <b>ใช้พลังงานจาก ATP</b> (เช่น DNA ligase)", "Synth<b>ase</b> เชื่อมได้แต่ไม่ใช้ ATP → จัดเป็น transferase หรือ lyase"],
+  E17: ["F-1,6-BP → DHAP + G3P (PGAL) = ตัด C–C bond <b>โดยไม่ใช้น้ำ และไม่ใช่ redox</b> → <b>Lyase</b>", "ถ้าใช้น้ำตัด = hydrolase; ถ้าเชื่อมโดยใช้ ATP = ligase"],
+  E18: ["<b>kcat = turnover number</b> = Vmax/[E]total (หน่วย s⁻¹) → บอกว่า active site เปลี่ยน ES เป็น product ได้เร็วแค่ไหน", "Km = [S] ที่ได้ Vmax/2 (affinity); k₁, k₋₁ = rate constant ของการจับ/หลุดของ S"],
+  E19: ["<b>Vmax ขึ้นกับปริมาณ enzyme</b> (kcat = Vmax/[E]) ไม่ขึ้นกับ [S]", "เพิ่ม [S] เป็น 50 เท่าของ Km → v₀ แค่เข้าใกล้ Vmax แต่ Vmax <b>ไม่เปลี่ยน</b>"],
+  E20: ["Oseltamivir/zanamivir = <b>neuraminidase inhibitor</b> แบบ <b>competitive</b> → หน้าตาเลียนแบบ substrate = <b>N-acetylneuraminic acid</b> (sialic acid)", "Neuraminidase คือ<b>เอนไซม์ที่ถูกยับยั้ง</b> ไม่ใช่ตัวที่ยาเลียนแบบ; N-acetyl<b>muramic</b> acid อยู่ในผนังเซลล์แบคทีเรีย"],
+  E21: ["<b>Competitive</b> = จับ <b>active site</b> แบบ <b>reversible</b> แย่งกับ S → เพิ่ม [S] ชนะได้ (Vmax เท่าเดิม, Km ↑)", "จับ ES อย่างเดียว = uncompetitive; จับทั้ง E และ ES = noncompetitive/mixed; จับ covalent = irreversible"],
+  E22: ["<b>Vmax ↓, Km เท่าเดิม</b>, เพิ่ม [S] ไม่ช่วย → <b>Noncompetitive</b> (จับ E และ ES เท่า ๆ กัน ที่ตำแหน่งอื่น)", "Uncompetitive: Vmax ↓ Km ↓; Mixed: Vmax ↓ Km ↑/↓; Competitive: Vmax เท่าเดิม Km ↑"],
+  O8: ["จำนวน <b>Barr body = จำนวน X − 1</b> → มี X ≥ 2 ตัวจึงเกิด X-inactivation", "47,XXY (Klinefelter), 47,XXX, 47,XX+21 (มี X 2 ตัว) → มี; 46,XY และ 45,X (Turner) → ไม่มี"],
+  O9: ["<b>Nuclear envelope</b> = 2 lipid bilayer (inner + outer) มี perinuclear space คั่น", "Nucleolus ไม่มี membrane; Golgi, peroxisome, lysosome มี membrane ชั้นเดียว"],
+  O10: ["<b>Bax / Bak</b> (Bcl2 family ฝั่ง pro-apoptotic) → เจาะ outer membrane → ปล่อย <b>cytochrome c</b>", "Cytochrome c + adaptor + procaspase-9 = <b>apoptosome</b> → caspase cascade (intrinsic pathway)"],
+  O11: ["<b>RER</b> เริ่ม <b>N-linked glycosylation</b> (+ disulfide bond, lipid anchor)", "<b>Golgi</b> ตัดแต่ง/เติม oligosaccharide ต่อเป็นสายกิ่งซับซ้อน → ทั้งคู่เกี่ยวกับ glycosylation"],
+  O12: ["<b>I-cell disease</b>: เอนไซม์เติม <b>M6P</b> ใน Golgi เสีย → lysosomal enzyme ไม่ถูกส่งเข้า lysosome", "→ ถูก<b>หลั่งออกนอกเซลล์</b> → เอนไซม์ lysosome ใน serum สูง (ข้อ AC79: acid hydrolase ไปอยู่ใน culture medium)"],
+  B10: ["<b>Amphipathic</b> = มีทั้งส่วน hydrophilic (head) และ hydrophobic (tail) → <b>phospholipid</b> เช่น <b>sphingomyelin</b>", "Cholesterol ester เป็น hydrophobic ล้วน (–OH ถูก ester กับ fatty acid แล้ว); Na⁺, hyaluronic acid, tRNA = hydrophilic"],
+  B11: ["<b>Amphipathic</b> = มีทั้งส่วนชอบน้ำและไม่ชอบน้ำ → ละลายได้ทั้ง polar และ nonpolar (เช่น phospholipid, <b>bile salt</b> → emulsify ไขมัน)", "อย่าสับสนกับ <b>amphoteric</b>/zwitterion = เป็นได้ทั้งกรดและเบส/มีทั้งประจุ + และ − (เช่น amino acid)"],
+  B12: ["Double bond (cis) → <b>kink</b> (งอ ~30°) → หางเรียงชิดกันไม่ได้ → <b>fluidity ↑</b>", "Saturated tail ตรง → pack แน่น → viscous; unsaturated ไม่ได้มี polarity มากกว่า และไม่ได้มี cholesterol"],
+  B13: ["คาร์โบไฮเดรตบนผิวเซลล์อยู่ในรูป <b>glycoprotein</b> และ <b>glycolipid</b> (ด้าน extracellular) → ใช้ <b>cell recognition</b>", "Cellulose/starch = พืช, peptidoglycan = ผนังเซลล์แบคทีเรีย → ไม่ใช่"],
+  B14: ["Fluid mosaic: lipid และ protein <b>เคลื่อนที่ด้านข้าง (lateral)</b> เป็นหลัก (~10⁷ ครั้ง/วินาที)", "<b>Flip-flop</b> เกิดน้อยมาก (~เดือนละครั้ง); membrane ยึดกันด้วย <b>non-covalent</b>"],
+  B15: ["Outer leaflet: <b>PC</b>, sphingomyelin; inner leaflet: <b>PS</b>, PE, PI (flippase ดึง PS เข้าด้านใน)", "Glycan และ GPI-anchored protein หันออก<b>นอกเซลล์</b>"],
+  B16: ["ผ่าน lipid bilayer ได้เอง = <b>hydrophobic</b> (เช่น <b>steroid: estrogen</b>) หรือ <b>เล็ก + polar ไม่มีประจุ</b> (เช่น H₂O, O₂, CO₂)", "Na⁺ (ion) ต้องใช้ channel, glucose ต้องใช้ carrier, insulin โมเลกุลใหญ่ ผ่านเองไม่ได้"],
+  B17: ["Simple + facilitated diffusion = <b>passive</b> ทั้งคู่ → ตาม concentration gradient (สูง → ต่ำ), <b>ไม่ใช้ ATP</b>", "ต่างกันที่ facilitated ต้องใช้ <b>transport protein</b> → จึงอิ่มตัว (saturation) ได้"],
+  B18: ["<b>Carrier protein</b> จับสารจำเพาะ แล้ว<b>เปลี่ยนรูปร่าง</b> เพื่อพาข้าม membrane", "จึงผิดที่บอกว่ารูปร่างเหมือนเดิมตลอด; facilitated diffusion ไม่ใช้พลังงาน และมี rate สูงสุด (carrier อิ่มตัว)"],
+  B19: ["RBC มี osmolarity สูงกว่า → solution A เป็น <b>hypotonic</b> → <b>น้ำเข้า RBC</b> → บวม/แตก (lysed)", "เหี่ยว (crenate/shriveled) เกิดใน hypertonic"],
+  B20: ["Amino acid ดูดซึม<b>แบบเดียวกับ glucose</b> (Pt.2 p.13)", "ด้าน apical: Na⁺-cotransport = <b>secondary active</b>; ด้าน basolateral: uniporter = <b>facilitated diffusion</b>"],
+  B21: ["<b>SGLT</b> = Na⁺–glucose symporter → ใช้ Na⁺ gradient (จาก Na⁺/K⁺ pump) ดัน glucose ทวน gradient = <b>secondary active</b>", "ออกทาง basolateral ด้วย <b>GLUT2</b> = facilitated diffusion"],
+  B22: ["<b>Spike glycoprotein</b> (บน envelope ไวรัส) จับ <b>ACE2</b> (receptor บนเซลล์คน) → receptor-mediated endocytosis", "ACE2 เป็นของ<b>เซลล์คน</b> ไม่ได้อยู่บนไวรัส"],
+  B23: ["<b>Phagocytosis</b> (\"cell eating\") = ยื่น <b>pseudopodia</b> โอบล้อมอนุภาคใหญ่ เช่น แบคทีเรีย", "Pinocytosis = ดื่มน้ำ/สารละลาย; receptor-mediated = จับ ligand จำเพาะผ่าน coated pit"],
+  K8: ["<b>ATP</b>: motor protein (kinesin, dynein, myosin) → vesicle transport, actin–myosin, cilia/flagella; actin ก็จับ ATP", "<b>GTP</b>: tubulin → microtubule polymerization, catastrophe/<b>rescue</b> (dynamic instability)", "ข้อกลับด้าน (AC78): ไม่ใช้ GTP = <b>cilia/flagella movement</b> (ใช้ ATP ผ่าน dynein)"],
+  K9: ["Monomer จริง: <b>α/β-tubulin</b> (microtubule), <b>actin</b> (microfilament), <b>IF protein</b> เช่น vimentin, keratin, nestin, lamin", "Myosin = motor; actinin, troponin = actin-binding protein; γ-tubulin อยู่ที่ MTOC"],
+  K10: ["ทุก filament <b>dynamic</b>: ประกอบ/สลายได้ภายในวินาที", "IF ไม่มี polarity (apolar) และไม่เกี่ยวกับการเคลื่อนที่; ต้านแรงดึงเป็นจุดเด่นของ IF"],
+  K11: ["Motor ของ microtubule = <b>kinesin, dynein</b>; ของ actin = <b>myosin</b>; IF ไม่มี motor", "Tau = MAP ของ microtubule; centriole = microtubule triplet"],
+  K12: ["Taxol ทำ microtubule <b>เสถียรเกิน</b> (ไม่ depolymerize) → spindle, การแยก chromatid, vesicle transport เสียหมด", "<b>Cytokinesis</b> ใช้ <b>actin–myosin contractile ring</b> → โดนน้อยที่สุด"],
+  K13: ["<b>Colchicine</b> จับ tubulin → microtubule <b>ประกอบไม่ได้</b> → mitotic spindle พัง → ค้างที่ <b>metaphase</b>", "Cytokinesis ใช้ actin; G0/S phase ไม่มี spindle"],
+  K14: ["α-tubulin อยู่ใน microtubule ทุกที่: vesicle track, axon, cilia, centrosome", "<b>Cell cortex</b> = <b>actin</b> network ใต้ membrane → ย้อมด้วย anti-tubulin ไม่ติด"],
+  K15: ["Phalloidin ย้อม <b>F-actin</b> → antibody ที่เข้าคู่ควรเป็นโปรตีนของ actin network = <b>Arp2/3</b> (nucleation, แตกแขนง)", "Kinesin, dynactin, tubulin = microtubule; vimentin = IF"],
+  K16: ["Actin-binding protein: <b>fimbrin, fascin</b> (bundle), <b>filamin, spectrin</b> (crosslink/network)", "<b>Nestin</b> = intermediate filament ของเซลล์ประสาท"],
+  K17: ["<b>Latrunculin</b> (sponge) จับ <b>G-actin</b> → ต่อเป็นสายไม่ได้", "Phalloidin (เห็ด) ล็อก F-actin ไม่ให้สลาย; cytochalasin (เชื้อรา) จับปลาย + ของ F-actin"],
+  K18: ["Cell crawling = <b>actin assembly</b> (ดันหน้า) + <b>adhesion</b> + <b>myosin contraction</b> (ดึงตัวตาม)", "Dynein เดินไปปลาย <b>−</b>; centriole 2 อัน + PCM = <b>centrosome</b> (ไม่ใช่ spindle); IF = <b>apolar</b>"],
+  K19: ["Protrusion = <b>actin</b>: Arp2/3, formin (nucleation), filamin, spectrin (crosslink)", "<b>Dynein</b> = motor ของ <b>microtubule</b> ไม่เกี่ยว"],
+  S8: ["Cortisol = <b>steroid</b> (เล็ก, hydrophobic) → receptor อยู่<b>ในเซลล์</b> และเป็น transcription factor", "ยังไม่จับ hormone → receptor ค้างใน <b>cytosol</b> (กับ inhibitor complex); จับแล้วจึงเข้า nucleus"],
+  S9: ["<b>NO</b> แพร่ผ่าน membrane เอง → เข้า smooth muscle → <b>คลายตัว</b> → หลอดเลือดขยาย → ความดันลด, penile erection", "สร้างโดย NOS (Ca²⁺/calmodulin) จาก <b>arginine</b> (ไม่ใช่ asparagine); ทำงานผ่าน <b>cGMP</b>"],
+  S10: ["Gα = <b>GTPase</b> → substrate คือ <b>GTP</b> (ไฮโดรไลซ์ GTP → GDP เพื่อปิดตัวเอง)", "GPCR ทำหน้าที่ <b>GEF</b> (เปลี่ยน GDP → GTP); GAP เร่งการไฮโดรไลซ์"],
+  S11: ["RTK ถูก phosphorylate → <b>Grb2 (adaptor)</b> จับ phosphotyrosine → ดึง <b>SOS (Ras-GEF)</b>", "→ Ras-GTP → Raf → Mek → Erk (MAP kinase cascade)"],
+  S12: ["<b>pErk</b> (MAP kinase ที่ active) ไป phosphorylate <b>transcription regulatory protein</b> → เปลี่ยน gene expression", "→ พบมากที่<b>นิวเคลียส</b>"],
+  S13: ["Insulin receptor = <b>RTK</b> ที่เป็น <b>dimer อยู่แล้ว</b> (เชื่อมด้วย disulfide) → จับ insulin → <b>trans-autophosphorylation</b> ของ tyrosine kinase domain", "PKA, Gs = ทาง GPCR–cAMP"],
+  S14: ["PLC → <b>IP₃</b> + <b>DAG</b>; IP₃ เปิด Ca²⁺ channel ที่ ER → <b>Ca²⁺ ใน cytosol ↑</b>", "Ca²⁺ + DAG → <b>PKC</b> ทำงาน; Ca²⁺ ค้างใน ER หรือ DAG ลด → PKC ลด"],
+  S15: ["<b>IP₃ สร้างโดย PLC</b> (phosphatase ใช้<b>ทำลาย</b> IP₃) → B ผิด", "<b>DAG อยู่ติด membrane</b> (membrane restricted) ไม่ถูกปล่อยออก → E ผิด; Ca²⁺ ↑, PKC, protein phosphorylation อยู่ใน pathway"],
+  S16: ["Cholera toxin → adenylyl cyclase ทำงานค้าง → <b>cAMP ↑</b> → PKA → CFTR เปิด → Cl⁻ + น้ำออก → ท้องเสีย", "แก้ที่ต้นทาง: <b>ยับยั้ง adenylyl cyclase</b>; กระตุ้น PKA/GPCR หรือเพิ่ม ADP-ribosylation ยิ่งแย่"],
+  A9: ["ECM ของ connective tissue = fibrous protein (collagen, elastin) + <b>proteoglycan/GAG</b> (รวม hyaluronan) + <b>glycoprotein</b> (laminin, fibronectin)", "<b>Glycolipid</b> อยู่ใน plasma membrane ไม่ใช่ส่วนของ ECM"],
+  A10: ["<b>GAGs</b> มีประจุลบมาก (COO⁻ ± SO₃⁻) → ดึงน้ำได้มาก (<b>high water absorption</b>) → หล่อลื่น ต้านแรงกด", "ในตัวเลือก มีแค่ <b>heparan sulfate</b> ที่เป็น GAG จริง (\"chondroitin phosphate\" ไม่มีจริง; glucuronic acid, sorbitol เป็น monosaccharide derivative)"],
+  A11: ["<b>Heparin</b> = GAG ที่ sulfate มากสุด → <b>ประจุลบสูงสุด</b> (polyanionic)", "<b>Hyaluronan</b> = <b>non-sulfated</b> → ไม่ใช่ sulfated GAG และไม่ได้มีประจุลบสูงสุด", "<b>Chondroitin sulfate</b> ต้าน<b>แรงกด (compression)</b> ไม่ใช่แรงดึง (tensile = collagen)"],
+  G10: ["Genome ~ครึ่งหนึ่งเป็น <b>repeated sequences</b>: LINEs, SINEs, transposon, simple/tandem repeats (รวม telomere)", "อีกครึ่งเป็น <b>unique sequences</b>: <b>intron</b>, protein-coding exon, nonrepetitive DNA"],
+  G11: ["ลำดับยีน: <b>Enhancer → Promoter</b> → TSS → 5′UTR → <b>start codon</b> → exon/intron → <b>stop codon → 3′UTR</b> → polyA signal", "จุดหลอก: 3′UTR อยู่<b>หลัง</b> stop codon เสมอ"],
+  G12: ["Replication เริ่มที่ <b>origin of replication (ORI)</b>; <b>promoter</b> ใช้เริ่ม <b>transcription</b>", "ข้ออื่นถูก: semiconservative, ทำใน S phase (ก่อน karyokinesis), leading strand ต่อเนื่อง, Okazaki fragment ก็สร้าง 5′→3′"],
+  G13: ["<b>Acyclovir</b> = nucleotide analogue → ยับยั้ง <b>viral DNA polymerase</b> (GE II p.12)", "ไม่มี <b>3′-OH</b> → ต่อสาย DNA ต่อไม่ได้ → <b>chain termination</b> ของ DNA replication (ไม่ได้กระทบ transcription)"],
+  G14: ["แพ้แดดรุนแรงทั้งที่โดนแดดนิดเดียว = เคสเปิดของ GE II → DNA repair เสีย", "UV → <b>pyrimidine dimer</b> = bulky lesion → ซ่อมด้วย <b>NER</b>; MMR ซ่อม replication error"],
+  G15: ["<b>MMR</b> ซ่อม <b>replication error</b>: หา strand ลูก (unmethylated, มี nick) → ตัด mismatch → สังเคราะห์ใหม่ตาม strand แม่", "NHEJ <b>error-prone</b> กว่า HR; DNA ที่เสียจากสารเคมีซ่อมได้ (BER/NER)"],
+  G16: ["<b>V(D)J recombination</b> ใน <b>B cell</b> → BCR และ <b>antibody</b>; ใน T cell → TCR (ไม่ใช่ antibody)", "Crossing over เกิดใน <b>meiosis</b>; NER = ตัดแล้วสังเคราะห์ใหม่ ไม่ใช่ recombination"],
+  G17: ["HR ใช้ <b>BRCA1/2</b> + RAD51 → BRCA เสีย → <b>breast/ovarian cancer</b>", "Skin cancer จากแดด = NER เสีย ไม่ใช่ HR"],
+  R11: ["<b>TFs</b> จับ <b>promoter</b>; <b>activator</b> จับ <b>enhancer</b> (ไกลจากยีนได้ ~10 kb) แล้วคุยกับ RNA pol ผ่าน <b>Mediator</b>", "Repressor ยับยั้งการแสดงออก (prokaryote จับ <b>operator</b>)"],
+  R12: ["<b>Promoter</b> = จุดที่ RNA pol + TFs มาจับเพื่อ <b>initiation of transcription</b>", "Mutation ที่ promoter → <b>ปริมาณ RNA ผิดปกติ</b>; ถ้าเป็น splice site → mRNA ผิดปกติ"],
+  R13: ["mRNA ที่โตเต็มที่ใน cytosol มี <b>5′ cap</b> + <b>poly A tail</b> (ทำให้เสถียร ช่วยจับ ribosome)", "Intron ถูกตัดทิ้งในนิวเคลียสแล้ว; anticodon อยู่บน <b>tRNA</b>; snRNA/miRNA เป็น RNA คนละตัว"],
+  R14: ["mRNA processing = <b>5′ cap</b> (m7G ที่ปลาย <b>5′</b>) + <b>poly A tail</b> + <b>splicing โดย spliceosome</b> (ตัด intron เป็น lariat ต่อ exon)", "ตัด spacer = rRNA processing; ปลาย <b>CCA</b> = tRNA"],
+  R15: ["RT = <b>RNA-dependent DNA polymerase</b>: mRNA → <b>cDNA</b>", "Primer คือ <b>oligo dT</b> (ไปจับ poly A tail) ไม่ใช่ \"poly A primer\"", "cDNA ไม่มี intron → จับคู่กับ gDNA แล้ว intron โป่งเป็น <b>loop</b>"],
+  R16: ["<b>Degeneracy</b> = amino acid 1 ตัว มีได้<b>หลาย codon</b> (61 codon → 20 amino acid)", "Inosine จับได้หลายเบส = <b>wobble</b> (คนละคำ); codon 1 ตัว ไม่เคยแปลได้หลาย amino acid"],
+  R17: ["Template 5′-TGC-3′ → mRNA <b>5′-GCA-3′</b> (เบสคู่สม + กลับทิศ)", "Anticodon จับ codon แบบ antiparallel → <b>3′-CGU-5′</b> (เป็น RNA ต้องใช้ <b>U</b> ไม่ใช่ T)"],
+  R18: ["สายยาวขึ้น = <b>stop codon หายไป</b> (stop-loss) → แปลต่อเข้า 3′UTR", "<b>UAA → CAA</b> (Gln) ทำ stop หาย; UGA→UAG ยังเป็น stop; GGA→<b>UGA</b> = เกิด stop ก่อนกำหนด → สายสั้นลง"],
+  R19: ["Chaperone ส่วนใหญ่ = <b>heat shock protein</b> (Hsp70 ช่วยพับโปรตีนใหม่, Hsp60 แก้ที่พับผิด)", "ทำงานใน cytosol ด้วย <b>ไม่ได้อยู่แค่ใน ER lumen</b>"],
+  C7: ["Glucose สูง → <b>cAMP ↓</b> → <b>CAP–cAMP ↓</b> → RNA pol จับ promoter ไม่ดี → <b>transcription ↓</b> (catabolite repression)", "ทั้ง 3 ค่าเปลี่ยนไปทางเดียวกัน (ลด–ลด–ปิด)"],
+  C8: ["Transgene ถอดรหัส<b>มากเกิน</b> → ขาดตัวที่ปกติ<b>กด</b> transcription = <b>silencer</b> (จับ repressor)", "Silencer/enhancer อยู่ไกลจากยีนได้ ~10 kb → ใส่แค่ exon กับบริเวณ 5′/3′ ใกล้ ๆ จึงอาจไม่ติดมา"],
+  C9: ["<b>Epigenetics</b> = เปลี่ยน gene expression โดย<b>ไม่เปลี่ยน DNA sequence</b>: DNA methylation, histone modification, noncoding RNA → heterochromatin/euchromatin, X inactivation", "<b>DNA repair/recombination</b> ยุ่งกับตัว DNA sequence เอง → ไม่ใช่ epigenetics"],
+  C10: ["<b>Euchromatin</b> = คลายตัว → TF เข้าถึงได้ → ยีน <b>active</b>; heterochromatin = ขดแน่น → inactive", "DNA methylation = <b>เติม</b> methyl; ตัวที่ทำให้ยีนเปิดคือ <b>histone acetylation</b>"],
+  C11: ["<b>U1 snRNP</b> (\"snurps\") = ส่วนประกอบของ <b>spliceosome</b> → ตัด intron", "SLE มี autoantibody ต่อ U1 snRNP → กระทบ <b>RNA processing (splicing)</b> (GE V p.33)"],
+  C12: ["Iron ต่ำ → <b>IRE-BP</b> จับ IRE → <b>TfR mRNA</b> ไม่ถูกย่อย (stable ↑) → รับเหล็กเข้าเซลล์มากขึ้น", "พร้อมกัน IRE-BP กด <b>translation ของ ferritin</b> → เก็บเหล็กน้อยลง", "ทั้งหมดเป็นการคุมหลัง transcription (ไม่ได้เพิ่ม/ลด transcription)"],
+  C13: ["ปกติ iron ต่ำ → IRE-BP จับ TfR mRNA → กันไม่ให้ถูกย่อย", "IRE-BP เสีย → ตอน <b>iron ต่ำ</b> TfR mRNA <b>ถูกย่อยมากขึ้น</b>; ตอน iron สูง IRE-BP ไม่ได้จับอยู่แล้ว → ไม่ต่าง"],
+  P8: ["<b>NLS</b> (มี Lys/Arg ประจุ +) อยู่บนโปรตีนที่ทำงานใน<b>นิวเคลียส</b> เช่น histone, TF, <b>HDAC</b>, helicase", "Peptidyl transferase, aminoacyl-tRNA synthetase ทำงานใน cytosol; 60S ถูก<b>ส่งออก</b>จากนิวเคลียส"],
+  P9: ["Karyopherin (importin/exportin) ผ่าน nuclear pore ได้เพราะจับ <b>FG-repeat</b> ของ nucleoporin", "Exportin จับ <b>Ran-GTP</b> + cargo ตอน<b>ออก</b>; ตอนกลับเข้านิวเคลียสไม่มี Ran-GTP"],
+  P10: ["Peroxisomal protein สร้างบน <b>free ribosome</b> ใน cytosol → นำเข้าแบบ <b>gated transport</b> (ผ่าน Pex)", "Pex เสีย → เอนไซม์ค้างใน cytosol แล้วถูกย่อย"],
+  P11: ["<b>Mitochondrial protein</b> สร้างเสร็จใน cytosol ก่อน → ค่อยนำเข้า (post-translational) ผ่าน TOM/TIM แบบ unfolded", "Secretory/extracellular, lysosomal, ER, membrane protein → เข้า ER <b>ระหว่างแปลรหัส (co-translational)</b> ผ่าน SRP"],
+  P12: ["Mito import: receptor → <b>TOM</b> (outer) → <b>TIM23</b> (inner) → <b>signal peptidase ใน matrix ตัด signal sequence</b>", "เป็น post-translational, โปรตีน<b>คลายตัว</b>; ผ่านรูพรุนแบบพับแล้ว = gated (nucleus, peroxisome)"],
+  P13: ["<b>Co-translational</b> (SRP → ER): protein ที่<b>หลั่งออก</b> (exocytosis) และ <b>membrane protein</b> เช่น transporter <b>SGLT</b>", "Peroxisome (plasmalogen) และ mitochondria (matrix, intermembrane space) = <b>post-translational</b>"],
+  P14: ["Golgi → ER ใช้ <b>COPI</b>; <b>COPII</b> ใช้ ER → Golgi → ไม่ต้องใช้", "Golgi อยู่กลางเซลล์ใกล้นิวเคลียส (ใกล้ MTOC, ปลาย −) → ไป ER ต้องวิ่ง<b>ออก</b>สู่ปลาย + = <b>kinesin</b>; <b>dynein</b> วิ่งเข้าหาศูนย์กลาง → ไม่ต้องใช้", "ระวัง: Cytoskeleton p.31 เรียก dynein ว่า \"retrograde\" (เข้าหาศูนย์กลาง) คนละความหมายกับ retrograde Golgi → ER"],
+  P15: ["<b>Botulinum toxin</b> = protease ตัด <b>SNARE</b> → vesicle <b>dock/fuse</b> ไม่ได้ → ไม่หลั่ง ACh", "ไม่ได้ทำลาย ACh โดยตรง และไม่ได้ยุ่งกับ Na⁺ channel หรือ coat protein"],
+  Y11: ["DNA replication (S phase) <b>ไม่ต้องใช้ microtubule</b>; microtubule ใช้สร้าง <b>mitotic spindle</b> ตอน M phase", "ข้ออื่นถูก: contractile ring = actin + myosin, Cdk ต้องมี cyclin + ถูก CAK phosphorylate, sister chromatid แยกตอน anaphase"],
+  Y12: ["Mitosis = แบ่ง<b>นิวเคลียส</b>; cytokinesis = แบ่ง<b>ไซโทพลาซึม</b>", "แบ่งนิวเคลียสซ้ำ ๆ แต่ไม่แบ่งไซโทพลาซึม → <b>เซลล์หลายนิวเคลียส (multinucleated)</b>"],
+  Y13: ["<b>p16</b> = CKI → กด <b>G1-Cdk</b> → ชะลอการแบ่งเซลล์ (tumor suppressor)", "ตัวหลอกมาจากตาราง p.30: ออกจาก cycle ตอน differentiate = <b>p27</b>; ถูกกระตุ้นเมื่อ Rb ถูก phosphorylate = <b>E2F</b>; ถอดรหัสยีนตอบสนอง DNA damage = <b>p53</b>"],
+  Y14: ["M-cyclin ลดลงเพราะถูก <b>ubiquitinate โดย APC/C</b> → ถูกย่อยที่ proteasome", "<b>Cdc20</b> = ตัวกระตุ้น APC/C (ทำงานตอน metaphase → anaphase)"],
+  Y15: ["เข้า S phase: mitogen/<b>Myc</b> → <b>Cdk4/6 (G1-Cdk)</b> ทำงาน (p16 ถูกกำจัด) → <b>Rb ถูก phosphorylate</b> → E2F อิสระ → ยีน S phase", "<b>Ubiquitinate cyclin B</b> (M-cyclin) = ทางออกจาก mitosis ไม่เกี่ยวกับการเข้า S"],
+  Y16: ["<b>G1/S</b>: DNA damage, สิ่งแวดล้อมไม่เหมาะ", "<b>G2/M</b>: unreplicated DNA; <b>metaphase → anaphase</b>: spindle ผิดปกติ/chromosome ไม่เกาะ spindle"],
+  Y17: ["ในมะเร็ง ตัวเร่ง (oncogenic) จะ<b>ถูกแสดงออกมากเกิน</b>: <b>cyclin</b>, Cdk, E2F, Myc", "Rb, Wee1, CKI (p16, p21) = <b>tumor suppressor</b> (เบรก) → มักหายไปในมะเร็ง"],
+  Y18: ["<b>Gain-of-function</b> → proto-oncogene กลายเป็น <b>oncogene</b> (เหยียบคันเร่งค้าง)", "Tumor suppressor (Rb, CKI, PTEN) ก่อมะเร็งแบบ <b>loss-of-function</b> (เบรกแตก)"],
+  Y19: ["<b>Meiosis I</b>: homologous chromosome จับคู่ (crossing over) → แยก<b>คู่ homologous</b> → 2N → <b>N</b>", "Sister chromatid แยกตอน <b>meiosis II</b>; เรียงตัวแยกอิสระที่ metaphase plate = mitosis"],
+  T14: ["SARS-CoV-2 = <b>RNA virus</b> → ตรวจด้วย <b>RT-PCR</b>: reverse transcriptase เปลี่ยน RNA → <b>cDNA</b> ก่อน แล้วค่อย PCR", "Antigen test (ตรวจโปรตีน) ให้ผลลบไปแล้ว; ไวรัสไม่มี DNA ให้ตัดหรือทำ Southern blot"],
+  T15: ["เทียบการแสดงออก<b>หลายร้อยยีน</b>พร้อมกัน → <b>DNA microarray</b> (cDNA 2 ตัวอย่าง ติดสีต่างกัน แล้ว hybridize บนสไลด์)", "qPCR/RT-PCR เหมาะกับไม่กี่ยีน; Southern = DNA; ELISA = protein"],
+  T16: ["Point mutation ที่<b>ไม่เคยรู้มาก่อน</b> → ต้อง<b>อ่านลำดับเบส</b> → <b>sequencing (NGS)</b>", "Western/ELISA ตรวจ protein; dot blot ต้องรู้ probe ก่อน; TUNEL ตรวจ apoptosis"],
+  T17: ["บด mortar & pestle = <b>physical</b>; <b>SDS</b> (detergent) = <b>chemical</b>; <b>proteinase K</b> (protease) = <b>enzymatic</b>", "→ ใช้ครบทั้ง 3 แบบ"],
+  T18: ["<b>Differential centrifugation</b>: ปั่นหลายรอบ เพิ่มความเร็วทีละขั้น → nucleus ตกตะกอนก่อน organelle เล็กตามมา", "Gel filtration, ion exchange, electrophoresis ใช้แยก<b>โมเลกุล</b> (protein) ไม่ใช่ organelle"],
+  T19: ["<b>Density gradient</b>: organelle หยุดเป็น band ตรงที่ความหนาแน่นเท่าตัวเอง", "Lysosome เบาสุด (1.12) → อยู่<b>บนสุด = Fraction A</b>; mitochondria (1.19) กลาง, peroxisome (1.23) ล่างสุด"],
+  T20: ["B (300) กับ C (320 kDa) ขนาดใกล้กัน → <b>gel filtration</b> แยกไม่ออก", "B เป็นตัวเดียวที่ประจุ <b>+</b> → ใช้ <b>ion exchange</b> (cation exchanger) จับ B ไว้ ส่วน A (−) และ C (0) ไหลผ่าน"],
+  T21: ["<b>SDS-PAGE (denaturing)</b>: SDS ทำให้ protein คลายตัวและมีประจุลบเท่า ๆ กัน → แยกตาม<b>ขนาด (MW)</b> และแตกเป็น <b>subunit</b>", "Native PAGE คงรูปร่าง/ประจุ, IEF แยกตาม <b>pI</b>"],
+  T22: ["<b>Plasmid</b> (circular dsDNA ของ E. coli) = vector ที่ใช้บ่อยที่สุด → insert 8 kb ใส่ได้สบาย", "<b>YAC/BAC</b> ใช้กับ DNA ชิ้น<b>ใหญ่</b>มาก"],
+  T23: ["ลำดับ: แยก plasmid → <b>ตัดด้วย restriction enzyme</b> → sticky end จับคู่ด้วย <b>H-bond</b> → <b>DNA ligase</b> สร้าง phosphodiester bond → <b>transformation</b> เข้าแบคทีเรีย"]
+});
+
 /* Thai explanations for every Cell Biology concept card (4 concise lines each). */
 window.THAI_EXPLAIN = {
   "M-C1": [
@@ -3086,6 +3974,9 @@ window.THAI_EXPLAIN = {
     "<b>SHERLOCK diagnostics</b>: ใช้เอนไซม์ <b>Cas13</b> เมื่อจับ RNA เป้าหมายจะตัดตัวรายงานฟลูออเรสเซนต์แบบ collateral ให้ผลตรวจไวมาก"
   ]
 };
+
+/* Generated by tools/pdf-pages.js from cell-biology-part1-ac-based-learning.pdf (114 pages). */
+window.PDF_PAGES = {"file":"cell-biology-part1-ac-based-learning.pdf","total":114,"sec":{"M":2,"E":7,"O":15,"B":22,"K":30,"S":36,"A":41,"G":47,"R":54,"C":60,"P":66,"Y":73,"T":79},"card":{"M-C1":2,"M-C2":3,"M-C3":5,"M-C4":6,"E-C1":7,"E-C2":8,"E-C3":10,"E-C4":12,"E-C5":14,"O-C1":15,"O-C2":17,"O-C3":19,"O-C4":20,"O-C5":21,"B-C1":22,"B-C2":24,"B-C3":26,"B-C4":27,"B-C5":29,"K-C1":30,"K-C2":32,"K-C3":33,"K-C4":34,"S-C1":36,"S-C2":38,"S-C3":39,"S-C4":40,"A-C1":41,"A-C2":43,"A-C3":44,"A-C4":45,"A-C5":46,"G-C1":47,"G-C2":48,"G-C3":50,"G-C4":51,"G-C5":53,"R-C1":54,"R-C2":55,"R-C3":57,"R-C4":58,"R-C5":59,"C-C1":60,"C-C2":62,"C-C3":63,"C-C4":64,"P-C1":66,"P-C2":68,"P-C3":70,"P-C4":71,"P-C5":72,"Y-C1":73,"Y-C2":74,"Y-C3":76,"Y-C4":77,"Y-C5":78,"T-C1":79,"T-C2":81,"T-C3":83,"T-C4":85,"T-C5":86,"T-C6":87,"M1":2,"M2":2,"M3":2,"M9":2,"M10":2,"M4":4,"M5":4,"M11":4,"M12":4,"M13":4,"M14":4,"M15":4,"M6":5,"M16":5,"M17":5,"M18":5,"M7":6,"M8":6,"M19":6,"M20":6,"E1":7,"E2":7,"E3":7,"E12":7,"E13":7,"E4":9,"E5":9,"E6":9,"E7":9,"E14":9,"E15":9,"E16":9,"E17":9,"E8":11,"E9":11,"E18":11,"E19":11,"E10":13,"E20":13,"E21":13,"E22":13,"E11":14,"O1":16,"O8":16,"O9":16,"O2":18,"O10":18,"O3":19,"O4":19,"O11":19,"O5":20,"O6":20,"O12":20,"O7":21,"B1":23,"B2":23,"B10":23,"B11":23,"B12":23,"B13":23,"B14":23,"B15":23,"B3":25,"B16":25,"B17":25,"B18":25,"B19":25,"B4":26,"B5":26,"B20":26,"B21":26,"B6":28,"B22":28,"B23":28,"B7":29,"B8":29,"B9":29,"K1":31,"K2":31,"K8":31,"K9":31,"K10":31,"K3":32,"K11":32,"K12":32,"K13":32,"K14":32,"K4":33,"K5":33,"K6":35,"K7":35,"K15":35,"K16":35,"K17":35,"K18":35,"K19":35,"S1":37,"S2":37,"S8":37,"S9":37,"S3":38,"S4":38,"S10":38,"S5":39,"S11":39,"S12":39,"S13":39,"S6":40,"S7":40,"S14":40,"S15":40,"S16":40,"A1":42,"A2":42,"A3":43,"A4":43,"A5":44,"A6":44,"A7":45,"A9":45,"A10":45,"A11":45,"A8":46,"G1":47,"G2":47,"G10":47,"G11":47,"G3":49,"G4":49,"G12":49,"G13":49,"G5":50,"G6":52,"G7":52,"G14":52,"G15":52,"G8":53,"G9":53,"G16":53,"G17":53,"R1":54,"R11":54,"R12":54,"R2":56,"R3":56,"R4":56,"R13":56,"R14":56,"R15":56,"R5":57,"R6":57,"R7":57,"R16":57,"R17":57,"R8":58,"R9":58,"R18":58,"R19":58,"R10":59,"C1":61,"C7":61,"C2":62,"C3":62,"C8":62,"C9":62,"C10":62,"C4":63,"C5":63,"C11":63,"C6":65,"C12":65,"C13":65,"P1":67,"P2":67,"P8":67,"P9":67,"P10":67,"P3":69,"P11":69,"P12":69,"P13":69,"P4":70,"P14":70,"P5":71,"P6":71,"P7":72,"P15":72,"Y1":73,"Y2":73,"Y11":73,"Y12":73,"Y3":75,"Y4":75,"Y13":75,"Y14":75,"Y15":75,"Y16":75,"Y5":76,"Y6":76,"Y17":76,"Y18":76,"Y7":77,"Y8":77,"Y19":77,"Y9":78,"Y10":78,"T1":80,"T2":80,"T14":80,"T3":82,"T4":82,"T5":82,"T6":82,"T15":82,"T16":82,"T7":84,"T8":84,"T9":84,"T17":84,"T18":84,"T19":84,"T20":84,"T21":84,"T10":85,"T22":85,"T23":85,"T11":86,"T12":86,"T13":87}};
 
 /* Interactive Cell Biology flowcharts on concept cards.
    Placed via @flow:kinetics (E-C3), @flow:transport (B-C2), @flow:repair (G-C4), @flow:sorting (P-C2), @flow:moltech (T-C3).
@@ -3593,6 +4484,23 @@ window.THAI_EXPLAIN = {
   /* Thai layers (src/thai-data.js, shared with the tutor deck and print.js) */
   var THAI_Q = window.THAI_Q || {}, THAI_CONCEPT = window.THAI_CONCEPT || {}, THAI_SEC = window.THAI_SEC || {};
 
+  var PDFP = window.PDF_PAGES || null;  /* src/pdf-pages.js (tools/pdf-pages.js): the AC-based learning PDF page of every card */
+  function pdfPage(it) {
+    if (!PDFP || !it) return 0;
+    if (it.t === 'intro') return 1;
+    if (it.t === 'sec') return (PDFP.sec && PDFP.sec[S[it.si].id]) || 0;
+    return (PDFP.card && PDFP.card[it.id]) || 0;
+  }
+  function pdfBadge(pg, withTotal) {
+    if (!pg || !PDFP) return '';
+    var label = 'PDF p. ' + pg + (withTotal && PDFP.total ? ' / ' + PDFP.total : '');
+    return '<a class="chip pdfpg" href="' + PDFP.file + '#page=' + pg + '" target="_blank" rel="noopener" title="Open the AC-based learning PDF at page ' + pg + '">' + label + '</a>';
+  }
+  function pdfFoot(pg) {
+    if (!pg || !PDFP) return '';
+    return ' &#183; <a class="pos-pdf" href="' + PDFP.file + '#page=' + pg + '" target="_blank" rel="noopener" title="Open the AC-based learning PDF at page ' + pg + '">PDF p. ' + pg + '</a>';
+  }
+
   var state = {}, view = 'present', coreOnly = false, seq = [], idx = 0;
   var thxOpen = !!LS.get('thx', false);  /* Thai explanation panel on concept cards: open or closed, remembered */
   var bc = null; try { bc = new BroadcastChannel('cellbio-peer-82'); } catch (e) { }  /* lets an open tutor deck follow along */
@@ -3618,7 +4526,7 @@ window.THAI_EXPLAIN = {
     if (it.src) h += '<span class="chip">' + it.src + '</span>';
     if (it.core) h += '<span class="chip core">core</span>';
     if (it.group) h += '<span class="chip grp">' + it.group + '</span>';
-    return h + '<span class="sp"></span><span>' + s.short + '</span></div>';
+    return h + '<span class="sp"></span>' + pdfBadge(pdfPage(it)) + '<span>' + s.short + '</span></div>';
   }
   function answerText(it) {
     if (it.t === 'q') {
@@ -3667,9 +4575,12 @@ window.THAI_EXPLAIN = {
   }
   function renderSec(si) {
     var s = S[si], c = counts(s), ts = THAI_SEC[s.id] || {};
-    var toc = s.items.filter(function (it) { return it.t === 'c'; }).map(function (it) { return '<li><span class="tid">' + it.id + '</span>' + it.title + '</li>'; }).join('');
+    var toc = s.items.filter(function (it) { return it.t === 'c'; }).map(function (it) {
+      var pg = pdfPage(it);
+      return '<li><span class="tid">' + it.id + '</span>' + it.title + (pg ? '<span class="tpg">p. ' + pg + '</span>' : '') + '</li>';
+    }).join('');
     var trapsHtml = ts.traps && ts.traps.length ? '<div class="traps-box"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' : '';
-    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="chip">' + (si + 1) + ' of ' + S.length + '</span></div>' +
+    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="chip">' + (si + 1) + ' of ' + S.length + '</span><span class="sp"></span>' + pdfBadge(pdfPage({ t: 'sec', si: si })) + '</div>' +
       '<h2>' + s.title + '</h2><p class="lede">' + (ts.big || s.blurb) + '</p>' +
       '<div class="stats"><span><b>' + c.c + '</b>concept cards</span><span><b>' + c.q + '</b>questions</span><span><b>' + c.core + '</b>core, for the video</span></div>' +
       trapsHtml +
@@ -3679,15 +4590,15 @@ window.THAI_EXPLAIN = {
     var tot = 0, core = 0;
     S.forEach(function (s) { var c = counts(s); tot += c.q; core += c.core; });
     var st = S.map(function (s, si) {
-      var c = counts(s);
-      return '<button type="button" class="station" data-sec="' + si + '"><span class="k">' + s.id + ' &#183; ' + s.kind + '</span><b>' + s.short + '</b><span>' + c.q + ' questions &#183; ' + c.core + ' core</span></button>';
+      var c = counts(s), spg = PDFP && PDFP.sec ? PDFP.sec[s.id] : 0;
+      return '<button type="button" class="station" data-sec="' + si + '"><span class="k">' + s.id + ' &#183; ' + s.kind + (spg ? ' &#183; p. ' + spg : '') + '</span><b>' + s.short + '</b><span>' + c.q + ' questions &#183; ' + c.core + ' core</span></button>';
     }).join('');
     var nc = 0; S.forEach(function (s) { nc += counts(s).c; });
-    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">Peer support 82</span><span class="chip">3050108 &#183; Part I: Cell Biology</span><span class="chip">13 sections + cases</span></div>' +
+    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">Peer support 82</span><span class="chip">3050108 &#183; Part I: Cell Biology</span><span class="chip">13 sections + cases</span><span class="sp"></span>' + pdfBadge(1, true) + '</div>' +
       '<h2>Cell Biology: Part I</h2>' +
       '<div class="coverline"><div class="counts"><div><b>' + nc + '</b><span>concepts</span></div><div><b>' + tot + '</b><span>questions</span></div></div>' +
       '<div class="qrs"><a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/"><small class="qrcap">Scan to open the interactive deck</small><img src="img/qr-site.svg" width="112" height="112" alt="QR code for kaopunnawit.github.io/cellbio-peer-tutoring"><span>kaopunnawit.github.io/cellbio-peer-tutoring</span></a>' +
-      '<a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/student.pdf" download><small class="qrcap">Scan to download the handout (PDF)</small><img src="img/qr-pdf.svg" width="112" height="112" alt="QR code for the student handout PDF"><span>cellbio-peer-tutoring/student.pdf</span></a></div></div>' +
+      '<a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf" download><small class="qrcap">Scan to download AC-based learning (PDF)</small><img src="img/qr-pdf.svg" width="112" height="112" alt="QR code for the Cell Biology Part I AC-based learning PDF"><span>cell-biology-part1-ac-based-learning.pdf</span></a></div></div>' +
       '<div class="stations">' + st + '</div>' +
       '<p class="legend"><span class="chip core">core</span> done in the video</p></article>';
   }
@@ -3699,10 +4610,12 @@ window.THAI_EXPLAIN = {
     var on = (state[id] || {}).cz || [], cz = czOf(card);
     for (var i = 0; i < cz.length; i++) cz[i].classList.toggle('on', on.indexOf(i) >= 0);
   }
+  function saveState() { LS.set('state', state); }
   function czSave(card, id) {
     var cz = czOf(card), on = [];
     for (var i = 0; i < cz.length; i++) if (cz[i].classList.contains('on')) on.push(i);
     (state[id] = state[id] || {}).cz = on;
+    saveState();
     if (view === 'present') updateReveal();
   }
   function flash(el) { el.classList.remove('last'); void el.offsetWidth; el.classList.add('last'); }
@@ -3760,11 +4673,12 @@ window.THAI_EXPLAIN = {
     if (it.t === 'c') czApply($('stage').querySelector('.concept'), it.id);
     var si = secIndex(it);
     setTabs(si);
-    if (si < 0) { $('pos').innerHTML = 'Start'; }
+    var pg = pdfPage(it);
+    if (si < 0) { $('pos').innerHTML = 'Start' + pdfFoot(pg); }
     else {
       var n = 0, k = 0;
       for (var i = 0; i < seq.length; i++) { if (secIndex(seq[i]) === si && seq[i].t !== 'sec') { n++; if (seq[i] === it) k = n; } }
-      $('pos').innerHTML = S[si].short + ' &#183; ' + (it.t === 'sec' ? 'intro' : k + ' / ' + n) + (it.t === 'sec' ? '' : ' &#183; <span>' + it.id + '</span>');
+      $('pos').innerHTML = S[si].short + ' &#183; ' + (it.t === 'sec' ? 'intro' : k + ' / ' + n) + (it.t === 'sec' ? '' : ' &#183; <span>' + it.id + '</span>') + pdfFoot(pg);
     }
     $('progBar').style.width = (100 * idx / (seq.length - 1)) + '%';
     $('prev').disabled = idx === 0;
@@ -3787,6 +4701,7 @@ window.THAI_EXPLAIN = {
   function toggleReveal(id, card) {
     var st = state[id] = state[id] || {};
     st.rev = !st.rev;
+    saveState();
     if (card) {
       card.classList.toggle('rev', st.rev);
       var b = card.querySelector('.bshow'); if (b) b.textContent = st.rev ? 'Hide answer' : 'Show answer';
@@ -3795,12 +4710,14 @@ window.THAI_EXPLAIN = {
   }
   function resetItem(id) {
     state[id] = {};
+    saveState();
     if (view === 'present') renderStage();
   }
   function selectOpt(it, v, card) {
     var st = state[it.id] = state[it.id] || {};
     if (st.rev) return;
     st.sel = v;
+    saveState();
     var opts = card.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       var ov = opts[i].getAttribute('data-v');
@@ -3822,7 +4739,7 @@ window.THAI_EXPLAIN = {
   function renderBrowse() {
     var h = '';
     S.forEach(function (s, si) {
-      h += '<section class="bsec" id="b-' + s.id + '"><header><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span></div><h2>' + s.title + '</h2><p>' + s.blurb + '</p></header>';
+      h += '<section class="bsec" id="b-' + s.id + '"><header><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="sp"></span>' + pdfBadge(PDFP && PDFP.sec ? PDFP.sec[s.id] : 0) + '</div><h2>' + s.title + '</h2><p>' + s.blurb + '</p></header>';
       s.items.forEach(function (it) { if (coreOnly && isQ(it) && !it.core) return; h += it.t === 'c' ? renderC(it) : renderQ(it, true); });
       h += '</section>';
     });
@@ -3903,6 +4820,17 @@ window.THAI_EXPLAIN = {
   });
   $('q').addEventListener('input', applySearch);
   $('showAll').addEventListener('change', function () { $('blist').classList.toggle('showall', this.checked); });
+  $('resetBtn').addEventListener('click', function () {
+    if (!window.confirm('Reset progress? This clears every revealed blank and answer, your place in the deck and the saved settings of this deck.')) return;
+    try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf('cbdeck:') === 0) localStorage.removeItem(k); } } catch (e) { }
+    state = {}; thxOpen = false; coreOnly = false; $('coreOnly').checked = false;
+    document.documentElement.removeAttribute('data-theme');
+    buildSeq(); idx = 0;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    setView('present'); renderStage();
+    try { localStorage.removeItem('cbdeck:pos'); localStorage.removeItem('cbdeck:view'); } catch (e) { }
+    try { window.scrollTo(0, 0); } catch (e) { }
+  });
   $('themeBtn').addEventListener('click', function () {
     var root = document.documentElement, t = root.getAttribute('data-theme');
     var dark = t ? t === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -3971,7 +4899,7 @@ window.THAI_EXPLAIN = {
 
   function start(data) {
     data = data || {};
-    if (data.state) state = data.state;
+    state = data.state || LS.get('state', {}) || {};
     coreOnly = typeof data.coreOnly === 'boolean' ? data.coreOnly : !!LS.get('core', false);
     $('coreOnly').checked = coreOnly;
     buildSeq();

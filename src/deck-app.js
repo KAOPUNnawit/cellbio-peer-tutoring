@@ -11,6 +11,23 @@
   /* Thai layers (src/thai-data.js, shared with the tutor deck and print.js) */
   var THAI_Q = window.THAI_Q || {}, THAI_CONCEPT = window.THAI_CONCEPT || {}, THAI_SEC = window.THAI_SEC || {};
 
+  var PDFP = window.PDF_PAGES || null;  /* src/pdf-pages.js (tools/pdf-pages.js): the AC-based learning PDF page of every card */
+  function pdfPage(it) {
+    if (!PDFP || !it) return 0;
+    if (it.t === 'intro') return 1;
+    if (it.t === 'sec') return (PDFP.sec && PDFP.sec[S[it.si].id]) || 0;
+    return (PDFP.card && PDFP.card[it.id]) || 0;
+  }
+  function pdfBadge(pg, withTotal) {
+    if (!pg || !PDFP) return '';
+    var label = 'PDF p. ' + pg + (withTotal && PDFP.total ? ' / ' + PDFP.total : '');
+    return '<a class="chip pdfpg" href="' + PDFP.file + '#page=' + pg + '" target="_blank" rel="noopener" title="Open the AC-based learning PDF at page ' + pg + '">' + label + '</a>';
+  }
+  function pdfFoot(pg) {
+    if (!pg || !PDFP) return '';
+    return ' &#183; <a class="pos-pdf" href="' + PDFP.file + '#page=' + pg + '" target="_blank" rel="noopener" title="Open the AC-based learning PDF at page ' + pg + '">PDF p. ' + pg + '</a>';
+  }
+
   var state = {}, view = 'present', coreOnly = false, seq = [], idx = 0;
   var thxOpen = !!LS.get('thx', false);  /* Thai explanation panel on concept cards: open or closed, remembered */
   var bc = null; try { bc = new BroadcastChannel('cellbio-peer-82'); } catch (e) { }  /* lets an open tutor deck follow along */
@@ -36,7 +53,7 @@
     if (it.src) h += '<span class="chip">' + it.src + '</span>';
     if (it.core) h += '<span class="chip core">core</span>';
     if (it.group) h += '<span class="chip grp">' + it.group + '</span>';
-    return h + '<span class="sp"></span><span>' + s.short + '</span></div>';
+    return h + '<span class="sp"></span>' + pdfBadge(pdfPage(it)) + '<span>' + s.short + '</span></div>';
   }
   function answerText(it) {
     if (it.t === 'q') {
@@ -85,9 +102,12 @@
   }
   function renderSec(si) {
     var s = S[si], c = counts(s), ts = THAI_SEC[s.id] || {};
-    var toc = s.items.filter(function (it) { return it.t === 'c'; }).map(function (it) { return '<li><span class="tid">' + it.id + '</span>' + it.title + '</li>'; }).join('');
+    var toc = s.items.filter(function (it) { return it.t === 'c'; }).map(function (it) {
+      var pg = pdfPage(it);
+      return '<li><span class="tid">' + it.id + '</span>' + it.title + (pg ? '<span class="tpg">p. ' + pg + '</span>' : '') + '</li>';
+    }).join('');
     var trapsHtml = ts.traps && ts.traps.length ? '<div class="traps-box"><div class="tp-head">จุดหลอกข้อสอบที่พบบ่อย (Exam Traps)</div><ul>' + ts.traps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' : '';
-    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="chip">' + (si + 1) + ' of ' + S.length + '</span></div>' +
+    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="chip">' + (si + 1) + ' of ' + S.length + '</span><span class="sp"></span>' + pdfBadge(pdfPage({ t: 'sec', si: si })) + '</div>' +
       '<h2>' + s.title + '</h2><p class="lede">' + (ts.big || s.blurb) + '</p>' +
       '<div class="stats"><span><b>' + c.c + '</b>concept cards</span><span><b>' + c.q + '</b>questions</span><span><b>' + c.core + '</b>core, for the video</span></div>' +
       trapsHtml +
@@ -97,15 +117,15 @@
     var tot = 0, core = 0;
     S.forEach(function (s) { var c = counts(s); tot += c.q; core += c.core; });
     var st = S.map(function (s, si) {
-      var c = counts(s);
-      return '<button type="button" class="station" data-sec="' + si + '"><span class="k">' + s.id + ' &#183; ' + s.kind + '</span><b>' + s.short + '</b><span>' + c.q + ' questions &#183; ' + c.core + ' core</span></button>';
+      var c = counts(s), spg = PDFP && PDFP.sec ? PDFP.sec[s.id] : 0;
+      return '<button type="button" class="station" data-sec="' + si + '"><span class="k">' + s.id + ' &#183; ' + s.kind + (spg ? ' &#183; p. ' + spg : '') + '</span><b>' + s.short + '</b><span>' + c.q + ' questions &#183; ' + c.core + ' core</span></button>';
     }).join('');
     var nc = 0; S.forEach(function (s) { nc += counts(s).c; });
-    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">Peer support 82</span><span class="chip">3050108 &#183; Part I: Cell Biology</span><span class="chip">13 sections + cases</span></div>' +
+    return '<article class="card secard"><div class="eyebrow"><span class="chip kind">Peer support 82</span><span class="chip">3050108 &#183; Part I: Cell Biology</span><span class="chip">13 sections + cases</span><span class="sp"></span>' + pdfBadge(1, true) + '</div>' +
       '<h2>Cell Biology: Part I</h2>' +
       '<div class="coverline"><div class="counts"><div><b>' + nc + '</b><span>concepts</span></div><div><b>' + tot + '</b><span>questions</span></div></div>' +
       '<div class="qrs"><a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/"><small class="qrcap">Scan to open the interactive deck</small><img src="img/qr-site.svg" width="112" height="112" alt="QR code for kaopunnawit.github.io/cellbio-peer-tutoring"><span>kaopunnawit.github.io/cellbio-peer-tutoring</span></a>' +
-      '<a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/student.pdf" download><small class="qrcap">Scan to download the handout (PDF)</small><img src="img/qr-pdf.svg" width="112" height="112" alt="QR code for the student handout PDF"><span>cellbio-peer-tutoring/student.pdf</span></a></div></div>' +
+      '<a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf" download><small class="qrcap">Scan to download AC-based learning (PDF)</small><img src="img/qr-pdf.svg" width="112" height="112" alt="QR code for the Cell Biology Part I AC-based learning PDF"><span>cell-biology-part1-ac-based-learning.pdf</span></a></div></div>' +
       '<div class="stations">' + st + '</div>' +
       '<p class="legend"><span class="chip core">core</span> done in the video</p></article>';
   }
@@ -117,10 +137,12 @@
     var on = (state[id] || {}).cz || [], cz = czOf(card);
     for (var i = 0; i < cz.length; i++) cz[i].classList.toggle('on', on.indexOf(i) >= 0);
   }
+  function saveState() { LS.set('state', state); }
   function czSave(card, id) {
     var cz = czOf(card), on = [];
     for (var i = 0; i < cz.length; i++) if (cz[i].classList.contains('on')) on.push(i);
     (state[id] = state[id] || {}).cz = on;
+    saveState();
     if (view === 'present') updateReveal();
   }
   function flash(el) { el.classList.remove('last'); void el.offsetWidth; el.classList.add('last'); }
@@ -178,11 +200,12 @@
     if (it.t === 'c') czApply($('stage').querySelector('.concept'), it.id);
     var si = secIndex(it);
     setTabs(si);
-    if (si < 0) { $('pos').innerHTML = 'Start'; }
+    var pg = pdfPage(it);
+    if (si < 0) { $('pos').innerHTML = 'Start' + pdfFoot(pg); }
     else {
       var n = 0, k = 0;
       for (var i = 0; i < seq.length; i++) { if (secIndex(seq[i]) === si && seq[i].t !== 'sec') { n++; if (seq[i] === it) k = n; } }
-      $('pos').innerHTML = S[si].short + ' &#183; ' + (it.t === 'sec' ? 'intro' : k + ' / ' + n) + (it.t === 'sec' ? '' : ' &#183; <span>' + it.id + '</span>');
+      $('pos').innerHTML = S[si].short + ' &#183; ' + (it.t === 'sec' ? 'intro' : k + ' / ' + n) + (it.t === 'sec' ? '' : ' &#183; <span>' + it.id + '</span>') + pdfFoot(pg);
     }
     $('progBar').style.width = (100 * idx / (seq.length - 1)) + '%';
     $('prev').disabled = idx === 0;
@@ -205,6 +228,7 @@
   function toggleReveal(id, card) {
     var st = state[id] = state[id] || {};
     st.rev = !st.rev;
+    saveState();
     if (card) {
       card.classList.toggle('rev', st.rev);
       var b = card.querySelector('.bshow'); if (b) b.textContent = st.rev ? 'Hide answer' : 'Show answer';
@@ -213,12 +237,14 @@
   }
   function resetItem(id) {
     state[id] = {};
+    saveState();
     if (view === 'present') renderStage();
   }
   function selectOpt(it, v, card) {
     var st = state[it.id] = state[it.id] || {};
     if (st.rev) return;
     st.sel = v;
+    saveState();
     var opts = card.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       var ov = opts[i].getAttribute('data-v');
@@ -240,7 +266,7 @@
   function renderBrowse() {
     var h = '';
     S.forEach(function (s, si) {
-      h += '<section class="bsec" id="b-' + s.id + '"><header><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span></div><h2>' + s.title + '</h2><p>' + s.blurb + '</p></header>';
+      h += '<section class="bsec" id="b-' + s.id + '"><header><div class="eyebrow"><span class="chip kind">' + s.kind + '</span><span class="id">Section ' + s.id + '</span><span class="sp"></span>' + pdfBadge(PDFP && PDFP.sec ? PDFP.sec[s.id] : 0) + '</div><h2>' + s.title + '</h2><p>' + s.blurb + '</p></header>';
       s.items.forEach(function (it) { if (coreOnly && isQ(it) && !it.core) return; h += it.t === 'c' ? renderC(it) : renderQ(it, true); });
       h += '</section>';
     });
@@ -321,6 +347,17 @@
   });
   $('q').addEventListener('input', applySearch);
   $('showAll').addEventListener('change', function () { $('blist').classList.toggle('showall', this.checked); });
+  $('resetBtn').addEventListener('click', function () {
+    if (!window.confirm('Reset progress? This clears every revealed blank and answer, your place in the deck and the saved settings of this deck.')) return;
+    try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf('cbdeck:') === 0) localStorage.removeItem(k); } } catch (e) { }
+    state = {}; thxOpen = false; coreOnly = false; $('coreOnly').checked = false;
+    document.documentElement.removeAttribute('data-theme');
+    buildSeq(); idx = 0;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    setView('present'); renderStage();
+    try { localStorage.removeItem('cbdeck:pos'); localStorage.removeItem('cbdeck:view'); } catch (e) { }
+    try { window.scrollTo(0, 0); } catch (e) { }
+  });
   $('themeBtn').addEventListener('click', function () {
     var root = document.documentElement, t = root.getAttribute('data-theme');
     var dark = t ? t === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -389,7 +426,7 @@
 
   function start(data) {
     data = data || {};
-    if (data.state) state = data.state;
+    state = data.state || LS.get('state', {}) || {};
     coreOnly = typeof data.coreOnly === 'boolean' ? data.coreOnly : !!LS.get('core', false);
     $('coreOnly').checked = coreOnly;
     buildSeq();
