@@ -19,9 +19,9 @@ h1 { font: 600 2.6em/1.1 var(--f-display); margin: 4px 0 10px; letter-spacing: .
 .note { font-size: .92em; color: var(--ink2); margin-top: 12px; }
 
 /* cover */
-.cover { padding-top: 24mm; }
+.cover { padding-top: 0; }  /* no top gap: the Thai cover note and the whole contents table must fit on page 1 */
 .cover h1 { font-size: 3.4em; }
-.cover .coverline { margin: 10px 0 26px; padding: 18px 0 20px; }
+.cover .coverline { margin: 10px 0 16px; padding: 18px 0 20px; }
 .cover .counts { gap: 16mm; }
 .cover .counts b { font-size: 4.6em; }
 .cover .counts span { font-size: .95em; }

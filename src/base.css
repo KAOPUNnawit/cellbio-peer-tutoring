@@ -205,6 +205,9 @@ button, input { font: inherit; color: inherit; }
 .qrlink:hover span { color: var(--ven); text-decoration: underline; }
 .legend { margin: 14px 0 0; font: .8em var(--f-mono); color: var(--ink2); }
 .legend .chip { margin-right: 6px; }
+/* cover note in Thai: how to use the deck and what AI did */
+.about { margin: 16px 0 0; padding: 8px 12px; background: var(--ven-soft); border-left: 3px solid var(--ven); border-radius: 7px; font-family: "IBM Plex Sans Thai", var(--f-body); font-size: .86em; line-height: 1.55; }
+.about b { font-weight: 600; }
 @media (max-width: 560px) { .qrlink .qrcap, .qrlink img { display: none; } .qrlink { justify-items: start; } .counts b { font-size: 2.6em; } }
 
 /* figure that would give away a card's blanks: collapsed behind a summary (closed in the PDF) */

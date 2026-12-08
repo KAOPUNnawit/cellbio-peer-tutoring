@@ -216,6 +216,9 @@ button, input { font: inherit; color: inherit; }
 .qrlink:hover span { color: var(--ven); text-decoration: underline; }
 .legend { margin: 14px 0 0; font: .8em var(--f-mono); color: var(--ink2); }
 .legend .chip { margin-right: 6px; }
+/* cover note in Thai: how to use the deck and what AI did */
+.about { margin: 16px 0 0; padding: 8px 12px; background: var(--ven-soft); border-left: 3px solid var(--ven); border-radius: 7px; font-family: "IBM Plex Sans Thai", var(--f-body); font-size: .86em; line-height: 1.55; }
+.about b { font-weight: 600; }
 @media (max-width: 560px) { .qrlink .qrcap, .qrlink img { display: none; } .qrlink { justify-items: start; } .counts b { font-size: 2.6em; } }
 
 /* figure that would give away a card's blanks: collapsed behind a summary (closed in the PDF) */
@@ -3657,6 +3660,9 @@ Object.assign(window.THAI_Q, {
   T22: ["<b>Plasmid</b> (circular dsDNA ของ E. coli) = vector ที่ใช้บ่อยที่สุด → insert 8 kb ใส่ได้สบาย", "<b>YAC/BAC</b> ใช้กับ DNA ชิ้น<b>ใหญ่</b>มาก"],
   T23: ["ลำดับ: แยก plasmid → <b>ตัดด้วย restriction enzyme</b> → sticky end จับคู่ด้วย <b>H-bond</b> → <b>DNA ligase</b> สร้าง phosphodiester bond → <b>transformation</b> เข้าแบคทีเรีย"]
 });
+
+/* cover note (student deck start card and AC-based learning PDF cover): how to use it and what AI did */
+window.ABOUT_TH = "<b>วิธีใช้:</b> แบ่งตามหัวข้อเลคเชอร์ แต่ละ concept สรุปสั้นจากสไลด์อาจารย์ เว้นช่องว่างให้เติม และแนบสไลด์อาจารย์ที่ใช้ไว้ทั้งหน้า (ไม่ได้ตัด ซูมดูได้) ต่อด้วยข้อสอบเก่า (AC) และโจทย์ Case ที่ถามเรื่องนั้น ข้อที่ออกซ้ำหลายปีรวมเป็นข้อเดียวและบอกทุกปีที่ออก ลองทำเองก่อนแล้วค่อยดูเฉลย ใน PDF เฉลยอยู่ท้ายเล่ม (เฉลยข้อสอบพร้อมคำอธิบายภาษาไทย เฉลยช่องว่าง และคำอธิบาย concept ภาษาไทย) ใน deck ออนไลน์กดตัวเลือกเพื่อเช็กคำตอบได้ทันที และกด L เพื่อดูคำอธิบายภาษาไทย<br><b>AI ใช้ทำ 3 อย่าง:</b> 1. OCR สไลด์แล้วสรุปเป็น concept สั้น ๆ ให้อ่านง่าย พร้อมเลือกคำสำคัญเป็นช่องว่าง 2. จับข้อสอบเก่าให้ตรง concept รวมข้อที่ออกซ้ำ ใช้เฉลยของรุ่นพี่ (ข้อที่ไม่มีเฉลยตอบตามสไลด์) ถ้าเฉลยขัดกับสไลด์จะมี Recall note บอกไว้ 3. เขียนคำอธิบายเฉลยและคำอธิบายภาษาไทย และทำ flowchart แบบกดได้จากเนื้อหาในสไลด์<br>*ทั้งหมดเป็น workflow หลายขั้น เขียนด้วย Python, Swift และ JavaScript มีสคริปต์ตรวจทุกหน้า เนื้อหาอิงสไลด์อาจารย์และข้อสอบเก่า และใช้ AI อีกตัว cross-check งานของตัวแรกอีกที เพื่อความถูกต้องของเนื้อหา";
 
 /* Thai explanations for every Cell Biology concept card (4 concise lines each). */
 window.THAI_EXPLAIN = {

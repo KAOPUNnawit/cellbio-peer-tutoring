@@ -127,7 +127,8 @@
       '<div class="qrs"><a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/"><small class="qrcap">Scan to open the interactive deck</small><img src="img/qr-site.svg" width="112" height="112" alt="QR code for kaopunnawit.github.io/cellbio-peer-tutoring"><span>kaopunnawit.github.io/cellbio-peer-tutoring</span></a>' +
       '<a class="qrlink" href="https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf" download><small class="qrcap">Scan to download AC-based learning (PDF)</small><img src="img/qr-pdf.svg" width="112" height="112" alt="QR code for the Cell Biology Part I AC-based learning PDF"><span>cell-biology-part1-ac-based-learning.pdf</span></a></div></div>' +
       '<div class="stations">' + st + '</div>' +
-      '<p class="legend"><span class="chip core">core</span> done in the video</p></article>';
+      '<p class="legend"><span class="chip core">core</span> done in the video</p>' +
+      '<p class="about" lang="th">' + window.ABOUT_TH + '</p></article>';
   }
 
   /* ---------- cloze blanks on concept cards ---------- */

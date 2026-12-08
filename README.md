@@ -10,8 +10,8 @@ Companion deck for Part II: **[metabolism-peer-tutoring](https://kaopunnawit.git
 |---|---|
 | **Student deck** (shown in the video) | https://kaopunnawit.github.io/cellbio-peer-tutoring/student.html |
 | **Tutor deck** (second screen: answers, Thai notes, script) | https://kaopunnawit.github.io/cellbio-peer-tutoring/tutor.html |
-| **AC-based learning PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf?v=e341635b |
-| **Tutor PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-tutor.pdf?v=ebde081a |
+| **AC-based learning PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-ac-based-learning.pdf?v=5cbae078 |
+| **Tutor PDF** | https://kaopunnawit.github.io/cellbio-peer-tutoring/cell-biology-part1-tutor.pdf?v=220917c0 |
 
 Open the student and tutor decks in the same browser and tick *Follow student* in the tutor deck: it jumps to whatever card the student deck shows.
 
@@ -49,7 +49,7 @@ The problems come from the **past papers**, treated as one exam pool: **AC75–7
 
 - **`student.html`** (also `index.html`, `dist/deck.html`): Present and Browse modes, *Core only* filter, cloze blanks on every concept card (`Space` = next blank, `Enter` = all, `R` = hide, click a blank to flip it), click an option to check the answer, click a figure to zoom, `L` opens the Thai explanation, `B` toggles Browse. Revealed blanks and answers are saved in the browser; **Reset progress** in the top bar clears them and goes back to the start. Each card shows its page in the AC-based learning PDF. Swipe on phones.
 - **`tutor.html`** (also `dist/notes.html`): the same cards with every answer and blank revealed, Thai bullets, a SAY line on each concept card and core question, the 5-video recording plan on the start card, an "Understand it: the 80%" summary on each section card, and Thai tutor notes beyond the slides.
-- **`cell-biology-part1-ac-based-learning.pdf`** (AC-based learning): A4 portrait. Cover with QR codes and real contents page numbers; each concept on one page with empty numbered blanks and its whole lecture slides (at least 80 mm wide, full resolution), followed by its two-column quiz (no answers); answer key with Thai explanations, numbered blank answers, and Thai concept explanations at the back.
+- **`cell-biology-part1-ac-based-learning.pdf`** (AC-based learning): A4 portrait. Cover with QR codes, a Thai how-to note and real contents page numbers; each concept on one page with empty numbered blanks and its whole lecture slides (at least 80 mm wide, full resolution), followed by its two-column quiz (no answers); answer key with Thai explanations, numbered blank answers, and Thai concept explanations at the back.
 - **`cell-biology-part1-tutor.pdf`** (Tutor guide): recording plan on the cover, a section intro page (Thai big picture, SAY, exam traps, the 80%), then every concept page with blanks filled, Thai key points, SAY and tutor notes, and every quiz with answers, Thai bullets and recall notes in place.
 
 ## Building

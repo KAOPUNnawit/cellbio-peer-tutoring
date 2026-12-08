@@ -104,6 +104,7 @@ if (!TUTOR) {
     '<div class="coverline"><div class="counts"><div><b>' + nC + '</b><span>concepts</span></div><div><b>' + nQ + '</b><span>questions</span></div></div>' +
     '<div class="qrs"><a class="qrlink" href="' + SITE + '"><small class="qrcap">Scan to open the interactive deck</small><img src="../img/qr-site.svg" alt="QR code for kaopunnawit.github.io/cellbio-peer-tutoring"><span>kaopunnawit.github.io/cellbio-peer-tutoring</span></a>' +
     '<a class="qrlink" href="' + SITE + AC_PDF + '"><small class="qrcap">Scan to download AC-based learning (PDF)</small><img src="../img/qr-pdf.svg" alt="QR code for the Cell Biology Part I AC-based learning PDF"><span>' + AC_PDF + '</span></a></div></div>' +
+    '<p class="about" lang="th">' + window.ABOUT_TH + '</p>' +
     '<h3 class="minih">Contents</h3><table class="toc"><thead><tr><th>Section</th><th>Starts</th><th>Concepts · questions</th><th>Quiz answers</th><th>Blank answers</th><th>Thai concept explanations</th></tr></thead><tbody>';
   S.forEach(s => {
     const qn = s.items.filter(isQ).length, cn = s.items.filter(it => it.t === 'c').length;
